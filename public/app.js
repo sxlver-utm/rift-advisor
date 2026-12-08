@@ -1,0 +1,1281 @@
+// Rift Advisor - frontend
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// ---------------------------------------------------------------- i18n
+const I18N = {
+  en: {
+    tabBuild: 'Build', tabTier: 'Tier list', tabPatch: 'Patch notes', import: 'Import from client', importTitle: 'Read champion select from the running League client (read-only)',
+    yourPick: 'Your pick', enemyTeam: 'Enemy team', clear: 'Clear', auto: 'Auto', add: (r) => `Add ${r}`, pickYours: 'Pick your champion', sources: 'Sources',
+    search: 'Search champions', all: 'All', Fighter: 'Fighter', Tank: 'Tank', Mage: 'Mage', Assassin: 'Assassin', Marksman: 'Marksman', Support: 'Support',
+    noChamp: 'No champion matches that search.', emptyTitle: 'Who are you playing?',
+    emptySub: 'Pick your champion to get the strongest build in the current meta. Add the enemy team and it adapts to your game.',
+    popular: 'Popular right now', loadingData: 'Downloading game data. The first start takes a few seconds.', dataFail: 'Game data could not be downloaded. Check your internet connection.', retry: 'Try again',
+    loadErr: 'The build could not be loaded', patch: 'Patch', updatedAgo: (t) => `updated ${t}`,
+    ago: (m) => (m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`),
+    winRate: 'Win rate', games: 'Games', rank: 'Rank', roleShare: 'Played in this role', compare: 'Compare on coachless.gg',
+    finalBuild: 'Your build', adaptedNote: (n) => `Adapted to ${n} enemy ${n === 1 ? 'champion' : 'champions'}`, metaNote: 'Current meta. Add enemies to adapt it.',
+    alreadyGood: 'The meta build already covers this enemy team.', instead: (a, b) => `${a} instead of ${b}`, boots: 'Boots', core: 'Core', then: 'Then', total: 'Full build cost',
+    starting: 'Start', coreBuilds: 'Most successful core builds', bootsTitle: 'Boots', noBoots: 'No boots', options: 'Fourth, fifth and sixth item', slotN: (n) => `${n}th item`,
+    situational: 'Situational', also: 'Also consider',
+    runes: 'Runes', runeAlts: 'Other rune pages', skills: 'Skill order', priority: 'Max order', abilities: 'Abilities', hoverPlay: 'Hover an ability to play its preview.',
+    passive: 'Passive', cooldown: 'Cooldown', cost: 'Cost', range: 'Range', spells: 'Summoner spells',
+    tips: 'How to win this game', forThisGame: 'For this game', howToPlay: (c) => `Playing ${c}`, vsEach: 'Against each enemy',
+    enemyAnalysis: 'Enemy team', physical: 'Physical', magic: 'Magic', balanced: 'No standout threat in this composition.',
+    noEnemies: 'Add enemy champions above, or import them from the client, for item swaps and matchup advice.',
+    laneMatchup: 'Your lane', vs: 'vs', matchups: 'Lane matchups', easiest: 'Easiest', hardest: 'Hardest', setLane: 'Set as your lane opponent',
+    teammates: (r) => `Best ${r} teammates`, popularDuo: 'Most common', profile: 'Champion profile',
+    ratings: { damage: 'Damage', toughness: 'Toughness', control: 'Control', mobility: 'Mobility', utility: 'Utility' },
+    difficulty: 'Difficulty', damageType: 'Damage', rangeType: 'Range', resource: 'Resource', released: 'Released', lastChanged: 'Last changed',
+    patchChanges: (p) => `Changed in patch ${p}`, readNotes: 'Read the patch notes', changedTag: (p) => `Changed in ${p}`,
+    lowSample: 'Small sample', offRole: 'Rare role', fallbackRank: (r) => `Few ${r} games, broader rank used`,
+    tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, all regions`, champion: 'Champion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'No data for this rank yet.',
+    patchTitle: (p) => `Patch ${p}`, patchSub: (n) => `${n} champions changed. Click one to open its build.`, patchMissing: 'The official notes for this patch are not available yet.',
+    openBuild: 'Open build', imported: (c, n) => `Imported ${c || 'your team'} and ${n} enemies`,
+    threats: { heal: 'Heavy healing', tanks: 'Tanks', shield: 'Shields', ap: 'Magic damage', ad: 'Physical damage', autos: 'Auto-attackers', burst: 'Burst and assassins', cc: 'Crowd control' },
+    roles: { top: 'Top', jungle: 'Jungle', mid: 'Mid', adc: 'ADC', support: 'Support' },
+    gamesN: (n) => `${n} games`, skinOf: (n, i) => `Skin ${i} of ${n}`, prevSkin: 'Previous skin', nextSkin: 'Next skin',
+    refresh: 'Refresh data', refreshing: 'Refreshing all statistics…', newPatch: (v) => `New patch ${v} installed. Data reloaded.`,
+    status: (p, s, t) => `Game data ${p} · statistics ${s} · ${t}`,
+    removeX: (c) => `Remove ${c}`, change: 'Change',
+    tabGames: 'My games', lanes: 'Lane', ranksTitle: 'Ranks to include', presets: 'Presets', useMyRank: 'Use my rank', myRankHint: 'Reads your solo/duo rank from the League client', apply: 'Done',
+    allRanks: 'All ranks', ranksN: (n) => `${n} ranks`, noClient: 'Open the League client to read your rank.',
+    settings: 'Settings', clTitle: 'coachless.gg second opinion', clDesc: 'Compares and combines its builds (win probability added) with U.GG. Slower the first time for each champion.',
+    sourcesTitle: 'Sources compared', agreeText: (p) => `${p}% of the items in this build are also recommended by coachless.gg.`, keystone: 'Keystone', coreItems: 'Core', spellsShort: 'Spells', starterShort: 'Start', clLate: 'coachless late items',
+    loadingSources: 'Asking coachless.gg for a second opinion…', both: 'Recommended by U.GG and coachless.gg', ugg: 'U.GG', coachless: 'coachless.gg', bestOf: 'Best of both sources',
+    abilityClick: 'Click an ability to watch it in the corner player.', noVideo: 'No preview clip for this ability.',
+    gamesEmptyTitle: 'Your games appear here', gamesEmptyOff: 'Open the League client once. Rift Advisor reads your recent match history from it (read-only) and keeps the games, so insights work later even with the client closed.',
+    gamesEmptyOn: 'No Summoner\'s Rift games found in your recent history yet. Play a game and it shows up here automatically.',
+    sync: 'Sync now', syncing: 'Syncing…', lastSync: (t) => `Synced ${t}`, clientOff: 'Client closed: showing stored games',
+    impact: 'Impact', place: (n) => `#${n} of 10`, gamesPlayed: 'Games', avgImpact: 'Average impact', kpShort: 'Kill participation', csPerMin: 'CS/min', visionPm: 'Vision/min', dmgShareShort: 'Damage share', mvps: 'Best in game',
+    impactTrend: 'Impact, last 20 games', yourChamps: 'Your champions', focusAreas: 'What to work on', noFocus: 'No recurring weak spot — keep it up.',
+    goldShare: 'Gold share', objShare: 'Objective damage', efficiency: 'Damage per gold', cs10: 'CS at 10', gold15: 'Gold diff at 15', vsOpp: (c) => `vs ${c}`, scoreboard: 'Scoreboard', coachTips: 'Coaching', duration: (m) => `${m} min`,
+    win: 'Victory', loss: 'Defeat', wr: 'WR',
+    upd: { title: (v) => `Rift Advisor ${v} is available`, text: 'Your saved games and settings are kept.', now: 'Update now', later: 'Later', working: 'Updating… the app restarts by itself in a few seconds.', done: (v) => `Updated to ${v}`, fail: 'The update failed', kept: 'Your current version was kept and still works.', auto: 'Automatic updates', autoDesc: 'New versions install by themselves when the app opens.' },
+    lcu: { 'riot-only': 'The Riot Client is open, but League is not. Press Play on League of Legends, then import again.', 'not-running': 'League of Legends is not open. Open it, enter champion select, then import.', 'league-starting': 'League is still starting - try again in a few seconds.', 'no-champselect': 'League is open, but you are not in champion select yet. Import during champion select.' },
+  },
+  ro: {
+    tabBuild: 'Build', tabTier: 'Tier list', tabPatch: 'Patch notes', import: 'Importa din client', importTitle: 'Citeste champion select din clientul LoL pornit (doar citire)',
+    yourPick: 'Campionul tau', enemyTeam: 'Echipa adversa', clear: 'Sterge', auto: 'Auto', add: (r) => `Adauga ${r}`, pickYours: 'Alege campionul tau', sources: 'Surse',
+    search: 'Cauta campioni', all: 'Toti', Fighter: 'Fighter', Tank: 'Tank', Mage: 'Mage', Assassin: 'Asasin', Marksman: 'Marksman', Support: 'Support',
+    noChamp: 'Niciun campion nu se potriveste.', emptyTitle: 'Pe cine joci?',
+    emptySub: 'Alege campionul ca sa primesti cel mai bun build din meta-ul curent. Adauga echipa adversa si build-ul se adapteaza meciului tau.',
+    popular: 'Populari acum', loadingData: 'Se descarca datele jocului. Prima pornire dureaza cateva secunde.', dataFail: 'Datele jocului nu au putut fi descarcate. Verifica internetul.', retry: 'Incearca din nou',
+    loadErr: 'Build-ul nu a putut fi incarcat', patch: 'Patch', updatedAgo: (t) => `actualizat ${t}`,
+    ago: (m) => (m < 1 ? 'acum' : m < 60 ? `acum ${m} min` : m < 1440 ? `acum ${Math.round(m / 60)} h` : `acum ${Math.round(m / 1440)} zile`),
+    winRate: 'Win rate', games: 'Meciuri', rank: 'Rang', roleShare: 'Jucat pe acest rol', compare: 'Compara pe coachless.gg',
+    finalBuild: 'Build-ul tau', adaptedNote: (n) => `Adaptat la ${n} ${n === 1 ? 'inamic' : 'inamici'}`, metaNote: 'Meta curent. Adauga inamicii ca sa-l adaptezi.',
+    alreadyGood: 'Build-ul meta acopera deja aceasta echipa.', instead: (a, b) => `${a} in loc de ${b}`, boots: 'Boots', core: 'Core', then: 'Apoi', total: 'Cost total',
+    starting: 'Start', coreBuilds: 'Cele mai bune build-uri core', bootsTitle: 'Boots', noBoots: 'Fara boots', options: 'Al patrulea, al cincilea si al saselea item', slotN: (n) => `Item ${n}`,
+    situational: 'Situationale', also: 'Ia in calcul si',
+    runes: 'Rune', runeAlts: 'Alte pagini de rune', skills: 'Ordinea abilitatilor', priority: 'Ordinea de max', abilities: 'Abilitati', hoverPlay: 'Tine mouse-ul pe o abilitate ca sa vezi clipul.',
+    passive: 'Pasiva', cooldown: 'Cooldown', cost: 'Cost', range: 'Raza', spells: 'Summoner spells',
+    tips: 'Cum castigi acest meci', forThisGame: 'Pentru acest meci', howToPlay: (c) => `Cum joci ${c}`, vsEach: 'Contra fiecarui inamic',
+    enemyAnalysis: 'Echipa adversa', physical: 'Fizic', magic: 'Magic', balanced: 'Nicio amenintare iesita din comun.',
+    noEnemies: 'Adauga campionii inamici mai sus, sau importa-i din client, pentru swap-uri de iteme si sfaturi de matchup.',
+    laneMatchup: 'Linia ta', vs: 'vs', matchups: 'Matchup-uri pe linie', easiest: 'Cele mai usoare', hardest: 'Cele mai grele', setLane: 'Pune-l ca adversar pe linie',
+    teammates: (r) => `Cei mai buni coechipieri ${r}`, popularDuo: 'Cei mai des', profile: 'Profilul campionului',
+    ratings: { damage: 'Damage', toughness: 'Rezistenta', control: 'Control', mobility: 'Mobilitate', utility: 'Utilitate' },
+    difficulty: 'Dificultate', damageType: 'Damage', rangeType: 'Raza', resource: 'Resursa', released: 'Lansat', lastChanged: 'Ultima modificare',
+    patchChanges: (p) => `Modificat in patch ${p}`, readNotes: 'Citeste patch notes', changedTag: (p) => `Modificat in ${p}`,
+    lowSample: 'Esantion mic', offRole: 'Rol rar', fallbackRank: (r) => `Putine meciuri in ${r}, folosesc un rang mai larg`,
+    tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, toate regiunile`, champion: 'Campion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'Nu exista date pentru acest rang.',
+    patchTitle: (p) => `Patch ${p}`, patchSub: (n) => `${n} campioni modificati. Click pe unul ca sa-i deschizi build-ul.`, patchMissing: 'Notele oficiale pentru acest patch nu sunt disponibile inca.',
+    openBuild: 'Deschide build-ul', imported: (c, n) => `Am importat ${c || 'echipa ta'} si ${n} inamici`,
+    threats: { heal: 'Heal mare', tanks: 'Tancuri', shield: 'Scuturi', ap: 'Damage magic', ad: 'Damage fizic', autos: 'Auto-atac', burst: 'Burst si asasini', cc: 'Crowd control' },
+    roles: { top: 'Top', jungle: 'Jungle', mid: 'Mid', adc: 'ADC', support: 'Support' },
+    gamesN: (n) => `${n} meciuri`, skinOf: (n, i) => `Skin ${i} din ${n}`, prevSkin: 'Skin anterior', nextSkin: 'Skin urmator',
+    refresh: 'Actualizeaza datele', refreshing: 'Actualizez toate statisticile…', newPatch: (v) => `Patch nou ${v} instalat. Date reincarcate.`,
+    status: (p, s, t) => `Date joc ${p} · statistici ${s} · ${t}`,
+    removeX: (c) => `Sterge ${c}`, change: 'Schimba',
+    tabGames: 'Meciurile mele', lanes: 'Linie', ranksTitle: 'Rangurile incluse', presets: 'Presetari', useMyRank: 'Rangul meu', myRankHint: 'Citeste rangul tau solo/duo din clientul LoL', apply: 'Gata',
+    allRanks: 'Toate rangurile', ranksN: (n) => `${n} ranguri`, noClient: 'Deschide clientul LoL ca sa-ti citesc rangul.',
+    settings: 'Setari', clTitle: 'A doua opinie de la coachless.gg', clDesc: 'Compara si combina build-urile lor (win probability added) cu U.GG. Mai lent prima data pentru fiecare campion.',
+    sourcesTitle: 'Comparatia surselor', agreeText: (p) => `${p}% din itemele acestui build sunt recomandate si de coachless.gg.`, keystone: 'Keystone', coreItems: 'Core', spellsShort: 'Spells', starterShort: 'Start', clLate: 'Iteme tarzii coachless',
+    loadingSources: 'Cer o a doua opinie de la coachless.gg…', both: 'Recomandat de U.GG si coachless.gg', ugg: 'U.GG', coachless: 'coachless.gg', bestOf: 'Ce e mai bun din ambele surse',
+    abilityClick: 'Click pe o abilitate ca s-o vezi in playerul din colt.', noVideo: 'Nu exista clip pentru aceasta abilitate.',
+    gamesEmptyTitle: 'Meciurile tale apar aici', gamesEmptyOff: 'Deschide clientul LoL o data. Rift Advisor citeste istoricul recent (doar citire) si pastreaza meciurile, ca analiza sa mearga si cu clientul inchis.',
+    gamesEmptyOn: 'Nu am gasit inca meciuri pe Summoner\'s Rift in istoricul recent. Joaca un meci si apare aici automat.',
+    sync: 'Sincronizeaza', syncing: 'Sincronizez…', lastSync: (t) => `Sincronizat ${t}`, clientOff: 'Client inchis: arat meciurile salvate',
+    impact: 'Impact', place: (n) => `#${n} din 10`, gamesPlayed: 'Meciuri', avgImpact: 'Impact mediu', kpShort: 'Kill participation', csPerMin: 'CS/min', visionPm: 'Vision/min', dmgShareShort: 'Procent damage', mvps: 'Cel mai bun din meci',
+    impactTrend: 'Impact, ultimele 20 de meciuri', yourChamps: 'Campionii tai', focusAreas: 'La ce sa lucrezi', noFocus: 'Niciun punct slab recurent — continua asa.',
+    goldShare: 'Procent gold', objShare: 'Damage la obiective', efficiency: 'Damage per gold', cs10: 'CS la 10', gold15: 'Diferenta gold la 15', vsOpp: (c) => `vs ${c}`, scoreboard: 'Tabela', coachTips: 'Sfaturi', duration: (m) => `${m} min`,
+    win: 'Victorie', loss: 'Infrangere', wr: 'WR',
+    upd: { title: (v) => `Rift Advisor ${v} e disponibil`, text: 'Meciurile salvate si setarile raman.', now: 'Actualizeaza acum', later: 'Mai tarziu', working: 'Actualizez… aplicatia se reporneste singura in cateva secunde.', done: (v) => `Actualizat la ${v}`, fail: 'Actualizarea a esuat', kept: 'Am pastrat versiunea curenta, care merge in continuare.', auto: 'Actualizari automate', autoDesc: 'Versiunile noi se instaleaza singure cand deschizi aplicatia.' },
+    lcu: { 'riot-only': 'Riot Client e deschis, dar League nu. Apasa Play la League of Legends, apoi importa din nou.', 'not-running': 'League of Legends nu e deschis. Deschide-l, intra in champion select, apoi importa.', 'league-starting': 'League inca porneste - incearca din nou in cateva secunde.', 'no-champselect': 'League e deschis, dar nu esti inca in champion select. Importa in timpul champion select.' },
+  },
+};
+
+const TIERS = ['iron', 'bronze', 'silver', 'gold', 'platinum', 'emerald', 'diamond', 'master', 'grandmaster', 'challenger'];
+const TIER_LABEL = { iron: 'Iron', bronze: 'Bronze', silver: 'Silver', gold: 'Gold', platinum: 'Platinum', emerald: 'Emerald', diamond: 'Diamond', master: 'Master', grandmaster: 'Grandmaster', challenger: 'Challenger' };
+const PRESETS = [['all', 'iron'], ['Platinum+', 'platinum'], ['Emerald+', 'emerald'], ['Diamond+', 'diamond'], ['Master+', 'master']];
+const DEFAULT_TIERS = TIERS.slice(TIERS.indexOf('emerald'));
+const ROLE_KEYS = ['top', 'jungle', 'mid', 'adc', 'support'];
+const CLASSES = ['', 'Fighter', 'Tank', 'Mage', 'Assassin', 'Marksman', 'Support'];
+const DD = 'https://ddragon.leagueoflegends.com/cdn';
+const CD = 'https://raw.communitydragon.org/latest/plugins';
+const ROLE_ICON = (r) => `${CD}/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-${{ top: 'top', jungle: 'jungle', mid: 'middle', adc: 'bottom', support: 'utility' }[r]}.png`;
+const RANK_ICON = (t) => `${CD}/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/${TIERS.includes(t) ? t : 'unranked'}.svg`;
+const VIDEO = (key, k) => {
+  const id = String(key).padStart(4, '0');
+  return `https://d28xe8vt774jo5.cloudfront.net/champion-abilities/${id}/ability_${id}_${k}1`;
+};
+
+// ---------------------------------------------------------------- state
+const read = (k, d) => {
+  try {
+    const v = JSON.parse(localStorage.getItem(k));
+    return v ?? d;
+  } catch {
+    return d;
+  }
+};
+const S = {
+  data: null,
+  lang: ['en', 'ro'].includes(read('lang')) ? read('lang') : 'en',
+  tiers: Array.isArray(read('tiers')) && read('tiers').filter((t) => TIERS.includes(t)).length ? TIERS.filter((t) => read('tiers').includes(t)) : [...DEFAULT_TIERS],
+  cl: read('cl', null), // null = not chosen yet: use the install's default (/api/config)
+  roleFilter: '',
+  champRoles: null,
+  games: null,
+  player: null,
+  me: typeof read('me') === 'string' ? read('me') : null,
+  role: ROLE_KEYS.includes(read('role')) ? read('role') : '',
+  enemies: read('enemies', {}),
+  skins: read('skins', {}),
+  build: null,
+  tierRole: 'mid',
+  tierCache: {},
+  patchNotes: null,
+  pickTarget: null,
+  classFilter: '',
+  runeView: 0,
+};
+if (typeof S.enemies !== 'object' || Array.isArray(S.enemies)) S.enemies = {};
+const T = () => I18N[S.lang] || I18N.en;
+const save = () => ['lang', 'tiers', 'cl', 'me', 'role', 'enemies', 'skins'].forEach((k) => localStorage.setItem(k, JSON.stringify(S[k])));
+
+const img = {
+  champ: (id) => `${DD}/${S.data.version}/img/champion/${S.data.champById[id]?.image || id + '.png'}`,
+  splash: (id, n = 0) => `${DD}/img/champion/splash/${id}_${n}.jpg`,
+  loading: (id, n = 0) => `${DD}/img/champion/loading/${id}_${n}.jpg`,
+  item: (id) => `${DD}/${S.data.version}/img/item/${id}.png`,
+  spell: (f) => `${DD}/${S.data.version}/img/spell/${f}`,
+  passive: (f) => `${DD}/${S.data.version}/img/passive/${f}`,
+  rune: (icon) => `${DD}/img/${icon}`,
+};
+const cname = (id) => S.data?.champById[id]?.name || id;
+const iname = (id) => S.data?.items[id]?.name || `#${id}`;
+const num = (n) => Number(n || 0).toLocaleString(S.lang === 'ro' ? 'ro-RO' : 'en-US');
+const timeAgo = (iso) => T().ago(Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000)));
+const tiersKey = (t = S.tiers) => t.join(',');
+// "All ranks", "Emerald+", "Gold – Emerald", "Gold, Diamond"
+function tiersLabel(t = S.tiers) {
+  if (!t?.length || t.length === TIERS.length) return T().allRanks;
+  const idx = t.map((x) => TIERS.indexOf(x)).sort((a, b) => a - b);
+  const contiguous = idx.every((v, i) => !i || v === idx[i - 1] + 1);
+  if (contiguous && idx[idx.length - 1] === TIERS.length - 1 && idx.length > 1) return `${TIER_LABEL[TIERS[idx[0]]]}+`;
+  if (idx.length === 1) return TIER_LABEL[TIERS[idx[0]]];
+  if (contiguous) return `${TIER_LABEL[TIERS[idx[0]]]} – ${TIER_LABEL[TIERS[idx[idx.length - 1]]]}`;
+  return idx.length <= 3 ? idx.map((i) => TIER_LABEL[TIERS[i]]).join(', ') : T().ranksN(idx.length);
+}
+const tiersIcon = (t = S.tiers) => (t.length === TIERS.length ? RANK_ICON('unranked') : RANK_ICON(t[0]));
+const wrClass = (w) => (w >= 51.5 ? 'good' : w < 48.5 ? 'bad' : '');
+const wrBar = (w) => {
+  const pos = Math.max(0, Math.min(100, 50 + (w - 50) * 5)); // ±10% spans the whole bar
+  return `<div class="wr-bar" aria-hidden="true"><i style="width:${pos}%;background:${w >= 50 ? 'var(--good)' : 'var(--bad)'}"></i></div>`;
+};
+const chev = '<span class="arrow-sep" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>';
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove("show"), Math.max(3800, msg.length * 70));
+}
+
+// ---------------------------------------------------------------- boot
+async function init() {
+  bindUI();
+  applyLang();
+  renderRankSelect();
+  renderSettings();
+  await loadStatic();
+  pollStatus();
+}
+
+async function loadStatic() {
+  $('#result').innerHTML = skeleton();
+  for (let i = 0; i < 40; i++) {
+    try {
+      setData(await api('/api/static'));
+      break;
+    } catch {
+      if (i === 0) $('#result').innerHTML = `<div class="empty-state"><p>${T().loadingData}</p></div>`;
+      await new Promise((r) => setTimeout(r, Math.min(1500 + i * 500, 6000)));
+    }
+  }
+  if (!S.data) {
+    $('#result').innerHTML = `<div class="error">${T().dataFail}<button class="btn" id="retryData">${T().retry}</button></div>`;
+    $('#retryData').onclick = loadStatic;
+    return;
+  }
+  if (S.cl === null) {
+    const cfg = await api('/api/config').catch(() => ({ coachlessDefault: true }));
+    S.cl = cfg.coachlessDefault !== false;
+    renderSettings();
+  }
+  // drop stored picks that no longer exist
+  if (S.me && !S.data.champById[S.me]) S.me = null;
+  for (const [r, c] of Object.entries(S.enemies)) if (!ROLE_KEYS.includes(r) || !S.data.champById[c] || c === S.me) delete S.enemies[r];
+  save();
+  renderDraft();
+  S.me ? loadBuild() : renderEmpty();
+  checkAppUpdate();
+}
+
+function setData(d) {
+  d.champById = Object.fromEntries(d.champions.map((c) => [c.id, c]));
+  S.data = d;
+}
+
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  $$('[data-i18n]').forEach((el) => (el.textContent = T()[el.dataset.i18n]));
+  $$('[data-i18n-title]').forEach((el) => (el.title = T()[el.dataset.i18nTitle]));
+  $$('#lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
+  $('#search').placeholder = T().search;
+  $('#search').setAttribute('aria-label', T().search);
+}
+
+function bindUI() {
+  $$('.tab').forEach((t) => t.addEventListener('click', () => showView(t.dataset.view)));
+  $('.brand').addEventListener('click', (e) => { e.preventDefault(); showView('build'); });
+  $$('#lang button').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (S.lang === b.dataset.lang) return;
+      S.lang = b.dataset.lang;
+      save(); applyLang(); renderRankSelect(); renderSettings();
+      if (!S.data) return;
+      renderDraft();
+      S.me ? loadBuild() : renderEmpty();
+      refreshActiveView();
+      pollStatus();
+    })
+  );
+  const pop = (wrap, btn) => {
+    $(btn).addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = !$(wrap).classList.contains('open');
+      closePops();
+      $(wrap).classList.toggle('open', open);
+      $(btn).setAttribute('aria-expanded', String(open));
+    });
+    $(wrap).addEventListener('click', (e) => e.stopPropagation());
+  };
+  pop('#rankSelect', '#rankBtn');
+  pop('#settings', '#settingsBtn');
+  document.addEventListener('click', () => closePops());
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePops(true); });
+  $('#myChamp').addEventListener('click', () => S.data && openPicker('me'));
+  $('#clearEnemies').addEventListener('click', () => { S.enemies = {}; save(); renderDraft(); loadBuild(); });
+  $('#pickerClose').addEventListener('click', () => $('#picker').close());
+  $('#picker').addEventListener('click', (e) => { if (e.target.id === 'picker') $('#picker').close(); });
+  $('#search').addEventListener('input', renderGrid);
+  $('#search').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') $('#grid .champ:not(.taken)')?.click();
+    if (e.key === 'ArrowDown') { e.preventDefault(); $('#grid .champ:not(.taken)')?.focus(); }
+  });
+  $('#grid').addEventListener('keydown', gridKeys);
+  $('#lcuBtn').addEventListener('click', importFromClient);
+  $('#playerClose').addEventListener('click', closePlayer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#picker').open) closePlayer(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '/' && S.data) { e.preventDefault(); openPicker('me'); }
+  });
+  // tooltips: mouse + keyboard focus
+  document.addEventListener('mouseover', (e) => showTip(e.target.closest?.('[data-tip]'), e));
+  document.addEventListener('mousemove', moveTip);
+  document.addEventListener('mouseout', (e) => {
+    const from = e.target.closest?.('[data-tip]');
+    if (from && !from.contains(e.relatedTarget)) hideTip();
+  });
+  document.addEventListener('focusin', (e) => { const t = e.target.closest?.('[data-tip]'); t ? showTip(t) : hideTip(); });
+  document.addEventListener('scroll', hideTip, { passive: true });
+}
+
+function closePops(focus) {
+  for (const [w, b] of [['#rankSelect', '#rankBtn'], ['#settings', '#settingsBtn']]) {
+    if (!$(w).classList.contains('open')) continue;
+    $(w).classList.remove('open');
+    $(b).setAttribute('aria-expanded', 'false');
+    if (w === '#rankSelect') onTiersChanged();
+    if (focus) $(b).focus();
+  }
+}
+
+function showView(v) {
+  $$('.tab').forEach((x) => { const on = x.dataset.view === v; x.classList.toggle('active', on); x.setAttribute('aria-selected', String(on)); });
+  $$('.view').forEach((el) => el.classList.toggle('active', el.id === `view-${v}`));
+  refreshActiveView();
+}
+function refreshActiveView() {
+  if (!S.data) return;
+  if ($('#view-tier').classList.contains('active')) renderTier();
+  if ($('#view-patch').classList.contains('active')) renderPatch();
+  if ($('#view-games').classList.contains('active')) renderGames();
+}
+
+let tiersBefore = null;
+function renderRankSelect() {
+  const t = T();
+  if (tiersBefore === null) tiersBefore = tiersKey();
+  $('#rankBtn').innerHTML = `<img src="${tiersIcon()}" alt="">${esc(tiersLabel())}`;
+  $('#rankBtn').setAttribute('aria-label', `${t.rank}: ${tiersLabel()}`);
+  const isPreset = (from) => tiersKey() === tiersKey(from === 'iron' ? TIERS : TIERS.slice(TIERS.indexOf(from)));
+  $('#rankPanel').innerHTML = `
+    <h4>${t.presets}</h4>
+    <div class="presets">${PRESETS.map(([label, from]) => `<button data-preset="${from}" aria-pressed="${isPreset(from)}">${label === 'all' ? t.allRanks : label}</button>`).join('')}</div>
+    <h4>${t.ranksTitle}</h4>
+    <div class="tier-grid">${TIERS.map((x) => `<button class="tier-tog" data-tier="${x}" aria-pressed="${S.tiers.includes(x)}"><img src="${RANK_ICON(x)}" alt="">${TIER_LABEL[x]}</button>`).join('')}</div>
+    <div class="rank-foot"><button class="btn" id="myRankBtn" title="${esc(t.myRankHint)}">${t.useMyRank}</button><button class="btn primary" id="rankDone">${t.apply}</button></div>`;
+  $$('#rankPanel [data-preset]').forEach((b) => b.addEventListener('click', () => {
+    const from = b.dataset.preset;
+    S.tiers = from === 'iron' ? [...TIERS] : TIERS.slice(TIERS.indexOf(from));
+    save(); renderRankSelect();
+  }));
+  $$('#rankPanel [data-tier]').forEach((b) => b.addEventListener('click', () => {
+    const x = b.dataset.tier;
+    const next = S.tiers.includes(x) ? S.tiers.filter((y) => y !== x) : [...S.tiers, x];
+    if (!next.length) return;
+    S.tiers = TIERS.filter((y) => next.includes(y));
+    save(); renderRankSelect();
+    $(`#rankPanel [data-tier="${x}"]`)?.focus();
+  }));
+  $('#rankDone').addEventListener('click', () => closePops(true));
+  $('#myRankBtn').addEventListener('click', async () => {
+    const me = await api('/api/me').catch(() => null);
+    if (!me?.tier) return toast(t.noClient);
+    const i = TIERS.indexOf(me.tier);
+    S.tiers = TIERS.slice(Math.max(0, i), Math.min(TIERS.length, i + 2)); // your rank and the one above
+    save(); renderRankSelect();
+    toast(`${TIER_LABEL[me.tier]} ${me.division || ''} -> ${tiersLabel()}`);
+  });
+}
+function onTiersChanged() {
+  if (tiersBefore === tiersKey()) return;
+  tiersBefore = tiersKey();
+  if (!S.data) return;
+  if (S.me) loadBuild();
+  refreshActiveView();
+}
+
+function renderSettings() {
+  const t = T();
+  $('#settingsBtn').setAttribute('aria-label', t.settings);
+  $('#settingsPanel').innerHTML = `<h4>${t.settings}</h4>
+    <label class="switch"><input type="checkbox" id="clToggle" ${S.cl ? 'checked' : ''}><span><b>${t.clTitle}</b><small>${t.clDesc}</small></span></label>
+    ${S.updEnabled ? `<label class="switch"><input type="checkbox" id="autoUpdToggle" ${read('autoUpd', true) !== false ? 'checked' : ''}><span><b>${t.upd.auto}</b><small>${t.upd.autoDesc}</small></span></label>` : ''}`;
+  $('#clToggle').addEventListener('change', (e) => { S.cl = e.target.checked; save(); if (S.me) loadBuild(); });
+  $('#autoUpdToggle')?.addEventListener('change', (e) => localStorage.setItem('autoUpd', JSON.stringify(e.target.checked)));
+}
+
+async function pollStatus() {
+  clearTimeout(pollStatus.t);
+  try {
+    const s = await api('/api/status');
+    const u = s.update;
+    if (S.data && s.patch && s.patch !== S.data.version) {
+      // the server installed a new patch: reload everything
+      setData(await api('/api/static'));
+      S.tierCache = {};
+      S.patchNotes = null;
+      toast(T().newPatch(s.patch));
+      renderDraft();
+      S.me ? loadBuild() : renderEmpty();
+      refreshActiveView();
+    }
+    const stats = (s.meta.patches?.[0] || '').replace('_', '.');
+    const when = u.running ? u.message.replace(/^\[\w+\]\s*/, '') : s.meta.lastFullRefresh ? timeAgo(s.meta.lastFullRefresh) : '';
+    $('#statusLine').innerHTML = `${esc(T().status(s.patch || '-', stats || '-', when))} · <button class="btn link" id="updBtn">${T().refresh}</button>`;
+    $('#updBtn').onclick = async () => {
+      await api('/api/update?force=1', { method: 'POST', headers: { 'X-Rift-Advisor': '1' } }).catch((e) => toast(e.message));
+      toast(T().refreshing);
+      setTimeout(pollStatus, 1500);
+    };
+    pollStatus.t = setTimeout(pollStatus, u.running ? 3000 : 60000);
+  } catch {
+    pollStatus.t = setTimeout(pollStatus, 10000);
+  }
+}
+
+// ---------------------------------------------------------------- app self-update (shared copies)
+async function checkAppUpdate() {
+  const u = await api('/api/app-update').catch(() => null);
+  if (!u?.enabled) return;
+  S.updEnabled = true;
+  renderSettings();
+  const t = T().upd;
+  // outcome of the last update attempt, shown once
+  const lr = u.lastResult;
+  if (lr?.at && localStorage.getItem('updSeen') !== lr.at) {
+    localStorage.setItem('updSeen', lr.at);
+    setTimeout(() => toast(lr.ok ? t.done(lr.version) : `${t.fail} (${lr.message}). ${t.kept}`), 800);
+  }
+  if (!u.available) return;
+  if (read('autoUpd', true) !== false) return startAppUpdate(u); // automatic: right after the app opens
+  const el = $('#updateBanner');
+  if (sessionStorage.getItem('updLater') === u.latest) return;
+  el.hidden = false;
+  el.innerHTML = `<b>${esc(t.title(u.latest))}</b><span>${esc(t.text)}</span><button class="btn" id="updLater">${t.later}</button><button class="btn primary" id="updNow">${t.now}</button>`;
+  $('#updLater').onclick = () => { sessionStorage.setItem('updLater', u.latest); el.hidden = true; };
+  $('#updNow').onclick = () => startAppUpdate(u);
+}
+
+async function startAppUpdate(u) {
+  const t = T().upd;
+  const el = $('#updateBanner');
+  el.hidden = false;
+  el.innerHTML = `<b>${esc(t.title(u.latest))}</b><span class="pending">${esc(t.working)}</span>`;
+  try {
+    const r = await api('/api/app-update/apply', { method: 'POST', headers: { 'X-Rift-Advisor': '1' } });
+    if (!r.started) { el.hidden = true; return; }
+  } catch (e) {
+    el.innerHTML = `<b>${esc(t.fail)}</b><span>${esc(e.message)}. ${esc(t.kept)}</span>`;
+    return;
+  }
+  // wait for the new version (or for the automatic rollback), then reload
+  const start = Date.now();
+  const poll = async () => {
+    try {
+      const s = await api('/api/status');
+      if (s.appVersion === u.latest) return location.reload();
+      const lr = s.selfUpdate?.lastResult;
+      if (lr && !lr.ok && lr.version === u.latest && Date.parse(lr.at) > start - 5000) {
+        localStorage.setItem('updSeen', lr.at);
+        el.innerHTML = `<b>${esc(t.fail)}</b><span>${esc(lr.message)}. ${esc(t.kept)}</span>`;
+        return;
+      }
+    } catch {}
+    if (Date.now() - start < 240000) setTimeout(poll, 1500);
+    else el.innerHTML = `<b>${esc(t.fail)}</b><span>data/update/update.log</span>`;
+  };
+  setTimeout(poll, 3000);
+}
+
+// ---------------------------------------------------------------- draft strip
+function setBackdrop(id, skin = 0) {
+  const layers = $$('#backdrop .layer');
+  const url = id ? `url(${img.splash(id, skin)})` : '';
+  const cur = layers.find((l) => l.classList.contains('on'));
+  if (cur && cur.style.backgroundImage === url) return;
+  const next = layers.find((l) => l !== cur) || layers[0];
+  if (!id) { layers.forEach((l) => l.classList.remove('on')); return; }
+  const pre = new Image();
+  pre.onload = () => {
+    next.style.backgroundImage = url;
+    next.classList.add('on');
+    cur?.classList.remove('on');
+  };
+  pre.src = img.splash(id, skin);
+}
+
+function renderDraft(flash) {
+  const t = T();
+  const my = $('#myChamp');
+  if (S.me) {
+    my.classList.remove('empty');
+    my.style.backgroundImage = `url(${img.loading(S.me, S.skins[S.me] || 0)}), url(${img.loading(S.me)})`;
+    my.innerHTML = `<span class="nm">${esc(cname(S.me))}</span>`;
+    my.setAttribute('aria-label', `${t.change}: ${cname(S.me)}`);
+    if (flash === 'me') { my.classList.remove('flash'); void my.offsetWidth; my.classList.add('flash'); }
+    setBackdrop(S.me, S.skins[S.me] || 0);
+  } else {
+    my.classList.add('empty');
+    my.style.backgroundImage = '';
+    my.innerHTML = `<span class="add"><span style="font-size:30px;line-height:1">+</span>${t.pickYours}</span>`;
+    my.setAttribute('aria-label', t.pickYours);
+    setBackdrop(null);
+  }
+  renderMyRoles();
+  $('#enemySlots').innerHTML = ROLE_KEYS.map((r) => {
+    const c = S.enemies[r];
+    if (!c) return `<button class="card-slot empty" data-role="${r}" aria-label="${esc(t.add(t.roles[r]))}"><span class="add"><img src="${ROLE_ICON(r)}" alt="">${esc(t.add(t.roles[r]))}</span></button>`;
+    return `<button class="card-slot ${flash === r ? 'flash' : ''}" data-role="${r}" style="background-image:url(${img.loading(c)})" aria-label="${esc(`${t.change}: ${cname(c)} (${t.roles[r]})`)}">
+      <img class="rl" src="${ROLE_ICON(r)}" alt=""><span class="x" role="button" tabindex="-1" aria-label="${esc(t.removeX(cname(c)))}">✕</span><span class="nm">${esc(cname(c))}</span></button>`;
+  }).join('');
+  $$('#enemySlots .card-slot').forEach((b) => {
+    const r = b.dataset.role;
+    b.addEventListener('click', (e) => {
+      if (e.target.classList.contains('x')) { delete S.enemies[r]; save(); renderDraft(); loadBuild(); return; }
+      openPicker('enemy:' + r);
+    });
+    b.addEventListener('keydown', (e) => {
+      if ((e.key === 'Delete' || e.key === 'Backspace') && S.enemies[r]) { delete S.enemies[r]; save(); renderDraft(); loadBuild(); $(`#enemySlots [data-role="${r}"]`)?.focus(); }
+    });
+  });
+}
+
+function renderMyRoles() {
+  const t = T();
+  const shares = Object.fromEntries((S.build?.champion === S.me ? S.build.roles : []).map((r) => [r.role, r.share]));
+  const active = S.role || '';
+  $('#myRoles').innerHTML =
+    `<button class="role" role="radio" aria-checked="${!active}" data-r="">${t.auto}${S.build && !active ? `<small>${t.roles[S.build.role]}</small>` : ''}</button>` +
+    ROLE_KEYS.map((r) => `<button class="role" role="radio" aria-checked="${active === r}" data-r="${r}"><img src="${ROLE_ICON(r)}" alt="">${t.roles[r]}${shares[r] >= 1 ? `<small>${Math.round(shares[r])}%</small>` : ''}</button>`).join('');
+  $$('#myRoles .role').forEach((b) => b.addEventListener('click', () => { if (S.role === b.dataset.r) return; S.role = b.dataset.r; save(); renderMyRoles(); loadBuild(); }));
+}
+
+// ---------------------------------------------------------------- picker
+async function openPicker(target) {
+  S.pickTarget = target;
+  $('#search').value = '';
+  // pre-filter by the lane of the slot you're filling
+  S.roleFilter = target.startsWith('enemy:') ? target.slice(6) : '';
+  if (!S.champRoles) api('/api/roles').then((r) => { S.champRoles = r; if ($('#picker').open) renderGrid(); }).catch(() => {});
+  $('#roleFilters').innerHTML = ['', ...ROLE_KEYS].map((r) => `<button data-r="${r}" aria-pressed="${S.roleFilter === r}">${r ? `<img src="${ROLE_ICON(r)}" alt="">${T().roles[r]}` : T().lanes}</button>`).join('');
+  $$('#roleFilters button').forEach((b) => b.addEventListener('click', () => {
+    S.roleFilter = S.roleFilter === b.dataset.r ? '' : b.dataset.r;
+    $$('#roleFilters button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.r === S.roleFilter)));
+    renderGrid();
+  }));
+  $('#classFilters').innerHTML = CLASSES.map((k) => `<button data-c="${k}" aria-pressed="${S.classFilter === k}">${T()[k || 'all']}</button>`).join('');
+  $$('#classFilters button').forEach((b) =>
+    b.addEventListener('click', () => {
+      S.classFilter = b.dataset.c;
+      $$('#classFilters button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderGrid();
+    })
+  );
+  renderGrid();
+  $('#picker').showModal();
+  $('#search').focus();
+}
+
+function norm(s) {
+  return s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+}
+function renderGrid() {
+  const q = norm($('#search').value);
+  const current = S.pickTarget === 'me' ? S.me : S.enemies[S.pickTarget?.slice(6)];
+  const taken = new Set([S.me, ...Object.values(S.enemies)].filter((c) => c && c !== current));
+  const list = S.data.champions
+    .filter((c) => (!q || norm(c.name).includes(q) || norm(c.id).includes(q)) && (!S.classFilter || c.tags.includes(S.classFilter)) && (!S.roleFilter || !S.champRoles || (S.champRoles[c.id] || []).includes(S.roleFilter)))
+    .sort((a, b) => (q ? norm(a.name).indexOf(q) - norm(b.name).indexOf(q) : 0) || a.name.localeCompare(b.name));
+  $('#grid').innerHTML =
+    list.map((c) => `<button class="champ ${taken.has(c.id) ? 'taken' : ''} ${c.id === current ? 'sel' : ''}" data-id="${c.id}" ${taken.has(c.id) ? 'tabindex="-1" aria-disabled="true"' : ''}><img loading="lazy" src="${img.champ(c.id)}" alt=""><span>${esc(c.name)}</span></button>`).join('') ||
+    `<p class="muted">${T().noChamp}</p>`;
+  $$('#grid .champ:not(.taken)').forEach((b) => b.addEventListener('click', () => pick(b.dataset.id)));
+}
+function gridKeys(e) {
+  const items = $$('#grid .champ:not(.taken)');
+  const i = items.indexOf(document.activeElement);
+  if (i < 0) return;
+  const cols = Math.max(1, Math.round($('#grid').clientWidth / (items[0].offsetWidth + 8)));
+  const move = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+  if (move) {
+    e.preventDefault();
+    const n = i + move;
+    if (n < 0) $('#search').focus();
+    else items[Math.min(items.length - 1, n)]?.focus();
+  }
+}
+
+function pick(id) {
+  $('#picker').close();
+  let flash;
+  if (S.pickTarget === 'me') {
+    if (S.me !== id) S.role = '';
+    S.me = id;
+    flash = 'me';
+    for (const [r, c] of Object.entries(S.enemies)) if (c === id) delete S.enemies[r];
+  } else if (S.pickTarget?.startsWith('enemy:')) {
+    const r = S.pickTarget.slice(6);
+    for (const [k, c] of Object.entries(S.enemies)) if (c === id) delete S.enemies[k];
+    S.enemies[r] = id;
+    flash = r;
+  }
+  save();
+  renderDraft(flash);
+  loadBuild();
+}
+
+// ---------------------------------------------------------------- build page
+function skeleton() {
+  return `<div class="sk" style="height:300px;margin-bottom:18px"></div><div class="layout"><div class="col"><div class="sk" style="height:220px"></div><div class="sk" style="height:320px"></div></div><div class="col"><div class="sk" style="height:200px"></div><div class="sk" style="height:300px"></div></div></div>`;
+}
+
+async function renderEmpty() {
+  S.build = null;
+  const t = T();
+  $('#result').innerHTML = `<div class="empty-state"><div><h2>${t.emptyTitle}</h2><p>${t.emptySub}</p><div class="quick" id="quick"></div></div></div>`;
+  try {
+    const tl = S.tierCache[tiersKey()] || (S.tierCache[tiersKey()] = await api(`/api/tierlist?tiers=${tiersKey()}`));
+    const picks = ROLE_KEYS.flatMap((r) => (tl.roles[r] || []).slice(0, 3).map((x) => [x.champion, r]));
+    if (!$('#quick')) return;
+    $('#quick').innerHTML = `<p class="muted lbl">${t.popular}</p>` + picks.map(([c, r]) => `<button data-c="${c}" data-r="${r}"><img src="${img.champ(c)}" alt="">${esc(cname(c))}</button>`).join('');
+    $$('#quick button').forEach((b) => b.addEventListener('click', () => { S.me = b.dataset.c; S.role = b.dataset.r; save(); renderDraft('me'); loadBuild(); }));
+  } catch {}
+}
+
+let reqId = 0;
+async function loadBuild() {
+  if (!S.data) return;
+  if (!S.me) return renderEmpty();
+  const my = ++reqId;
+  const sameChamp = S.build && S.build.champion === S.me;
+  if (!sameChamp) { $('#result').innerHTML = skeleton(); S.runeView = 0; closePlayer(); }
+  else $('#result').style.opacity = '0.6';
+  const enemies = Object.entries(S.enemies).map(([r, c]) => `${r}:${c}`).join(',');
+  const qs = `champ=${encodeURIComponent(S.me)}&role=${S.role}&tiers=${tiersKey()}&lang=${S.lang}&cl=${S.cl ? 1 : 0}&enemies=${encodeURIComponent(enemies)}`;
+  try {
+    // 1) instant answer from cache  2) complete answer (matchups, duos, coachless) when it arrives
+    const fast = await api(`/api/build?${qs}&fast=1`);
+    if (my !== reqId) return;
+    S.build = fast;
+    renderMyRoles();
+    renderBuild(fast);
+    $('#result').style.opacity = '';
+    if (fast.pending?.length) {
+      const full = await api(`/api/build?${qs}`);
+      if (my !== reqId) return;
+      S.build = full;
+      renderBuild(full);
+    }
+  } catch (e) {
+    if (my !== reqId) return;
+    $('#result').innerHTML = `<div class="error">${T().loadErr}: ${esc(e.message)}<button class="btn" id="retryBuild">${T().retry}</button></div>`;
+    $('#retryBuild').onclick = loadBuild;
+  } finally {
+    if (my === reqId) $('#result').style.opacity = '';
+  }
+}
+
+// --- tooltip content (all text escaped; Riot HTML reduced to line breaks)
+const stripHtml = (s) => String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(li|p|stats|passive|active|mainText)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/\n\s*\n+/g, '\n').trim();
+const tipHtml = (title, body, extra = '') => `<b>${esc(title)}</b>${extra}${body ? '<hr>' + esc(stripHtml(body)).replace(/\n/g, '<br>') : ''}`;
+const itemTip = (id) => {
+  const it = S.data.items[id];
+  return it ? tipHtml(it.name, it.description, ` <span class="g">${it.gold}g</span>`) : esc(`#${id}`);
+};
+const itemEl = (id, cls = '', extra = '') =>
+  id ? `<div class="item ${cls}" tabindex="0" data-tip="${esc(itemTip(id))}" aria-label="${esc(iname(id))}"><img src="${img.item(id)}" alt="" loading="lazy">${extra}</div>` : '';
+const srcBadge = (b, id) => (b.consensus?.itemSources?.[id]?.includes('coachless') ? `<span class="src" title="${esc(T().both)}" aria-label="${esc(T().both)}">✓</span>` : '');
+const faces = (ids) => `<span class="faces">${ids.slice(0, 5).map((id) => `<img src="${img.champ(id)}" alt="${esc(cname(id))}" title="${esc(cname(id))}">`).join('')}</span>`;
+
+function renderBuild(b) {
+  const t = T();
+  const champ = S.data.champById[b.champion];
+  const prof = b.extras?.profile;
+  const notes = b.extras?.patchNotes;
+  const enemyCount = b.analysis.count;
+  const changedSlots = new Set([...b.changes.map((c) => c.slot), ...(b.consensus?.changes || []).map((c) => c.slot)]);
+  const skin = S.skins[b.champion] || 0;
+
+  // --- final build path
+  const coreCount = b.core.ids.filter((id) => b.items.includes(id)).length;
+  const steps = [];
+  if (b.boots) steps.push({ id: b.boots, when: t.boots, changed: !!b.bootsReason && b.boots !== b.metaBoots });
+  b.items.forEach((id, i) => steps.push({ id, when: i < coreCount ? t.core : t.then, changed: changedSlots.has(i) }));
+  const total = steps.reduce((a, s) => a + (S.data.items[s.id]?.gold || 0), 0);
+  const path = steps.map((s, i) => `${i ? chev : ''}<div class="step ${s.changed ? 'changed' : ''}"><div class="when">${s.when}</div>${itemEl(s.id, '', srcBadge(b, s.id))}<div class="label">${esc(iname(s.id))}</div><div class="gold">${num(S.data.items[s.id]?.gold)}g</div></div>`).join('');
+  const consensusSwaps = (b.consensus?.changes || []).filter((c) => b.items[c.slot] === c.to).map((c) => `<div class="swap boots">${itemEl(c.from, 'old')}<span class="to" aria-hidden="true">➜</span>${itemEl(c.to)}<div><b>${esc(t.instead(iname(c.to), iname(c.from)))}</b><span>${esc(t.bestOf)} · ${esc(c.reason)}</span></div></div>`);
+  const swaps = [
+    ...consensusSwaps,
+    ...b.changes.map((c) => `<div class="swap">${itemEl(c.from, 'old')}<span class="to" aria-hidden="true">➜</span>${itemEl(c.to)}<div><b>${esc(t.instead(iname(c.to), iname(c.from)))}</b><span>${esc(c.reason)}${c.champs.length ? ` · ${esc(c.champs.join(', '))}` : ''}</span></div></div>`),
+    b.bootsReason ? `<div class="swap boots">${b.metaBoots && b.metaBoots !== b.boots ? itemEl(b.metaBoots, 'old') : '<span></span>'}<span class="to" aria-hidden="true">➜</span>${itemEl(b.boots)}<div><b>${t.boots}</b><span>${esc(b.bootsReason)}</span></div></div>` : '',
+  ].join('');
+  const extra = b.extraSituational.length ? `<div class="sub-title" style="margin-top:18px">${t.also}</div><div class="row">${b.extraSituational.map((s) => `<div class="item" tabindex="0" data-tip="${esc(itemTip(s.id) + '<hr>' + esc(s.reason))}" aria-label="${esc(iname(s.id))}"><img src="${img.item(s.id)}" alt=""></div>`).join('')}</div>` : '';
+
+  // --- hero tags
+  const tags = [
+    `<span class="tag gold"><img src="${ROLE_ICON(b.role)}" alt="">${t.roles[b.role]}</span>`,
+    `<span class="tag">${esc(b.archetypeName)}</span>`,
+    prof?.difficulty ? `<span class="tag">${t.difficulty} <span class="dots">${[1, 2, 3].map((n) => `<i class="${n <= prof.difficulty ? 'on' : ''}"></i>`).join('')}</span></span>` : '',
+    notes?.champion ? `<a class="tag buff" href="#changes">${esc(t.changedTag(notes.patch))}</a>` : '',
+    b.rankFallback ? `<span class="tag warn">${esc(t.fallbackRank(tiersLabel()))}</span>` : '',
+    b.offRole ? `<span class="tag warn">${t.offRole}</span>` : b.lowSample ? `<span class="tag warn">${t.lowSample}</span>` : '',
+  ].join('');
+  const roleShare = b.roles.find((r) => r.role === b.role)?.share;
+  const skinsBtns = `<div class="skins" id="skinCtl" hidden><button id="skinPrev" aria-label="${t.prevSkin}">‹</button><span class="skin-name" id="skinName"></span><button id="skinNext" aria-label="${t.nextSkin}">›</button></div>`;
+
+  $('#result').innerHTML = `
+    <section class="hero" aria-label="${esc(champ.name)}">
+      <div class="hero-art" id="heroArt" style="background-image:url(${img.splash(b.champion, skin)}), url(${img.splash(b.champion)})"></div>
+      ${skinsBtns}
+      <div>
+        <div class="tags">${tags}</div>
+        <h2 class="name" style="margin-top:14px">${esc(champ.name)}</h2>
+        <p class="epithet">${esc(champ.title)}</p>
+        <div class="meta">
+          <span>${t.patch} ${esc(b.patch)} · ${esc(b.source)} · ${esc(t.updatedAgo(timeAgo(b.fetchedAt)))}</span>
+          <a target="_blank" rel="noopener" href="https://coachless.gg/builds/${b.champion === 'MonkeyKing' ? 'wukong' : b.champion.toLowerCase()}">${t.compare} ↗</a>
+        </div>
+      </div>
+      <div class="numbers">
+        <div class="num-box"><b class="${wrClass(b.winRate)}">${b.winRate}%</b><span>${t.winRate}</span></div>
+        <div class="num-box"><b>${num(b.games)}</b><span>${t.games}</span></div>
+        <div class="num-box"><b>${roleShare ?? '-'}%</b><span>${t.roleShare}</span></div>
+        <div class="num-box rank"><b><img src="${tiersIcon(b.tiers)}" alt="">${esc(tiersLabel(b.tiers))}</b><span>${t.rank}</span></div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <div class="col">
+        <section class="panel answer">
+          <h3 class="panel-title">${t.finalBuild} <small>${enemyCount ? esc(t.adaptedNote(enemyCount)) : t.metaNote}</small></h3>
+          <div class="build-path">${path}</div>
+          <div class="total">${t.total}: <b>${num(total)}g</b></div>
+          ${swaps ? `<div class="swaps">${swaps}</div>` : enemyCount ? `<p class="note">${t.alreadyGood}</p>` : ''}
+          ${extra}
+        </section>
+
+        <section class="panel">${renderItemDetails(b)}</section>
+        ${renderCompare(b)}
+        <section class="panel" id="runesPanel">${renderRunes(b)}</section>
+        <section class="panel" id="skills">${renderSkills(b, null)}</section>
+      </div>
+
+      <div class="col">
+        ${renderAnalysis(b)}
+        ${notes?.champion ? renderChanges(notes) : ''}
+        ${renderMatchups(b)}
+        ${renderDuos(b)}
+        ${prof ? renderProfile(prof) : ''}
+        ${renderTips(b, champ)}
+      </div>
+    </div>`;
+
+  $$('#result [data-lane]').forEach((el) => el.addEventListener('click', () => {
+    const r = b.role;
+    for (const [k, c] of Object.entries(S.enemies)) if (c === el.dataset.lane) delete S.enemies[k];
+    S.enemies[r] = el.dataset.lane;
+    save(); renderDraft(r); loadBuild();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+  $$('#result [data-champ]').forEach((el) => el.addEventListener('click', () => { S.me = el.dataset.champ; S.role = ''; save(); renderDraft('me'); loadBuild(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  bindRuneTabs(b);
+  loadDetail(b);
+}
+
+function renderItemDetails(b) {
+  const t = T();
+  const starting = (b.startingAlternatives?.length ? b.startingAlternatives : [b.starting]).slice(0, 2);
+  const countItems = (ids) => {
+    const counts = {};
+    ids.forEach((id) => (counts[id] = (counts[id] || 0) + 1));
+    return Object.entries(counts).map(([id, n]) => itemEl(Number(id), '', n > 1 ? `<span class="n">${n}</span>` : '')).join('');
+  };
+  const cores = (b.coreAlternatives?.length ? b.coreAlternatives : [b.core]).slice(0, 4);
+  const maxCore = Math.max(...cores.map((c) => c.games));
+  const boots = (b.bootsOptions || []).slice(0, 4);
+  const opts = b.options.map((slot, i) => `<div class="opt-col"><div class="sub-title">${t.slotN(i + 4)}</div>${slot.slice(0, 3).map((o) => `<div class="opt">${itemEl(o.id)}<div class="meta"><b>${esc(iname(o.id))}</b><span class="${wrClass(o.winRate)}">${o.winRate}%</span> <span>· ${num(o.games)}</span></div></div>`).join('')}</div>`).join('');
+  const situational = [...new Set(b.situationalPool.map((s) => s.id))].filter((id) => !b.items.includes(id)).slice(0, 8);
+  return `
+    <div class="blocks">
+      <div><div class="sub-title">${t.starting}</div>${starting.map((s) => `<div style="margin-bottom:10px"><div class="row">${countItems(s.ids)}</div><div class="stat-line"><b class="${wrClass(s.winRate)}">${s.winRate}%</b> · ${esc(t.gamesN(num(s.games)))}</div></div>`).join('')}</div>
+      <div><div class="sub-title">${t.spells}</div>${(b.spellAlternatives?.length ? b.spellAlternatives : [b.spells]).slice(0, 2).map((s) => `<div style="margin-bottom:10px"><div class="row">${s.list.map((x) => `<img class="item" style="padding:0" src="${img.spell(x.image)}" alt="${esc(x.name)}" tabindex="0" data-tip="${esc(tipHtml(x.name, x.description))}">`).join('')}</div><div class="stat-line"><b class="${wrClass(s.winRate)}">${s.winRate}%</b> · ${esc(t.gamesN(num(s.games)))}</div></div>`).join('')}</div>
+      ${boots.length ? `<div><div class="sub-title">${t.bootsTitle}</div><div class="opt-col">${boots.map((x) => `<div class="opt">${x.id ? itemEl(x.id) : `<div class="item" style="display:grid;place-items:center;color:var(--ink-3)">∅</div>`}<div class="meta"><b>${x.id ? esc(iname(x.id)) : t.noBoots}</b><span class="${wrClass(x.winRate)}">${x.winRate}%</span> <span>· ${num(x.games)}</span></div></div>`).join('')}</div></div>` : ''}
+    </div>
+    <hr class="rule">
+    <div class="sub-title">${t.coreBuilds}</div>
+    <div class="opt-col">${cores.map((c) => `<div class="opt" style="grid-template-columns:auto 1fr"><div class="row">${c.ids.map((id, i) => (i ? chev : '') + itemEl(id)).join('')}</div><div class="meta" style="padding-left:8px"><b class="${wrClass(c.winRate)}">${c.winRate}% <span class="muted" style="font-weight:500">· ${esc(t.gamesN(num(c.games)))}</span></b><div class="wr-bar" style="width:${Math.max(20, (c.games / maxCore) * 100)}%"><i style="width:100%;background:var(--gold)"></i></div></div></div>`).join('')}</div>
+    <hr class="rule">
+    <div class="opts">${opts}</div>
+    ${situational.length ? `<hr class="rule"><div class="sub-title">${t.situational}</div><div class="row">${situational.map((id) => itemEl(id)).join('')}</div>` : ''}`;
+}
+
+function renderCompare(b) {
+  const t = T();
+  if (!b.coachlessEnabled) return '';
+  const c = b.consensus?.compare;
+  if (!c) {
+    return b.pending?.includes('coachless') ? `<section class="panel"><h3 class="panel-title">${t.sourcesTitle}</h3><span class="pending">${t.loadingSources}</span></section>` : '';
+  }
+  const perk = (id) => S.data.runes.flatMap((x) => x.slots.flat()).find((r) => r.id === id);
+  const tree = (id) => S.data.runes.find((x) => x.id === id);
+  const runeCell = (k, sub) => {
+    const r = perk(k);
+    const tr = tree(sub);
+    return r ? `<div class="cell-items"><img src="${img.rune(r.icon)}" alt="" style="width:30px;height:30px" tabindex="0" data-tip="${esc(tipHtml(r.name, r.shortDesc))}">${tr ? `<img src="${img.rune(tr.icon)}" alt="${esc(tr.name)}" style="width:22px;height:22px;align-self:center">` : ''}<span style="align-self:center">${esc(r.name)}</span></div>` : '-';
+  };
+  const items = (ids, other) => `<div class="cell-items">${ids.filter(Boolean).map((id) => itemEl(id, other.includes(id) ? 'same' : '')).join('')}</div>`;
+  const spells = (ids) => `<div class="cell-items">${ids.map((k) => S.data.spells.find((x) => x.key === k)).filter(Boolean).map((x) => `<img class="item" src="${img.spell(x.image)}" alt="${esc(x.name)}" style="padding:0">`).join('')}</div>`;
+  const u = c.ugg;
+  const k = c.coachless;
+  return `<section class="panel">
+    <h3 class="panel-title">${t.sourcesTitle} <small>${t.ugg} · ${t.coachless} ${esc(c.patch || '')}</small></h3>
+    <div class="agree"><div class="ring" style="--p:${c.agreement}">${c.agreement}%</div><p>${esc(t.agreeText(c.agreement))}</p></div>
+    <div class="compare">
+      <span></span><span class="h">${t.ugg}</span><span class="h">${t.coachless}</span>
+      <span class="lab">${t.winRate}</span><b class="${wrClass(u.winRate)}">${u.winRate}% <small class="muted">· ${num(u.games)}</small></b><b class="${wrClass(k.winRate)}">${k.winRate}% <small class="muted">· ${num(k.games)}</small></b>
+      <span class="lab">${t.keystone}</span>${runeCell(u.keystone, u.sub)}${runeCell(k.keystone, k.sub)}
+      <span class="lab">${t.starterShort}</span>${items(u.starter, k.starter)}${items(k.starter, u.starter)}
+      <span class="lab">${t.coreItems}</span>${items(u.core, k.core)}${items(k.core, u.core)}
+      <span class="lab">${t.boots}</span>${items([u.boots], [k.boots])}${items([k.boots], [u.boots])}
+      <span class="lab">${t.spellsShort}</span>${spells(u.spells)}${spells(k.spells)}
+    </div>
+    ${k.late?.length ? `<hr class="rule"><div class="sub-title">${t.clLate}</div><div class="opt-col">${k.late.slice(0, 5).map((x) => `<div class="opt">${itemEl(x.id)}<div class="meta"><b>${esc(iname(x.id))}</b><span class="${x.wpa >= 0 ? 'good' : 'bad'}">${x.wpa >= 0 ? '+' : ''}${x.wpa}% WPA</span> <span>· ${num(x.games)}</span></div></div>`).join('')}</div>` : ''}
+  </section>`;
+}
+
+function runePage(b, i) {
+  if (i === 0) return { primary: b.runes.primary, sub: b.runes.sub, perks: b.runes.perks, shards: b.runes.shards, winRate: b.runes.winRate, games: b.runes.games };
+  const a = b.runeAlternatives[i - 1];
+  return { primary: a.primary, sub: a.sub, perks: a.perks, shards: b.runes.shards, winRate: a.winRate, games: a.games };
+}
+function renderRunes(b) {
+  const t = T();
+  const page = runePage(b, S.runeView);
+  const tree = (id) => S.data.runes.find((x) => x.id === id);
+  const chosen = new Set(page.perks.map((p) => p.id));
+  const p = tree(page.primary?.id);
+  const s = tree(page.sub?.id);
+  const rune = (x) => `<img class="rune ${chosen.has(x.id) ? 'on' : ''}" src="${img.rune(x.icon)}" alt="${esc(x.name)}" tabindex="${chosen.has(x.id) ? 0 : -1}" data-tip="${esc(tipHtml(x.name, x.shortDesc))}">`;
+  const prim = p ? p.slots.map((slot, i) => `<div class="rune-row ${i === 0 ? 'key' : ''}">${slot.map(rune).join('')}</div>`).join('') : '';
+  const sec = s ? s.slots.slice(1).map((slot) => `<div class="rune-row">${slot.map(rune).join('')}</div>`).join('') : '';
+  const shards = page.shards.map((x) => (x.icon ? `<img src="${img.rune(x.icon)}" alt="${esc(x.name)}" tabindex="0" data-tip="<b>${esc(x.name)}</b>">` : '')).join('');
+  // alternatives: distinct keystone + secondary tree combos
+  const seen = new Set([`${b.runes.perks[0]?.id}/${b.runes.sub?.id}`]);
+  const alts = b.runeAlternatives.map((a, i) => ({ a, i: i + 1 })).filter(({ a }) => {
+    const k = `${a.keystone.id}/${a.sub?.id}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  const tab = (label, icon, sub, wr, games, i) => `<button role="tab" aria-selected="${S.runeView === i}" data-rv="${i}"><img src="${img.rune(icon)}" alt="">${esc(label)}${sub ? ` <img src="${img.rune(sub.icon)}" alt="${esc(sub.name)}" style="width:16px;height:16px">` : ''}<small class="${wrClass(wr)}">${wr}%</small><small>${num(games)}</small></button>`;
+  const tabs = alts.length
+    ? `<div class="seg rune-tabs" role="tablist" aria-label="${t.runeAlts}" style="flex-wrap:wrap;margin-bottom:18px">${tab(b.runes.perks[0]?.name || '', b.runes.perks[0]?.icon, b.runes.sub, b.runes.winRate, b.runes.games, 0)}${alts.slice(0, 3).map(({ a, i }) => tab(a.keystone.name, a.keystone.icon, a.sub, a.winRate, a.games, i)).join('')}</div>`
+    : '';
+  return `<h3 class="panel-title">${t.runes} <small>${page.winRate}% · ${esc(t.gamesN(num(page.games)))}</small></h3>
+    ${tabs}
+    <div class="rune-pages">
+      <div>${p ? `<div class="tree-head"><img src="${img.rune(p.icon)}" alt="">${esc(p.name)}</div>` : ''}${prim}</div>
+      <div>${s ? `<div class="tree-head"><img src="${img.rune(s.icon)}" alt="">${esc(s.name)}</div>` : ''}${sec}<div class="shards">${shards}</div></div>
+    </div>
+    ${b.runeTips.length || b.consensus?.runeAdvice ? `<ul class="hints">${[...b.runeTips, ...(b.consensus?.runeAdvice ? [b.consensus.runeAdvice] : [])].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
+}
+function bindRuneTabs(b) {
+  $$('#runesPanel [data-rv]').forEach((el) =>
+    el.addEventListener('click', () => {
+      S.runeView = Number(el.dataset.rv);
+      $('#runesPanel').innerHTML = renderRunes(b);
+      bindRuneTabs(b);
+      $(`#runesPanel [data-rv="${S.runeView}"]`)?.focus();
+    })
+  );
+}
+
+function renderSkills(b, detail) {
+  const t = T();
+  const order = b.skills.order || [];
+  const maxOrder = b.skillMax?.[0]?.order || (b.skills.priority || '').split('');
+  const spellOf = (k) => detail?.spells.find((s) => s.key === k);
+  const icon = (k) => (spellOf(k) ? `<img src="${img.spell(spellOf(k).image)}" alt="${k}" tabindex="0" data-tip="${esc(tipHtml(`${k} · ${spellOf(k).name}`, spellOf(k).description))}">` : `<span class="prio"><span class="k">${k}</span></span>`);
+  const alts = (b.skillMax || []).slice(1).map((s) => `<span class="muted" style="font-size:13px">${s.order.join(' › ')} · <span class="${wrClass(s.winRate)}">${s.winRate}%</span> · ${num(s.games)}</span>`).join('<br>');
+  return `<h3 class="panel-title">${t.skills} <small>${b.skills.winRate}% · ${esc(t.gamesN(num(b.skills.games)))}</small></h3>
+    <div class="prio"><span class="sub-title" style="margin:0 8px 0 0">${t.priority}</span>${['R', ...maxOrder].filter((v, i, a) => a.indexOf(v) === i).map((k) => `<span class="k">${k}</span>`).join('<span class="chev">›</span>')}
+      ${b.skillMax?.[0] ? `<span class="muted" style="margin-left:8px;font-size:13px"><span class="${wrClass(b.skillMax[0].winRate)}">${b.skillMax[0].winRate}%</span> · ${num(b.skillMax[0].games)}</span>` : ''}</div>
+    ${alts ? `<div style="margin:-6px 0 14px">${alts}</div>` : ''}
+    <div class="skill-scroll"><div class="skill-grid">
+      <span></span>${Array.from({ length: 18 }, (_, i) => `<span class="lvl">${i + 1}</span>`).join('')}
+      ${['Q', 'W', 'E', 'R'].map((k) => `${icon(k)}${Array.from({ length: 18 }, (_, i) => `<div class="cell ${order[i] === k ? 'on ' + k : ''}">${order[i] === k ? k : ''}</div>`).join('')}`).join('')}
+    </div></div>
+    ${detail ? renderAbilities(detail) : ''}`;
+}
+
+function renderAbilities(d) {
+  const t = T();
+  const list = [
+    { k: 'P', name: d.passive.name, desc: d.passive.description, icon: img.passive(d.passive.image), label: t.passive },
+    ...d.spells.map((s) => ({ k: s.key, name: s.name, desc: s.description, icon: img.spell(s.image), label: s.key, cd: s.cooldown, cost: s.cost, range: s.range })),
+  ];
+  return `<div class="sub-title" style="margin-top:22px">${t.abilities}</div>
+    <div class="abilities">${list.map((a) => {
+      const extra = [a.cd && a.cd !== '0' ? `${t.cooldown}: ${a.cd}s` : '', a.cost && a.cost !== '0' ? `${t.cost}: ${a.cost}` : '', a.range && a.range !== '25000' ? `${t.range}: ${a.range}` : ''].filter(Boolean).join(' · ');
+      return `<div class="ability" tabindex="0" data-k="${a.k}" data-tip="${esc(tipHtml(`${a.label} · ${a.name}`, a.desc + (extra ? '\n' + extra : '')))}">
+        <img class="poster" src="${VIDEO(d.key, a.k)}.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
+        <div class="cap"><img src="${a.icon}" alt=""><span><span class="key">${a.label}</span> ${esc(a.name)}</span></div></div>`;
+    }).join('')}</div>
+    <p class="ability-hint">${t.abilityClick}</p>`;
+}
+
+function bindAbilityVideos(d) {
+  $$('#skills .ability').forEach((el) => {
+    const open = () => openPlayer(d, el.dataset.k);
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    let video = null;
+    const play = () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!video) {
+        video = document.createElement('video');
+        video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'auto';
+        const base = VIDEO(d.key, el.dataset.k);
+        video.innerHTML = `<source src="${base}.webm" type="video/webm"><source src="${base}.mp4" type="video/mp4">`;
+        video.addEventListener('error', () => el.classList.remove('playing'), true);
+        el.prepend(video);
+      }
+      el.classList.add('playing');
+      video.play().catch(() => el.classList.remove('playing'));
+    };
+    const stop = () => { el.classList.remove('playing'); video?.pause(); };
+    el.addEventListener('mouseenter', play);
+    el.addEventListener('focus', play);
+    el.addEventListener('mouseleave', stop);
+    el.addEventListener('blur', stop);
+  });
+}
+
+// ---------- floating ability player
+function openPlayer(d, k) {
+  const t = T();
+  const list = [
+    { k: 'P', name: d.passive.name, desc: d.passive.description, icon: img.passive(d.passive.image), label: t.passive },
+    ...d.spells.map((s) => ({ k: s.key, name: s.name, desc: s.description, icon: img.spell(s.image), label: s.key, cd: s.cooldown, cost: s.cost, range: s.range })),
+  ];
+  const a = list.find((x) => x.k === k) || list[0];
+  S.player = { d, k: a.k };
+  const pl = $('#player');
+  pl.hidden = false;
+  $('#playerTabs').innerHTML = list.map((x) => `<button role="tab" aria-selected="${x.k === a.k}" data-k="${x.k}" title="${esc(x.name)}"><img src="${x.icon}" alt=""><span>${x.label === t.passive ? 'P' : x.label}</span></button>`).join('');
+  $$('#playerTabs button').forEach((b) => b.addEventListener('click', () => openPlayer(d, b.dataset.k)));
+  const v = $('#playerVideo');
+  const base = VIDEO(d.key, a.k);
+  $('#playerEmpty').hidden = true;
+  v.hidden = false;
+  v.innerHTML = `<source src="${base}.webm" type="video/webm"><source src="${base}.mp4" type="video/mp4">`;
+  v.poster = `${base}.jpg`;
+  v.onerror = null;
+  v.querySelector('source:last-child').onerror = () => { v.hidden = true; $('#playerEmpty').hidden = false; $('#playerEmpty').textContent = t.noVideo; };
+  v.load();
+  v.play().catch(() => {});
+  const facts = [a.cd && a.cd !== '0' ? `${t.cooldown}: ${a.cd}s` : '', a.cost && a.cost !== '0' ? `${t.cost}: ${a.cost}` : '', a.range && a.range !== '25000' ? `${t.range}: ${a.range}` : ''].filter(Boolean).join(' · ');
+  $('#playerInfo').innerHTML = `<b><span class="k">${esc(a.label)}</span>${esc(a.name)}</b><p>${esc(stripHtml(a.desc))}</p>${facts ? `<div class="facts-line">${esc(facts)}</div>` : ''}`;
+  $$('#skills .ability').forEach((el) => el.classList.toggle('current', el.dataset.k === a.k));
+}
+function closePlayer() {
+  const pl = $('#player');
+  if (!pl || pl.hidden) return;
+  pl.hidden = true;
+  $('#playerVideo').pause();
+  S.player = null;
+  $$('#skills .ability.current').forEach((el) => el.classList.remove('current'));
+}
+
+async function loadDetail(b) {
+  let detail = null;
+  try { detail = await api(`/api/champion?id=${encodeURIComponent(b.champion)}&lang=${S.lang}`); } catch {}
+  if (S.build !== b || !$('#skills')) return;
+  if (detail) {
+    $('#skills').innerHTML = renderSkills(b, detail);
+    bindAbilityVideos(detail);
+    setupSkins(b, detail);
+  }
+}
+
+function setupSkins(b, d) {
+  const skins = d.skins || [];
+  if (skins.length < 2) return;
+  const ctl = $('#skinCtl');
+  ctl.hidden = false;
+  let i = Math.max(0, skins.findIndex((s) => s.num === (S.skins[b.champion] || 0)));
+  const show = () => {
+    const s = skins[i];
+    $('#skinName').textContent = s.name;
+    $('#skinName').title = T().skinOf(skins.length, i + 1);
+    $('#heroArt').style.backgroundImage = `url(${img.splash(b.champion, s.num)})`;
+    S.skins[b.champion] = s.num;
+    if (!S.skins[b.champion]) delete S.skins[b.champion];
+    save();
+    setBackdrop(b.champion, s.num);
+    const my = $('#myChamp');
+    if (S.me === b.champion) my.style.backgroundImage = `url(${img.loading(b.champion, s.num)}), url(${img.loading(b.champion)})`;
+    // preload neighbours for instant switching
+    [skins[(i + 1) % skins.length], skins[(i - 1 + skins.length) % skins.length]].forEach((x) => { new Image().src = img.splash(b.champion, x.num); });
+  };
+  $('#skinPrev').onclick = () => { i = (i - 1 + skins.length) % skins.length; show(); };
+  $('#skinNext').onclick = () => { i = (i + 1) % skins.length; show(); };
+  $('#skinName').textContent = skins[i].name;
+}
+
+function renderAnalysis(b) {
+  const t = T();
+  const a = b.analysis;
+  if (!a.count) return `<section class="panel"><h3 class="panel-title">${t.enemyAnalysis}</h3><p class="note" style="margin:0">${t.noEnemies}</p></section>`;
+  const ap = a.apShare;
+  const maxScore = Math.max(1, ...b.threats.map((x) => x.score));
+  const lane = b.laneInfo.map((l) => `<div class="sub-title" style="margin-top:18px">${t.laneMatchup}</div>
+    <div class="lane"><img src="${img.champ(l.champion)}" alt=""><div><div>${t.vs} <b>${esc(cname(l.champion))}</b> <b class="${wrClass(l.winRate)}" style="margin-left:6px">${l.winRate}%</b> <span class="muted" style="font-size:13px">· ${esc(t.gamesN(num(l.games)))}</span></div>${wrBar(l.winRate)}</div></div>`).join('');
+  return `<section class="panel">
+    <h3 class="panel-title">${t.enemyAnalysis}</h3>
+    <div class="split"><span class="a">${t.physical} ${100 - ap}%</span><span class="p">${t.magic} ${ap}%</span></div>
+    <div class="dmg" role="img" aria-label="${t.physical} ${100 - ap}%, ${t.magic} ${ap}%"><i style="width:${100 - ap}%"></i><i style="width:${ap}%"></i></div>
+    <div class="threats">${b.threats.map((x) => `<div class="threat"><span class="t">${t.threats[x.key]}</span>${x.champs.length ? faces(x.champs) : ''}<span class="lvl-bar" aria-hidden="true"><i style="width:${(x.score / maxScore) * 100}%"></i></span></div>`).join('') || `<p class="note" style="margin:0">${t.balanced}</p>`}</div>
+    ${lane}
+  </section>`;
+}
+
+function renderChanges(notes) {
+  const t = T();
+  const c = notes.champion;
+  return `<section class="panel changes" id="changes">
+    <h3 class="panel-title">${esc(t.patchChanges(notes.patch))}</h3>
+    ${c.context ? `<p class="context">${esc(c.context)}</p>` : ''}
+    ${c.groups.map((g) => `<div class="grp"><div class="grp-t">${g.icon ? `<img src="${img.spell(g.icon)}" alt="" onerror="this.remove()">` : ''}${esc(g.title)}</div><ul>${g.lines.map((l) => (l.to ? `<li><b>${esc(l.label || '')}</b>: <span class="from">${esc(l.from)}</span> ➜ <span class="to">${esc(l.to)}</span></li>` : `<li>${esc(l.text)}</li>`)).join('')}</ul></div>`).join('')}
+    <p style="margin:14px 0 0;font-size:13px"><a href="${esc(notes.url)}" target="_blank" rel="noopener">${t.readNotes} ↗</a></p>
+  </section>`;
+}
+
+function renderMatchups(b) {
+  const t = T();
+  if (!b.bestMatchups.length) return '';
+  const row = (m) => `<button class="mu" data-lane="${m.champion}" title="${esc(t.setLane)}"><img src="${img.champ(m.champion)}" alt=""><span class="nm">${esc(cname(m.champion))}<small>${esc(t.gamesN(num(m.games)))}</small></span><span class="v ${wrClass(m.winRate)}">${m.winRate}%</span></button>`;
+  return `<section class="panel">
+    <h3 class="panel-title">${t.matchups} ${b.matchupTiers && tiersKey(b.matchupTiers) !== tiersKey(b.tiers) ? `<small>${esc(tiersLabel(b.matchupTiers))}</small>` : ''}</h3>
+    <div class="sub-title">${t.easiest}</div><div class="mu-list">${b.bestMatchups.map(row).join('')}</div>
+    <hr class="rule">
+    <div class="sub-title">${t.hardest}</div><div class="mu-list">${b.worstMatchups.map(row).join('')}</div>
+  </section>`;
+}
+
+function renderDuos(b) {
+  const t = T();
+  const d = b.duos;
+  if (!d?.best?.length || !d.partnerRole) return '';
+  const row = (m) => `<button class="mu" data-champ="${m.champion}"><img src="${img.champ(m.champion)}" alt=""><span class="nm">${esc(cname(m.champion))}<small>${esc(t.gamesN(num(m.games)))}</small></span><span class="v ${wrClass(m.winRate)}">${m.winRate}%</span></button>`;
+  return `<section class="panel">
+    <h3 class="panel-title">${esc(t.teammates(t.roles[d.partnerRole]))}</h3>
+    <div class="mu-list">${d.best.map(row).join('')}</div>
+  </section>`;
+}
+
+function renderProfile(p) {
+  const t = T();
+  const keys = ['damage', 'toughness', 'control', 'mobility', 'utility'];
+  const facts = [
+    [t.damageType, p.adaptive], [t.rangeType, p.rangetype && `${p.rangetype}${p.range ? ` (${p.range})` : ''}`], [t.resource, p.resource],
+    [t.released, p.released], [t.lastChanged, p.lastChanged && `${t.patch} ${p.lastChanged}`],
+  ].filter(([, v]) => v);
+  return `<section class="panel">
+    <h3 class="panel-title">${t.profile}</h3>
+    <div class="ratings">${keys.filter((k) => p[k]).map((k) => `<div class="rating"><span>${t.ratings[k]}</span><span class="pips" role="img" aria-label="${p[k]} / 3">${[1, 2, 3].map((n) => `<i class="${n <= p[k] ? 'on' : ''}"></i>`).join('')}</span></div>`).join('')}</div>
+    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  </section>`;
+}
+
+function renderTips(b, champ) {
+  const t = T();
+  return `<section class="panel tips">
+    <h3 class="panel-title">${t.tips}</h3>
+    <div class="tip-block"><div class="sub-title">${t.forThisGame}</div><ul>${b.tips.general.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    ${b.tips.yourChampion.length ? `<div class="tip-block"><div class="sub-title">${esc(t.howToPlay(champ.name))}</div><ul>${b.tips.yourChampion.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    ${b.tips.perEnemy.length ? `<div class="tip-block"><div class="sub-title">${t.vsEach}</div>${b.tips.perEnemy.map((e) => `<div class="enemy-tip"><img src="${img.champ(e.champion)}" alt=""><div><b>${esc(cname(e.champion))}</b><ul>${e.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`).join('')}</div>` : ''}
+  </section>`;
+}
+
+// ---------------------------------------------------------------- tier list
+async function renderTier() {
+  const t = T();
+  $('#tierRoles').innerHTML = ROLE_KEYS.map((r) => `<button role="radio" aria-checked="${S.tierRole === r}" data-r="${r}"><img src="${ROLE_ICON(r)}" alt="">${t.roles[r]}</button>`).join('');
+  $$('#tierRoles button').forEach((b) => b.addEventListener('click', () => { S.tierRole = b.dataset.r; renderTier(); }));
+  const rank = tiersKey();
+  if (!S.tierCache[rank]) {
+    $('#tierTable').innerHTML = `<div class="sk" style="height:400px"></div>`;
+    try {
+      const tl = await api(`/api/tierlist?tiers=${rank}`);
+      S.tierCache[rank] = tl;
+    } catch (e) {
+      $('#tierTable').innerHTML = `<div class="error">${esc(e.message)}<button class="btn" id="retryTier">${t.retry}</button></div>`;
+      $('#retryTier').onclick = renderTier;
+      return;
+    }
+    if (rank !== tiersKey()) return;
+  }
+  const tl = S.tierCache[rank];
+  const changed = new Set(tl.changed || []);
+  $('#tierSub').textContent = t.tierSub(tl.patch, tiersLabel(tl.tiers));
+  const rows = tl.roles[S.tierRole] || [];
+  $('#tierTable').innerHTML = rows.length
+    ? `<div class="trow head" role="row"><span>Tier</span><span></span><span>${t.champion}</span><span>${t.winRate}</span><span class="r">${t.pickRate}</span><span class="r hide-sm">${t.banRate}</span><span class="r hide-sm">${t.games}</span></div>` +
+      rows.map((r) => `<div class="trow" role="button" tabindex="0" data-id="${r.champion}"><span class="tier ${r.tier === 'S+' ? 'Sp' : r.tier}">${r.tier}</span><img loading="lazy" src="${img.champ(r.champion)}" alt=""><span class="cn">${esc(cname(r.champion))}${changed.has(r.champion) ? `<span class="chg">${esc(t.changedTag(''))}</span>` : ''}</span><span class="wrc"><b class="${wrClass(r.winRate)}">${r.winRate}%</b>${wrBar(r.winRate)}</span><span class="r">${r.pickRate}%</span><span class="r hide-sm">${r.banRate}%</span><span class="r hide-sm muted">${num(r.games)}</span></div>`).join('')
+    : `<p class="note">${t.tierEmpty}</p>`;
+  $$('#tierTable .trow[data-id]').forEach((el) => {
+    const go = () => { S.me = el.dataset.id; S.role = S.tierRole; for (const [k, c] of Object.entries(S.enemies)) if (c === S.me) delete S.enemies[k]; save(); renderDraft('me'); loadBuild(); showView('build'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+}
+
+// ---------------------------------------------------------------- patch notes
+async function renderPatch() {
+  const t = T();
+  if (!S.patchNotes) {
+    $('#patchBody').innerHTML = `<div class="sk" style="height:400px"></div>`;
+    try { S.patchNotes = await api('/api/patchnotes'); } catch (e) { $('#patchBody').innerHTML = `<div class="error">${esc(e.message)}</div>`; return; }
+  }
+  const n = S.patchNotes;
+  const champs = Object.entries(n.champions || {});
+  $('#patchTitle').textContent = t.patchTitle(n.patch);
+  $('#patchSub').innerHTML = n.missing ? esc(t.patchMissing) : `${esc(t.patchSub(champs.length))} <a href="${esc(n.url)}" target="_blank" rel="noopener">${t.readNotes} ↗</a>`;
+  const items = Object.entries(n.items || {});
+  const card = (head, c, champId) => `<section class="panel changes patch-card"><div class="head">${head}${champId ? `<button class="btn" data-open="${champId}">${t.openBuild}</button>` : ''}</div>
+    ${c.context ? `<p class="context">${esc(c.context)}</p>` : ''}
+    ${c.groups.map((g) => `<div class="grp"><div class="grp-t">${g.icon ? `<img src="${img.spell(g.icon)}" alt="" onerror="this.remove()">` : ''}${esc(g.title)}</div><ul>${g.lines.map((l) => (l.to ? `<li><b>${esc(l.label || '')}</b>: <span class="from">${esc(l.from)}</span> ➜ <span class="to">${esc(l.to)}</span></li>` : `<li>${esc(l.text)}</li>`)).join('')}</ul></div>`).join('')}</section>`;
+  $('#patchBody').innerHTML = `<div class="patch-grid">${champs
+    .filter(([id]) => S.data.champById[id])
+    .map(([id, c]) => card(`<img src="${img.champ(id)}" alt=""><b>${esc(cname(id))}</b>`, c, id))
+    .join('')}${items.map(([id, c]) => card(`${S.data.items[id] ? `<img src="${img.item(id)}" alt="">` : ''}<b>${esc(c.name || iname(id))}</b>`, c)).join('')}</div>`;
+  $$('#patchBody [data-open]').forEach((b) => b.addEventListener('click', () => { S.me = b.dataset.open; S.role = ''; save(); renderDraft('me'); loadBuild(); showView('build'); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+}
+
+// ---------------------------------------------------------------- my games
+async function renderGames(forceSync) {
+  const t = T();
+  const body = $('#gamesBody');
+  if (!S.games || forceSync) body.innerHTML = `<div class="sk" style="height:140px;margin-bottom:18px"></div><div class="sk" style="height:420px"></div>`;
+  try {
+    S.games = await api(`/api/games?lang=${S.lang}`);
+  } catch (e) {
+    body.innerHTML = `<div class="error">${esc(e.message)}<button class="btn" id="retryGames">${t.retry}</button></div>`;
+    $('#retryGames').onclick = () => renderGames(true);
+    return;
+  }
+  const g = S.games;
+  const me = g.me;
+  const head = me ? `<div class="me-head">
+      <img class="avatar" src="${DD}/${S.data.version}/img/profileicon/${me.icon}.png" alt="" onerror="this.style.visibility='hidden'">
+      <div><h2>${esc(me.name || '')}</h2><div class="rk">${me.tier ? `<img src="${RANK_ICON(me.tier)}" alt="">${TIER_LABEL[me.tier]} ${esc(me.division || '')} · ${me.lp ?? 0} LP · ${me.wins ?? 0}W ${me.losses ?? 0}L` : ''}</div></div>
+      <button class="btn" id="syncBtn">${g.clientRunning ? t.sync : t.clientOff}</button></div>` : '';
+  if (!g.games.length) {
+    body.innerHTML = `${head}<div class="games-empty"><h2>${t.gamesEmptyTitle}</h2><p>${g.clientRunning ? t.gamesEmptyOn : t.gamesEmptyOff}</p></div>`;
+    $('#syncBtn')?.addEventListener('click', () => renderGames(true));
+    return;
+  }
+  const s = g.summary;
+  const kpi = (v, l, cls = '') => `<div class="kpi"><b class="${cls}">${v}</b><span>${l}</span></div>`;
+  const ring = (v, extra = '') => `<div class="impact" style="--p:${v};--c:${v >= 60 ? 'var(--good)' : v < 40 ? 'var(--bad)' : 'var(--gold)'}">${v}${extra}</div>`;
+  const metric = (v, l) => `<div class="metric"><b>${v}</b><span>${l}</span></div>`;
+  const gameCard = (x) => {
+    const m = x.metrics;
+    const date = new Date(x.created).toLocaleDateString(S.lang === 'ro' ? 'ro-RO' : 'en-US', { day: 'numeric', month: 'short' });
+    const board = x.players.slice().sort((a, b) => a.team - b.team || b.impact - a.impact).map((p) => `<tr class="t${p.team} ${p.me ? 'me' : ''}"><td><img src="${img.champ(p.champ)}" alt=""> ${esc(cname(p.champ))}</td><td class="muted">${esc((p.name || '').split('#')[0])}</td><td>${p.k}/${p.d}/${p.a}</td><td>${p.cs}</td><td>${num(p.dmg)}</td><td><div class="bar"><i style="width:${p.impact}%"></i></div></td><td><b>${p.impact}</b> <span class="muted">#${p.place}</span></td></tr>`).join('');
+    return `<details class="game ${x.win ? 'win' : ''}">
+      <summary>
+        <img class="c" src="${img.champ(x.champ)}" alt="">
+        <div><div class="line1">${esc(cname(x.champ))} · ${x.win ? t.win : t.loss}</div><div class="line2">${esc(x.queue)} · ${date} · ${t.duration(x.minutes)}${x.pos ? ` · ${t.roles[x.pos]}` : ''}${x.opponent ? ` · ${esc(t.vsOpp(cname(x.opponent.champ)))}` : ''}</div></div>
+        <div class="kda">${x.k}/${x.d}/${x.a}<small>${m.kda} KDA · ${m.csm} CS/min</small></div>
+        ${ring(x.impact, `<small>${t.place(x.place)}</small>`)}
+      </summary>
+      <div class="game-body">
+        <div class="metric-grid">
+          ${metric(`${m.kp}%`, t.kpShort)}${metric(`${m.dmgShare}%`, t.dmgShareShort)}${metric(`${m.goldShare}%`, t.goldShare)}${metric(m.efficiency, t.efficiency)}
+          ${metric(m.csm, t.csPerMin)}${metric(m.visionPm, t.visionPm)}${metric(`${m.objShare}%`, t.objShare)}
+          ${m.cs10 != null ? metric(`${m.cs10}${m.cs10Opp != null ? ` <small class="muted">/ ${m.cs10Opp}</small>` : ''}`, t.cs10) : ''}
+          ${m.gold15Diff != null ? metric(`<span class="${m.gold15Diff >= 0 ? 'good' : 'bad'}">${m.gold15Diff > 0 ? '+' : ''}${num(m.gold15Diff)}</span>`, t.gold15) : ''}
+        </div>
+        <div class="row" style="margin-bottom:12px">${x.items.map((id) => itemEl(id)).join('')}</div>
+        ${x.tips.length ? `<div class="sub-title">${t.coachTips}</div><ul class="hints" style="margin-top:0">${x.tips.map((tp) => `<li>${esc(tp.text)}</li>`).join('')}</ul>` : ''}
+        <div class="sub-title" style="margin-top:16px">${t.scoreboard}</div>
+        <table class="board"><tbody>${board}</tbody></table>
+      </div>
+    </details>`;
+  };
+  body.innerHTML = `${head}
+    <div class="kpis">
+      ${kpi(s.games, t.gamesPlayed)}${kpi(`${s.winRate}%`, t.winRate, s.winRate >= 52 ? 'good' : s.winRate < 48 ? 'bad' : '')}${kpi(s.impact, t.avgImpact)}${kpi(s.kda, 'KDA')}
+      ${kpi(s.csm, t.csPerMin)}${kpi(s.visionPm, t.visionPm)}${kpi(`${s.kp}%`, t.kpShort)}${kpi(s.mvp, t.mvps)}
+    </div>
+    <div class="games-layout">
+      <div>${g.games.map(gameCard).join('')}</div>
+      <div class="col">
+        <section class="panel"><h3 class="panel-title">${t.impactTrend}</h3><div class="trend">${s.trend.map((x) => `<i class="${x.win ? 'w' : ''}" style="height:${Math.max(6, x.impact)}%" title="${esc(cname(x.champ))}: ${x.impact}"></i>`).join('')}</div></section>
+        <section class="panel focus"><h3 class="panel-title">${t.focusAreas}</h3>${s.focus.length ? `<ul class="hints" style="margin:0">${s.focus.map((f) => `<li>${esc(f.text)} <span class="muted">(×${f.count})</span></li>`).join('')}</ul>` : `<p class="note" style="margin:0">${t.noFocus}</p>`}</section>
+        <section class="panel"><h3 class="panel-title">${t.yourChamps}</h3><div class="mu-list">${s.champs.map((c) => `<button class="mu" data-champ="${c.champ}"><img src="${img.champ(c.champ)}" alt=""><span class="nm">${esc(cname(c.champ))}<small>${c.games} · ${c.kda} KDA · ${t.impact} ${c.impact}</small></span><span class="v ${c.winRate >= 52 ? 'good' : c.winRate < 48 ? 'bad' : ''}">${c.winRate}%</span></button>`).join('')}</div></section>
+      </div>
+    </div>`;
+  $('#syncBtn')?.addEventListener('click', () => renderGames(true));
+  $$('#gamesBody [data-champ]').forEach((el) => el.addEventListener('click', () => { S.me = el.dataset.champ; S.role = ''; save(); renderDraft('me'); loadBuild(); showView('build'); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+}
+
+// ---------------------------------------------------------------- League client import
+async function importFromClient() {
+  if (!S.data) return;
+  const btn = $('#lcuBtn');
+  btn.disabled = true;
+  try {
+    const r = await api('/api/champselect');
+    if (!r.inChampSelect) return toast(T().lcu?.[r.code] || r.message);
+    if (r.me?.champion) { if (r.me.champion !== S.me) S.role = ''; S.me = r.me.champion; }
+    if (r.me?.role) S.role = r.me.role;
+    if (r.enemies.length) {
+      const free = [...ROLE_KEYS];
+      const next = {};
+      for (const e of r.enemies.filter((e) => e.role && free.includes(e.role))) { next[e.role] = e.champion; free.splice(free.indexOf(e.role), 1); }
+      for (const e of r.enemies.filter((e) => !Object.values(next).includes(e.champion))) {
+        const role = guessRole(e.champion, free);
+        if (!role) break;
+        next[role] = e.champion;
+        free.splice(free.indexOf(role), 1);
+      }
+      S.enemies = next;
+    }
+    save(); renderDraft('me'); loadBuild();
+    toast(T().imported(r.me?.champion ? cname(r.me.champion) : '', r.enemies.length));
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+function guessRole(champ, free) {
+  const tags = S.data.champById[champ]?.tags || [];
+  const pref = { Marksman: 'adc', Support: 'support', Tank: 'top', Fighter: 'top', Mage: 'mid', Assassin: 'mid' }[tags[0]];
+  return free.includes(pref) ? pref : free[0];
+}
+
+// ---------------------------------------------------------------- tooltip
+let tipAnchor = null;
+function showTip(el, e) {
+  if (!el || !el.dataset.tip) return;
+  const tip = $('#tooltip');
+  tipAnchor = el;
+  tip.innerHTML = el.dataset.tip;
+  tip.style.display = 'block';
+  if (e && e.clientX) place(e.clientX, e.clientY);
+  else {
+    const r = el.getBoundingClientRect();
+    place(r.left + r.width / 2, r.bottom);
+  }
+}
+function hideTip() {
+  tipAnchor = null;
+  $('#tooltip').style.display = 'none';
+}
+function moveTip(e) {
+  if (!tipAnchor) return;
+  if (!tipAnchor.isConnected) return hideTip();
+  place(e.clientX, e.clientY);
+}
+function place(x, y) {
+  const tip = $('#tooltip');
+  const w = tip.offsetWidth;
+  const h = tip.offsetHeight;
+  let left = Math.min(x + 16, window.innerWidth - w - 10);
+  let top = y + 18;
+  if (top + h > window.innerHeight - 10) top = y - h - 12;
+  tip.style.left = Math.max(10, left) + 'px';
+  tip.style.top = Math.max(10, top) + 'px';
+}
+
+init();

@@ -1,0 +1,146 @@
+// Automated checks for Rift Advisor. Usage:
+//   node scripts/test.mjs            quick: unit tests + API edge cases + 25 champions
+//   node scripts/test.mjs --full     every champion x several rank selections x both languages
+// Needs the server running (npm start). Exit code 1 when anything fails.
+import http from 'node:http';
+import { loadStatic } from '../lib/ddragon.js';
+import { trimGame, summarize } from '../lib/games.js';
+import { analyseTeam } from '../lib/counter.js';
+
+const BASE = process.env.RIFT_URL || 'http://localhost:5177';
+const FULL = process.argv.includes('--full');
+let failed = 0;
+let passed = 0;
+const ok = (cond, msg) => {
+  if (cond) passed++;
+  else {
+    failed++;
+    console.log(`  ✗ ${msg}`);
+  }
+};
+const get = async (path, opts) => {
+  const r = await fetch(BASE + path, opts);
+  let body = null;
+  try {
+    body = await r.json();
+  } catch {}
+  return { status: r.status, body };
+};
+async function pool(items, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => {
+    while (i < items.length) await fn(items[i++]);
+  }));
+}
+
+// ---------------------------------------------------------------- unit: game insights with a synthetic game
+async function unitInsights(st) {
+  console.log('• insights engine (synthetic game)');
+  const ids = ['Ahri', 'LeeSin', 'Garen', 'Jinx', 'Thresh', 'Zed', 'Vi', 'DrMundo', 'Caitlyn', 'Soraka'];
+  const keys = ids.map((id) => st.champions.find((c) => c.id === id).key);
+  const lanes = [['MIDDLE', 'SOLO'], ['JUNGLE', 'NONE'], ['TOP', 'SOLO'], ['BOTTOM', 'DUO_CARRY'], ['BOTTOM', 'DUO_SUPPORT']];
+  const participants = ids.map((_, i) => ({
+    participantId: i + 1,
+    teamId: i < 5 ? 100 : 200,
+    championId: keys[i],
+    spell1Id: 4,
+    spell2Id: i % 5 === 1 ? 11 : 14,
+    timeline: { lane: lanes[i % 5][0], role: lanes[i % 5][1] },
+    stats: {
+      win: i < 5, kills: [9, 4, 2, 8, 1, 3, 5, 1, 4, 0][i], deaths: [2, 3, 6, 4, 5, 7, 4, 5, 6, 3][i], assists: [8, 12, 5, 7, 16, 4, 6, 7, 5, 9][i],
+      totalDamageDealtToChampions: [28000, 14000, 12000, 30000, 6000, 18000, 15000, 11000, 22000, 5000][i], goldEarned: [13000, 10500, 9800, 14000, 7500, 11000, 10000, 9500, 12000, 7000][i],
+      totalMinionsKilled: [210, 40, 180, 240, 30, 190, 35, 170, 220, 20][i], neutralMinionsKilled: [8, 160, 4, 10, 0, 6, 150, 2, 6, 0][i],
+      visionScore: [22, 35, 14, 20, 70, 18, 30, 12, 19, 60][i], damageDealtToObjectives: [6000, 22000, 9000, 12000, 2000, 4000, 18000, 5000, 9000, 1000][i],
+      totalDamageTaken: 20000, damageSelfMitigated: 9000, timeCCingOthers: [20, 15, 10, 5, 60, 8, 25, 18, 4, 40][i], visionWardsBoughtInGame: i % 5 === 4 ? 8 : 1,
+      item0: 3157, item1: 3020, item2: 0,
+    },
+  }));
+  const game = { gameId: 123, gameCreation: Date.now(), gameDuration: 1800, queueId: 420, mapId: 11, gameVersion: '16.23.1', participants, participantIdentities: participants.map((p) => ({ participantId: p.participantId, player: { puuid: `p${p.participantId}`, gameName: `Player${p.participantId}`, tagLine: 'EUW' } })) };
+  const tl = { frames: Array.from({ length: 31 }, (_, m) => ({ participantFrames: Object.fromEntries(participants.map((p) => [String(p.participantId), { minionsKilled: m * 7, jungleMinionsKilled: 0, totalGold: 500 + m * (p.participantId === 1 ? 420 : 380), xp: m * 400, level: 1 + Math.floor(m / 2) }])), events: [] })) };
+  const trimmed = trimGame(game, tl);
+  ok(trimmed.players.length === 10, 'trimGame keeps 10 players');
+  ok(trimmed.timeline?.m10?.['1']?.[0] === 70, 'timeline CS at 10');
+  for (const lang of ['en', 'ro']) {
+    const s = summarize(trimmed, 'p1', st, {}, lang);
+    ok(s && s.champ === 'Ahri' && s.pos === 'mid', `summary finds the player (${lang})`);
+    ok(s.impact >= 0 && s.impact <= 100, `impact in 0-100 (${s?.impact})`);
+    ok(new Set(s.players.map((p) => p.place)).size === 10, 'places 1..10 are unique');
+    ok(s.opponent?.champ === 'Zed', 'lane opponent detected');
+    ok(Array.isArray(s.tips), 'tips array');
+    ok(s.metrics.kp === Math.round(((9 + 8) / 24) * 100), `kill participation ${s.metrics.kp}`);
+    ok(s.metrics.gold15Diff === 15 * 40, 'gold diff at 15');
+  }
+  const sup = summarize(trimmed, 'p5', st, {}, 'en');
+  ok(sup.pos === 'support', 'support detected');
+  const a = analyseTeam(st, ['DrMundo', 'Soraka', 'Warwick']);
+  ok(a.heal.length === 3, 'team analysis: healers');
+}
+
+// ---------------------------------------------------------------- API edge cases
+async function apiEdges() {
+  console.log('• API edge cases');
+  const cases = [
+    ['/%', 400], ['/%E0%A4%A', 400], ['/..%2fserver.js', 403], ['/api/build?champ=', 400], ['/api/build?champ=Foo', 404],
+    ['/api/champion?id=../../x', 404], ['/api/matchups?champ=Ahri', 400], ['/api/build?champ=Ahri&tiers=constructor&role=__proto__&fast=1', 200],
+    ['/api/tierlist?tiers=toString', 200], ['/api/build?champ=Ahri&fast=1&enemies=' + Array(40).fill('Zed').join(','), 200],
+  ];
+  for (const [path, want] of cases) {
+    const r = await get(path);
+    ok(r.status === want, `${path.slice(0, 60)} -> ${r.status} (want ${want})`);
+  }
+  const post = await get('/api/update', { method: 'POST' });
+  ok(post.status === 403, 'POST without header is refused');
+  // fetch() won't send a custom Host header, so use the raw http module
+  const evil = await new Promise((resolve) => {
+    const u = new URL(BASE);
+    http.get({ host: u.hostname, port: u.port, path: '/api/status', headers: { Host: 'evil.example' } }, (r) => { r.resume(); resolve(r.statusCode); }).on('error', () => resolve(0));
+  });
+  ok(evil === 421, `foreign Host header is refused (${evil})`);
+}
+
+// ---------------------------------------------------------------- champion sweep
+async function sweep(st) {
+  const selections = FULL ? ['', 'iron,bronze,silver', 'gold,platinum,emerald', 'master,grandmaster,challenger', 'diamond'] : ['', 'gold,platinum'];
+  const champs = FULL ? st.champions : st.champions.filter((_, i) => i % 7 === 0);
+  console.log(`• build sweep: ${champs.length} champions x ${selections.length} rank selections`);
+  const t0 = Date.now();
+  let n = 0;
+  await pool(champs.flatMap((c, i) => selections.map((sel, j) => [c, sel, (i + j) % 2 ? 'ro' : 'en'])), 4, async ([c, sel, lang]) => {
+    const r = await get(`/api/build?champ=${c.id}&tiers=${sel}&lang=${lang}&fast=1&cl=0&enemies=top:Darius,jungle:Vi,mid:Syndra,adc:Caitlyn,support:Lulu`);
+    n++;
+    if (r.status !== 200) return ok(false, `${c.id} [${sel}] HTTP ${r.status} ${r.body?.error || ''}`);
+    const b = r.body;
+    const count = b.items.length + (b.boots ? 1 : 0);
+    ok(count === 6 || (count === 5 && !b.boots), `${c.id} [${sel}] build has ${count} items`);
+    ok(new Set(b.items).size === b.items.length, `${c.id} duplicate items`);
+    ok(b.items.every((id) => st.items[id]), `${c.id} unknown item id`);
+    ok(b.games > 0 && b.winRate > 30 && b.winRate < 70, `${c.id} sane win rate ${b.winRate}`);
+    ok(b.runes?.perks?.length === 6, `${c.id} 6 runes`);
+    ok(b.skills?.order?.length >= 15, `${c.id} skill order`);
+    ok(b.tips?.general?.length > 0, `${c.id} tips`);
+    ok(b.changes.every((x) => x.from !== x.to && b.items.includes(x.to)), `${c.id} swap replaces an item with itself`);
+    ok(!b.changes.some((x) => b.items.filter((i) => i === x.to).length > 1), `${c.id} swap duplicates an item`);
+  });
+  console.log(`  ${n} builds in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  for (const sel of ['', 'gold', 'master,grandmaster,challenger']) {
+    const r = await get(`/api/tierlist?tiers=${sel}`);
+    ok(r.status === 200 && Object.values(r.body.roles).every((l) => l.length >= 10), `tier list [${sel}]`);
+  }
+}
+
+const st = await loadStatic();
+if (!st) {
+  console.log('No game data yet - start the server once first.');
+  process.exit(1);
+}
+await unitInsights(st);
+try {
+  await get('/api/status');
+} catch {
+  console.log(`Server not reachable at ${BASE} - start it with npm start.`);
+  process.exit(1);
+}
+await apiEdges();
+await sweep(st);
+console.log(`\n${failed ? '✗' : '✓'} ${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

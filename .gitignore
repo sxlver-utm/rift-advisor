@@ -1,0 +1,7 @@
+data/
+dist/
+node_modules/
+node-path.txt
+config.json
+*.tmp
+*.log

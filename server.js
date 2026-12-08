@@ -1,0 +1,286 @@
+// Rift Advisor - local server.
+// Serves the UI, exposes a JSON API and refreshes all data automatically.
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { promisify } from 'node:util';
+import { PUBLIC_DIR, ROOT } from './lib/paths.js';
+import { loadStatic, championDetail } from './lib/ddragon.js';
+import { getBuild, getMetaStatus, getMatchups, getTierList, getDuos, prefetch, ROLES, TIERS, parseTiers } from './lib/meta.js';
+import { adaptBuild, conflicts } from './lib/counter.js';
+import { runUpdate, startScheduler, updateState } from './lib/updater.js';
+import { readChampSelect, readMe, readLockfile } from './lib/lcu.js';
+import { getExtras, getWiki, getPatchNotes, notesPatchFor } from './lib/extras.js';
+import { getCoachless } from './lib/coachless.js';
+import { combine } from './lib/consensus.js';
+import { syncGames, getGames, mostPlayed, syncState } from './lib/games.js';
+import { initSelfUpdate, checkUpdate, applyUpdate, appVersion, updateInfo } from './lib/selfupdate.js';
+
+await initSelfUpdate();
+
+const PORT = Number(process.env.PORT) || 5177;
+// Optional config.json next to server.js (the shared copies get one): { "coachlessDefault": false }
+let CONFIG = { coachlessDefault: true };
+try {
+  CONFIG = { ...CONFIG, ...JSON.parse(await fs.readFile(path.join(ROOT, 'config.json'), 'utf8')) };
+} catch {}
+// Launched from the desktop shortcut: exit after this long without the app open (saves memory/CPU).
+const IDLE_EXIT_MS = process.argv.includes('--idle-exit') ? 20 * 60 * 1000 : 0;
+const gzip = promisify(zlib.gzip);
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
+};
+
+class HttpError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+
+async function send(req, res, code, body, type = 'application/json; charset=utf-8', cache = 'no-store') {
+  let buf = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
+  const headers = { 'Content-Type': type, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' };
+  if (buf.length > 1024 && /\bgzip\b/.test(req.headers['accept-encoding'] || '') && /json|text|javascript|svg/.test(type)) {
+    buf = await gzip(buf, { level: 6 });
+    headers['Content-Encoding'] = 'gzip';
+  }
+  headers['Content-Length'] = buf.length;
+  res.writeHead(code, headers);
+  res.end(buf);
+}
+
+// static files are small: keep them in memory (reloaded when the file changes)
+const fileCache = new Map();
+async function serveStatic(req, res, pathname) {
+  let rel;
+  try {
+    rel = pathname === '/' ? 'index.html' : decodeURIComponent(pathname.slice(1));
+  } catch {
+    return send(req, res, 400, { error: 'Bad URL' });
+  }
+  const file = path.resolve(PUBLIC_DIR, rel);
+  if (file !== PUBLIC_DIR && !file.startsWith(PUBLIC_DIR + path.sep)) return send(req, res, 403, { error: 'Forbidden' });
+  try {
+    const stat = await fs.stat(file);
+    let c = fileCache.get(file);
+    if (!c || c.mtime !== stat.mtimeMs) {
+      c = { mtime: stat.mtimeMs, buf: await fs.readFile(file) };
+      fileCache.set(file, c);
+    }
+    await send(req, res, 200, c.buf, MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'no-cache');
+  } catch {
+    send(req, res, 404, { error: 'Not found' });
+  }
+}
+
+// ---------- input validation ----------
+const has = (obj, k) => typeof k === 'string' && Object.hasOwn(obj, k);
+const langOf = (q) => (q.get('lang') === 'ro' ? 'ro' : 'en');
+const tiersOf = (q) => parseTiers(q.get('tiers'));
+const roleOf = (q, key = 'role') => (has(ROLES, q.get(key)) ? q.get(key) : '');
+
+async function needStatic() {
+  const st = await loadStatic();
+  if (!st) throw new HttpError(503, 'Game data is still downloading. Try again in a few seconds.');
+  return st;
+}
+function champOf(st, id) {
+  if (!id) throw new HttpError(400, 'Pick a champion first.');
+  const c = st.champions.find((x) => x.id === id);
+  if (!c) throw new HttpError(404, `Unknown champion "${String(id).slice(0, 40)}".`);
+  return c.id;
+}
+const withTimeout = (p, ms, fallback = null) => Promise.race([p, new Promise((r) => setTimeout(() => r(fallback), ms))]);
+
+let rolesCache = null;
+async function champRoles() {
+  if (rolesCache && Date.now() - rolesCache.at < 3600 * 1000) return rolesCache.map;
+  const tl = await getTierList([...TIERS]).catch(() => null);
+  if (tl?.champRoles) rolesCache = { at: Date.now(), map: tl.champRoles };
+  return rolesCache?.map || {};
+}
+
+const routes = new Map(Object.entries({
+  async '/api/static'() {
+    return [200, await needStatic(), 'public, max-age=300'];
+  },
+  async '/api/config'() {
+    return [200, { coachlessDefault: CONFIG.coachlessDefault !== false }];
+  },
+  async '/api/status'() {
+    const st = await loadStatic();
+    return [200, { appVersion: appVersion(), patch: st?.version || null, staticUpdatedAt: st?.updatedAt || null, meta: await getMetaStatus(), update: updateState, selfUpdate: updateInfo, games: { ...syncState, me: undefined } }];
+  },
+  async '/api/champion'(q) {
+    const st = await needStatic();
+    return [200, await championDetail(champOf(st, q.get('id')), langOf(q))];
+  },
+  async '/api/roles'() {
+    await needStatic();
+    return [200, await champRoles(), 'public, max-age=600'];
+  },
+  // /api/build?champ=Ahri&role=mid&tiers=emerald,diamond&lang=en&enemies=top:Darius,Zed&cl=1&fast=1
+  // fast=1 answers immediately from cache (matchups/duos/coachless may come back "pending");
+  // the UI then asks again without fast to fill everything in.
+  async '/api/build'(q) {
+    const st = await needStatic();
+    const champ = champOf(st, q.get('champ'));
+    const lang = langOf(q);
+    const tiers = tiersOf(q);
+    const role = roleOf(q);
+    const fast = q.get('fast') === '1';
+    const useCl = q.get('cl') !== '0';
+    const enemyRoles = {};
+    const seen = new Set([champ]);
+    const enemies = [];
+    for (const part of (q.get('enemies') || '').split(',').slice(0, 5)) {
+      const [r, c] = part.includes(':') ? part.split(':', 2) : [null, part];
+      if (!c || seen.has(c) || !st.champions.some((x) => x.id === c)) continue;
+      seen.add(c);
+      enemies.push(c);
+      if (has(ROLES, r)) enemyRoles[c] = r;
+    }
+    const base = await getBuild(champ, role, tiers);
+    const opts = { peek: fast };
+    const [detail, matchups, enemyDetailList, extras, duos, cl, wiki] = await Promise.all([
+      championDetail(champ, lang).catch(() => null),
+      getMatchups(champ, base.role, tiers, opts).catch(() => ({ list: [] })),
+      Promise.all(enemies.map((e) => championDetail(e, lang).catch(() => null))),
+      fast ? withTimeout(getExtras(champ).catch(() => null), 400) : getExtras(champ).catch(() => null),
+      getDuos(champ, base.role, tiers, opts).catch(() => null),
+      useCl ? (fast ? getCoachless(champ, base.role, tiers, { peek: true }) : withTimeout(getCoachless(champ, base.role, tiers), 25000)).catch(() => null) : null,
+      getWiki().catch(() => ({})),
+    ]);
+    // 1) combine both sources  2) adapt to the enemy team
+    const merged = combine(st, base, cl, { conflicts, lang });
+    const adapted = adaptBuild({ st, champ, build: { ...base, items: merged.items }, enemies, detail, matchups, enemyDetails: Object.fromEntries(enemies.map((e, i) => [e, enemyDetailList[i]])), enemyRoles, lang, wiki });
+    const pending = [];
+    if (matchups?.pending) pending.push('matchups');
+    if (duos?.pending) pending.push('duos');
+    if (useCl && !cl) pending.push('coachless');
+    if (!extras) pending.push('extras');
+    return [200, {
+      ...adapted,
+      metaItems: base.items,
+      consensus: { changes: merged.changes, itemSources: merged.itemSources, compare: merged.compare, runeAdvice: merged.runeAdvice },
+      extras,
+      duos: duos?.pending ? null : duos,
+      coachlessEnabled: useCl,
+      pending,
+    }];
+  },
+  async '/api/tierlist'(q) {
+    const st = await needStatic();
+    const tl = await getTierList(tiersOf(q));
+    if (!tl) throw new HttpError(503, 'The tier list is not available right now. Try again in a minute.');
+    const notes = await withTimeout(getPatchNotes(notesPatchFor(st.version)).catch(() => null), 1500);
+    return [200, { ...tl, champRoles: undefined, changed: Object.keys(notes?.champions || {}) }];
+  },
+  async '/api/matchups'(q) {
+    const st = await needStatic();
+    const role = roleOf(q);
+    if (!role) throw new HttpError(400, 'role must be one of: ' + Object.keys(ROLES).join(', '));
+    return [200, await getMatchups(champOf(st, q.get('champ')), role, tiersOf(q))];
+  },
+  async '/api/patchnotes'() {
+    const st = await needStatic();
+    return [200, await getPatchNotes(notesPatchFor(st.version))];
+  },
+  async '/api/me'() {
+    return [200, (await readMe()) || { offline: true }];
+  },
+  async '/api/games'(q) {
+    await needStatic();
+    if ((await readLockfile()) && (!syncState.lastSync || Date.now() - new Date(syncState.lastSync) > 60000)) await withTimeout(syncGames(), 15000);
+    return [200, await getGames({ lang: langOf(q), champRoles: await champRoles() })];
+  },
+  async '/api/update'(q, req) {
+    if (req.method !== 'POST') throw new HttpError(405, 'Use POST.');
+    if (req.headers['x-rift-advisor'] !== '1') throw new HttpError(403, 'Missing X-Rift-Advisor header.');
+    runUpdate({ force: q.get('force') === '1' }).catch(() => {});
+    return [202, { started: !updateState.running }];
+  },
+  async '/api/app-update'(q) {
+    return [200, await checkUpdate({ force: q.get('force') === '1' })];
+  },
+  async '/api/app-update/apply'(q, req) {
+    if (req.method !== 'POST') throw new HttpError(405, 'Use POST.');
+    if (req.headers['x-rift-advisor'] !== '1') throw new HttpError(403, 'Missing X-Rift-Advisor header.');
+    return [202, await applyUpdate({ port: PORT })];
+  },
+  async '/api/champselect'() {
+    await needStatic();
+    return [200, await readChampSelect()];
+  },
+}));
+
+// Only answer to localhost names: blocks DNS-rebinding attacks from other websites.
+const ALLOWED_HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`]);
+let lastRequest = Date.now();
+
+const server = http.createServer(async (req, res) => {
+  lastRequest = Date.now();
+  try {
+    if (!ALLOWED_HOSTS.has(String(req.headers.host || '').toLowerCase())) {
+      res.writeHead(421, { 'Content-Type': 'text/plain' });
+      return res.end('Misdirected request');
+    }
+    const url = new URL(req.url, 'http://localhost');
+    const handler = routes.get(url.pathname);
+    if (!handler) return await serveStatic(req, res, url.pathname);
+    const [code, body, cache] = await handler(url.searchParams, req);
+    await send(req, res, code, body, undefined, cache);
+  } catch (e) {
+    const code = e instanceof HttpError ? e.code : 500;
+    if (code === 500) console.error(e);
+    if (!res.headersSent) send(req, res, code, { error: String(e?.message || e) }).catch(() => res.destroy());
+    else res.destroy();
+  }
+});
+
+process.on('unhandledRejection', (e) => console.error('[unhandled]', e));
+process.on('uncaughtException', (e) => console.error('[uncaught]', e));
+
+server.on('error', (e) => {
+  if (e.code === 'EADDRINUSE') {
+    console.error(`\n  Port ${PORT} is already in use - Rift Advisor is probably already running: http://localhost:${PORT}\n`);
+    process.exit(1);
+  }
+  throw e;
+});
+
+// While the League client runs: sync finished games every 3 minutes, then warm the cache for your most played champions.
+async function gameLoop() {
+  try {
+    if (await readLockfile()) {
+      await syncGames();
+      const top = await mostPlayed(5);
+      if (top.length) prefetch(top).catch(() => {});
+    }
+  } catch {}
+}
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`\n  Rift Advisor running at  http://localhost:${PORT}\n`);
+  startScheduler();
+  setTimeout(gameLoop, 15000).unref();
+  setInterval(gameLoop, 3 * 60 * 1000).unref();
+  if (IDLE_EXIT_MS) {
+    setInterval(() => {
+      if (Date.now() - lastRequest > IDLE_EXIT_MS && !updateState.running) {
+        console.log('No activity - shutting down (the desktop shortcut starts it again).');
+        process.exit(0);
+      }
+    }, 60 * 1000).unref();
+  }
+});
