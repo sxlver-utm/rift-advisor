@@ -23,7 +23,7 @@ const PORT = Number(process.env.PORT) || 5177;
 // Optional config.json next to server.js (the shared copies get one): { "coachlessDefault": false }
 let CONFIG = { coachlessDefault: true };
 try {
-  CONFIG = { ...CONFIG, ...JSON.parse(await fs.readFile(path.join(ROOT, 'config.json'), 'utf8')) };
+  CONFIG = { ...CONFIG, ...JSON.parse((await fs.readFile(path.join(ROOT, 'config.json'), 'utf8')).replace(/^\uFEFF/, '')) };
 } catch {}
 // Launched from the desktop shortcut: exit after this long without the app open (saves memory/CPU).
 const IDLE_EXIT_MS = process.argv.includes('--idle-exit') ? 20 * 60 * 1000 : 0;

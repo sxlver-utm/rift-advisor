@@ -6,6 +6,8 @@ import http from 'node:http';
 import { loadStatic } from '../lib/ddragon.js';
 import { trimGame, summarize } from '../lib/games.js';
 import { analyseTeam } from '../lib/counter.js';
+import { isNewer } from '../lib/selfupdate.js';
+import { execFileSync } from 'node:child_process';
 
 const BASE = process.env.RIFT_URL || 'http://localhost:5177';
 const FULL = process.argv.includes('--full');
@@ -76,6 +78,21 @@ async function unitInsights(st) {
   ok(a.heal.length === 3, 'team analysis: healers');
 }
 
+// ---------------------------------------------------------------- self-update
+function unitSelfUpdate() {
+  console.log('• self-update');
+  ok(isNewer('2.0.2', '2.0.1') && isNewer('v2.1.0', '2.0.9') && isNewer('3.0.0', '2.99.99'), 'version comparison: newer');
+  ok(!isNewer('2.0.1', '2.0.1') && !isNewer('2.0.0', '2.0.1') && !isNewer('v1.9.9', '2.0.0'), 'version comparison: not newer');
+  // every PowerShell script must parse (a syntax error in the updater would break updates for everyone)
+  for (const f of ['apply-update.ps1', 'install.ps1', 'install-desktop.ps1', 'uninstall.ps1']) {
+    let errors = 'error';
+    try {
+      errors = execFileSync('powershell', ['-NoProfile', '-Command', `$e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile('${new URL(`./${f}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')}', [ref]$null, [ref]$e); $e.Count`], { encoding: 'utf8', windowsHide: true }).trim();
+    } catch {}
+    ok(errors === '0', `${f} parses (${errors} errors)`);
+  }
+}
+
 // ---------------------------------------------------------------- API edge cases
 async function apiEdges() {
   console.log('• API edge cases');
@@ -134,6 +151,7 @@ if (!st) {
   process.exit(1);
 }
 await unitInsights(st);
+unitSelfUpdate();
 try {
   await get('/api/status');
 } catch {

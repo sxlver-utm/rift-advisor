@@ -27,6 +27,19 @@ You only need Node.js 20 or newer. Press `/` anywhere to open the champion picke
   Games are stored locally, so insights also work with the client closed. While the client runs, new games sync every 3 minutes, and your most played champions are pre-loaded.
 - Also included: matchups, best teammates, champion profile (LoL Wiki), official patch changes, a tier list per role and rank selection, skins, import from champion select, and English/Romanian.
 
+## Sharing and automatic updates
+
+- **Give it to friends**: send them https://github.com/sxlver-utm/rift-advisor/releases/latest. They download the zip, unzip it and double-click `INSTALEAZA.bat`, which installs Node.js automatically if needed.
+- **Publish a new version**: `node scripts/release.mjs --notes "what changed"`. It runs the tests (and refuses to release if they fail), bumps the version, builds the zip and publishes a GitHub Release.
+- **Friends' apps** check GitHub when they open (at most every 6 hours) and install new versions by themselves. The update process is built to be safe:
+  1. The download is checked for size and SHA-256, then unpacked and validated while the current version keeps running.
+  2. The current version is backed up, the update is installed, and the new version must answer within 30 seconds.
+  3. Any failure restores the previous version automatically. A failed version is not retried.
+  4. The update runs through a one-time Windows scheduled task, so stopping the old server cannot interrupt it.
+  5. `data/` (saved games, cache) is never touched.
+
+  The log is in `data\update\update.log`. Automatic updates can be turned off in Settings.
+
 ## Scripts
 
 | Command | What it does |

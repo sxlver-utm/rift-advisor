@@ -1,6 +1,6 @@
 {
   "name": "rift-advisor",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "League of Legends meta builds adapted to the enemy team, with game insights. Personal local app.",
   "type": "module",
   "main": "server.js",
