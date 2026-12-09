@@ -7,7 +7,7 @@ import zlib from 'node:zlib';
 import { promisify } from 'node:util';
 import { PUBLIC_DIR, ROOT } from './lib/paths.js';
 import { loadStatic, championDetail } from './lib/ddragon.js';
-import { getBuild, getMetaStatus, getMatchups, getTierList, getDuos, getRoleShares, prefetch, ROLES, TIERS, parseTiers } from './lib/meta.js';
+import { getBuild, getMetaStatus, getMatchups, getTierList, getDuos, getCounters, getRoleShares, prefetch, ROLES, TIERS, parseTiers } from './lib/meta.js';
 import { adaptBuild, itemConflicts } from './lib/counter.js';
 import { runUpdate, startScheduler, updateState } from './lib/updater.js';
 import { readChampSelect, readMe, readLockfile } from './lib/lcu.js';
@@ -195,6 +195,14 @@ const routes = new Map(Object.entries({
     const role = roleOf(q);
     if (!role) throw new HttpError(400, 'role must be one of: ' + Object.keys(ROLES).join(', '));
     return [200, await getMatchups(champOf(st, q.get('champ')), role, tiersOf(q))];
+  },
+  async '/api/counters'(q) {
+    const st = await needStatic();
+    const role = roleOf(q);
+    if (!role) throw new HttpError(400, 'role must be one of: ' + Object.keys(ROLES).join(', '));
+    const out = await getCounters(champOf(st, q.get('champ')), role, tiersOf(q));
+    if (!out) throw new HttpError(404, 'unknown champion');
+    return [200, out];
   },
   async '/api/patchnotes'() {
     const st = await needStatic();

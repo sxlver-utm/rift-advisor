@@ -24,7 +24,7 @@ const I18N = {
     tips: 'How to win this game', forThisGame: 'For this game', howToPlay: (c) => `Playing ${c}`, vsEach: 'Against each enemy',
     enemyAnalysis: 'Enemy team', physical: 'Physical', magic: 'Magic', balanced: 'No standout threat in this composition.',
     noEnemies: 'Add enemy champions above, or import them from the client, for item swaps and matchup advice.',
-    laneMatchup: 'Your lane', vs: 'vs', matchups: 'Lane matchups', easiest: 'Easiest', hardest: 'Hardest', setLane: 'Set as your lane opponent',
+    laneMatchup: 'Your lane', vs: 'vs', viewBuild: 'Build', viewCounters: 'Counters', viewTabs: 'Build or counters', ctHard: 'Hardest lane matchups', ctEasy: 'Easiest lane matchups', ctAll: (n) => `Every lane opponent (${n})`, ctOtherHard: 'Hardest from other lanes', ctOtherEasy: 'Easiest from other lanes', ctOtherNote: 'Your win rate when they are on the enemy team in another lane', ctVsAvg: (d) => `${d > 0 ? '+' : ''}${d} vs your average`, ctNote: (c, l, avg) => `${c}'s win rate against each ${l} opponent. ${c} averages ${avg}% across all of them, colours compare to that.`, ctSource: 'Source: U.GG matchups (coachless.gg has no matchup data).', ctSortHard: 'Hardest first', ctSortPlayed: 'Most played', ctPick: 'Set as enemy and show the adapted build', ctEmpty: 'Not enough games in this lane yet.', ctLoadErr: 'Counters could not be loaded', matchups: 'Lane matchups', easiest: 'Easiest', hardest: 'Hardest', setLane: 'Set as your lane opponent',
     teammates: (r) => `Best ${r} teammates`, popularDuo: 'Most common', profile: 'Champion profile',
     ratings: { damage: 'Damage', toughness: 'Toughness', control: 'Control', mobility: 'Mobility', utility: 'Utility' },
     difficulty: 'Difficulty', damageType: 'Damage', rangeType: 'Range', resource: 'Resource', released: 'Released', lastChanged: 'Last changed',
@@ -74,7 +74,7 @@ const I18N = {
     tips: 'Cum castigi acest meci', forThisGame: 'Pentru acest meci', howToPlay: (c) => `Cum joci ${c}`, vsEach: 'Contra fiecarui inamic',
     enemyAnalysis: 'Echipa adversa', physical: 'Fizic', magic: 'Magic', balanced: 'Nicio amenintare iesita din comun.',
     noEnemies: 'Adauga campionii inamici mai sus, sau importa-i din client, pentru swap-uri de iteme si sfaturi de matchup.',
-    laneMatchup: 'Linia ta', vs: 'vs', matchups: 'Matchup-uri pe linie', easiest: 'Cele mai usoare', hardest: 'Cele mai grele', setLane: 'Pune-l ca adversar pe linie',
+    laneMatchup: 'Linia ta', vs: 'vs', viewBuild: 'Build', viewCounters: 'Countere', viewTabs: 'Build sau countere', ctHard: 'Cele mai grele meciuri pe linie', ctEasy: 'Cele mai usoare meciuri pe linie', ctAll: (n) => `Toti adversarii de pe linie (${n})`, ctOtherHard: 'Cele mai grele de pe alte linii', ctOtherEasy: 'Cele mai usoare de pe alte linii', ctOtherNote: 'Rata ta de victorie cand ei sunt in echipa adversa, pe alta linie', ctVsAvg: (d) => `${d > 0 ? '+' : ''}${d} fata de media ta`, ctNote: (c, l, avg) => `Rata de victorie a lui ${c} contra fiecarui adversar de ${l}. Media lui ${c} contra tuturor e ${avg}%, culorile compara cu ea.`, ctSource: 'Sursa: meciurile U.GG (coachless.gg nu are date pe meciuri directe).', ctSortHard: 'Cele mai grele primele', ctSortPlayed: 'Cele mai jucate', ctPick: 'Pune-l ca adversar si vezi build-ul adaptat', ctEmpty: 'Inca nu sunt destule meciuri pe aceasta linie.', ctLoadErr: 'Counterele nu au putut fi incarcate', matchups: 'Matchup-uri pe linie', easiest: 'Cele mai usoare', hardest: 'Cele mai grele', setLane: 'Pune-l ca adversar pe linie',
     teammates: (r) => `Cei mai buni coechipieri ${r}`, popularDuo: 'Cei mai des', profile: 'Profilul campionului',
     ratings: { damage: 'Damage', toughness: 'Rezistenta', control: 'Control', mobility: 'Mobilitate', utility: 'Utilitate' },
     difficulty: 'Dificultate', damageType: 'Damage', rangeType: 'Raza', resource: 'Resursa', released: 'Lansat', lastChanged: 'Ultima modificare',
@@ -156,10 +156,16 @@ const S = {
   pickTarget: null,
   classFilter: '',
   runeView: 0,
+  buildView: read('buildView') === 'counters' ? 'counters' : 'build',
+  counterSort: 'hard',
+  counterCache: {},
 };
 if (typeof S.enemies !== 'object' || Array.isArray(S.enemies)) S.enemies = {};
 const T = () => I18N[S.lang] || I18N.en;
-const save = () => ['lang', 'tiers', 'cl', 'me', 'role', 'enemies', 'skins', 'chromas'].forEach((k) => localStorage.setItem(k, JSON.stringify(S[k])));
+const save = () => {
+  ['lang', 'tiers', 'cl', 'me', 'role', 'enemies', 'skins', 'chromas', 'buildView'].forEach((k) => localStorage.setItem(k, JSON.stringify(S[k])));
+  localStorage.setItem('shell', firstPlaceholder()); // index.html paints this before app.js arrives
+};
 
 const img = {
   champ: (id) => `${DD}/${S.data.version}/img/champion/${S.data.champById[id]?.image || id + '.png'}`,
@@ -206,6 +212,16 @@ function bindAmbientMotion() {
   // only when hidden/minimised: pausing on blur could freeze an entrance at its invisible first frame
   const idle = () => document.documentElement.classList.toggle('idle', document.hidden);
   document.addEventListener('visibilitychange', idle);
+  // an animated splash plays only while you can see it: paused when hidden, minimised or in the background
+  const heroVideo = (e) => {
+    const v = $('#heroVideo');
+    if (!v) return;
+    const away = document.hidden || e?.type === 'blur' || (e?.type !== 'focus' && !document.hasFocus());
+    away ? v.pause() : v.play().catch(() => {});
+  };
+  document.addEventListener('visibilitychange', heroVideo);
+  addEventListener('blur', heroVideo);
+  addEventListener('focus', heroVideo);
   if (calm()) return;
   let raf = 0;
   let last = null;
@@ -356,7 +372,11 @@ async function init() {
 }
 
 async function loadStatic() {
-  $('#result').innerHTML = skeleton();
+  // The lineup and the right placeholder are on screen before the game data arrives, at their final
+  // size: the draft only needs your stored picks, and with no champion the page is the "who are you
+  // playing" screen, not a build skeleton three times its height.
+  renderDraft();
+  $('#result').innerHTML = firstPlaceholder();
   for (let i = 0; i < 40; i++) {
     try {
       setData(await api('/api/static'));
@@ -440,7 +460,9 @@ function bindUI() {
   $('#picker').addEventListener('click', (e) => { if (e.target.id === 'picker') $('#picker').close(); });
   $('#search').addEventListener('input', renderGrid);
   $('#search').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') $('#grid .champ:not(.taken)')?.click();
+    // preventDefault: the picker closes on this keydown and focus returns to the slot button, which would
+    // otherwise take the same Enter as a click and open the picker again
+    if (e.key === 'Enter') { e.preventDefault(); $('#grid .champ:not(.taken)')?.click(); }
     if (e.key === 'ArrowDown') { e.preventDefault(); $('#grid .champ:not(.taken)')?.focus(); }
   });
   $('#grid').addEventListener('keydown', gridKeys);
@@ -648,8 +670,9 @@ function renderDraft(flash) {
   if (S.me) {
     my.classList.remove('empty');
     my.style.backgroundImage = `url(${img.loading(S.me, S.skins[S.me] || 0)}), url(${img.loading(S.me)})`;
-    my.innerHTML = `<span class="nm">${esc(cname(S.me))}</span>`;
-    my.setAttribute('aria-label', `${t.change}: ${cname(S.me)}`);
+    // before the data arrives there is no display name yet (ids like MonkeyKing aren't names)
+    my.innerHTML = `<span class="nm">${S.data ? esc(cname(S.me)) : ''}</span>`;
+    my.setAttribute('aria-label', S.data ? `${t.change}: ${cname(S.me)}` : t.change);
     if (flash === 'me' || flash === 'all') { my.classList.remove('flash'); void my.offsetWidth; my.classList.add('flash'); }
     setBackdrop(S.me, S.skins[S.me] || 0);
   } else {
@@ -663,10 +686,10 @@ function renderDraft(flash) {
   $('#enemySlots').innerHTML = ROLE_KEYS.map((r) => {
     const c = S.enemies[r];
     if (!c) return `<button class="card-slot empty" data-role="${r}" aria-label="${esc(t.add(t.roles[r]))}"><span class="add"><img src="${ROLE_ICON(r)}" alt="">${esc(t.add(t.roles[r]))}</span></button>`;
-    return `<button class="card-slot ${flash === r ? 'flash' : flash === 'all' ? 'lockin' : ''}" data-role="${r}" style="background-image:url(${img.loading(c)})" aria-label="${esc(`${t.change}: ${cname(c)} (${t.roles[r]})`)}">
-      <img class="rl" src="${ROLE_ICON(r)}" alt=""><span class="x" role="button" tabindex="-1" aria-label="${esc(t.removeX(cname(c)))}">✕</span><span class="nm">${esc(cname(c))}</span></button>`;
+    const nm = S.data ? cname(c) : '';
+    return `<button class="card-slot ${flash === r ? 'flash' : flash === 'all' ? 'lockin' : ''}" data-role="${r}" style="background-image:url(${img.loading(c)})" aria-label="${esc(`${t.change}: ${nm} (${t.roles[r]})`)}">
+      ${flash === 'all' ? '<i class="flare" aria-hidden="true"></i>' : ''}<img class="rl" src="${ROLE_ICON(r)}" alt=""><span class="x" role="button" tabindex="-1" aria-label="${esc(t.removeX(nm))}">✕</span><span class="nm">${esc(nm)}</span></button>`;
   }).join('');
-  if (flash === 'all') stagger($$('#enemySlots .card-slot'));
   $$('#enemySlots .card-slot').forEach((b) => {
     const r = b.dataset.role;
     b.addEventListener('click', (e) => {
@@ -684,13 +707,15 @@ function renderMyRoles() {
   const shares = Object.fromEntries((S.build?.champion === S.me ? S.build.roles : []).map((r) => [r.role, r.share]));
   const active = S.role || '';
   $('#myRoles').innerHTML =
-    `<button class="role" role="radio" aria-checked="${!active}" data-r="">${t.auto}${S.build && !active ? `<small>${t.roles[S.build.role]}</small>` : ''}</button>` +
-    ROLE_KEYS.map((r) => `<button class="role" role="radio" aria-checked="${active === r}" data-r="${r}"><img src="${ROLE_ICON(r)}" alt="">${t.roles[r]}${shares[r] >= 1 ? `<small>${Math.round(shares[r])}%</small>` : ''}</button>`).join('');
+    // <small> is always there (empty until the build says the lane share) so the column keeps its width
+    `<button class="role" role="radio" aria-checked="${!active}" data-r="">${t.auto}<small>${S.build && !active ? t.roles[S.build.role] : ''}</small></button>` +
+    ROLE_KEYS.map((r) => `<button class="role" role="radio" aria-checked="${active === r}" data-r="${r}"><img src="${ROLE_ICON(r)}" alt="">${t.roles[r]}<small>${shares[r] >= 1 ? `${Math.round(shares[r])}%` : ''}</small></button>`).join('');
   $$('#myRoles .role').forEach((b) => b.addEventListener('click', () => { if (S.role === b.dataset.r) return; S.role = b.dataset.r; save(); renderMyRoles(); loadBuild(); }));
 }
 
 // ---------------------------------------------------------------- picker
 async function openPicker(target) {
+  if (!S.data) return; // the lineup is drawn before the champion list has arrived
   S.pickTarget = target;
   $('#search').value = '';
   // pre-filter by the lane of the slot you're filling
@@ -766,20 +791,34 @@ function pick(id) {
 
 // ---------------------------------------------------------------- build page
 function skeleton() {
-  return `<div class="sk" style="height:300px;margin-bottom:18px"></div><div class="layout"><div class="col"><div class="sk" style="height:220px"></div><div class="sk" style="height:320px"></div></div><div class="col"><div class="sk" style="height:200px"></div><div class="sk" style="height:300px"></div></div></div>`;
+  return `<div class="sk" style="height:300px;margin-bottom:18px"></div><div class="sk" style="height:46px;width:190px;margin-bottom:18px"></div><div class="layout"><div class="col"><div class="sk" style="height:220px"></div><div class="sk" style="height:320px"></div></div><div class="col"><div class="sk" style="height:200px"></div><div class="sk" style="height:300px"></div></div></div>`;
 }
+
+const QUICK_N = ROLE_KEYS.length * 3;
+const firstPlaceholder = () => (S.me ? skeleton() : emptyMarkup(quickSkeleton()));
+const emptyMarkup = (quick) => { const t = T(); return `<div class="empty-state"><div><h2>${t.emptyTitle}</h2><p>${t.emptySub}</p><div class="quick" id="quick">${quick}</div></div></div>`; };
+// pick buttons at their real height and a typical name's width, until the tier list answers
+const quickSkeleton = () => `<p class="muted lbl">${T().popular}</p>` + Array.from({ length: QUICK_N }, (_, i) => `<span class="sk" style="--w:${[104, 122, 96, 114, 130][i % 5]}px"></span>`).join('');
+const quickButtons = (picks) => `<p class="muted lbl">${T().popular}</p>` + picks.map(([c, r]) => `<button data-c="${c}" data-r="${r}"><img src="${img.champ(c)}" alt="">${esc(cname(c))}</button>`).join('');
 
 async function renderEmpty() {
   S.build = null;
-  const t = T();
   delete $('#result').dataset.shown;
-  $('#result').innerHTML = `<div class="empty-state"><div><h2>${t.emptyTitle}</h2><p>${t.emptySub}</p><div class="quick" id="quick"></div></div></div>`;
+  // last visit's picks show at once (the same 15 buttons nearly every time); the fresh list replaces them in place
+  const cached = read('quickPicks', null);
+  const valid = Array.isArray(cached) && cached.length && cached.every(([c]) => S.data.champById[c]);
+  const show = (picks) => {
+    if (!$('#quick')) return;
+    $('#quick').innerHTML = quickButtons(picks);
+    $$('#quick button').forEach((b) => b.addEventListener('click', () => { S.me = b.dataset.c; S.role = b.dataset.r; save(); renderDraft('me'); loadBuild(); }));
+  };
+  $('#result').innerHTML = emptyMarkup(valid ? '' : quickSkeleton());
+  if (valid) show(cached);
   try {
     const tl = S.tierCache[tiersKey()] || (S.tierCache[tiersKey()] = await api(`/api/tierlist?tiers=${tiersKey()}`));
     const picks = ROLE_KEYS.flatMap((r) => (tl.roles[r] || []).slice(0, 3).map((x) => [x.champion, r]));
-    if (!$('#quick')) return;
-    $('#quick').innerHTML = `<p class="muted lbl">${t.popular}</p>` + picks.map(([c, r]) => `<button data-c="${c}" data-r="${r}"><img src="${img.champ(c)}" alt="">${esc(cname(c))}</button>`).join('');
-    $$('#quick button').forEach((b) => b.addEventListener('click', () => { S.me = b.dataset.c; S.role = b.dataset.r; save(); renderDraft('me'); loadBuild(); }));
+    localStorage.setItem('quickPicks', JSON.stringify(picks));
+    if (!valid || JSON.stringify(picks) !== JSON.stringify(cached)) show(picks);
   } catch {}
 }
 
@@ -894,6 +933,12 @@ function renderBuild(b) {
       </div>
     </section>
 
+    <div class="seg view-tabs" role="tablist" aria-label="${t.viewTabs}">
+      <button role="tab" id="tabBuildView" aria-controls="bodyBuild" aria-selected="${S.buildView === 'build'}" data-bv="build">${t.viewBuild}</button>
+      <button role="tab" id="tabCountersView" aria-controls="bodyCounters" aria-selected="${S.buildView === 'counters'}" data-bv="counters">${t.viewCounters}</button>
+    </div>
+    <div id="bodyCounters" role="tabpanel" aria-labelledby="tabCountersView" ${S.buildView === 'counters' ? '' : 'hidden'}></div>
+    <div id="bodyBuild" role="tabpanel" aria-labelledby="tabBuildView" ${S.buildView === 'build' ? '' : 'hidden'}>
     <div class="layout">
       <div class="col">
         <section class="panel answer">
@@ -918,6 +963,7 @@ function renderBuild(b) {
         ${renderDuos(b)}
         ${renderTips(b, champ)}
       </div>
+    </div>
     </div>`;
   if (fresh) {
     stagger(res.querySelectorAll('.layout > .col:first-child > .panel'), 8);
@@ -938,7 +984,96 @@ function renderBuild(b) {
   }));
   $$('#result [data-champ]').forEach((el) => el.addEventListener('click', () => { S.me = el.dataset.champ; S.role = ''; save(); renderDraft('me'); loadBuild(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
   bindRuneTabs(b);
+  bindViewTabs(b);
   loadDetail(b);
+}
+
+// ---------------------------------------------------------------- counters (a view of the build page)
+// Build and Counters share the champion banner; the tabs swap what is under it. The lane comes from the
+// lineup's lane column, like the build, so changing lane there changes the counters too.
+function bindViewTabs(b) {
+  const show = (v, animate) => {
+    S.buildView = v; save();
+    $$('#result [data-bv]').forEach((x) => x.setAttribute('aria-selected', String(x.dataset.bv === v)));
+    const on = $(v === 'counters' ? '#bodyCounters' : '#bodyBuild');
+    const off = $(v === 'counters' ? '#bodyBuild' : '#bodyCounters');
+    off.hidden = true; on.hidden = false;
+    if (animate) { on.classList.remove('swap-in'); void on.offsetWidth; on.classList.add('swap-in'); }
+    if (v === 'counters') renderCounters(b);
+  };
+  $$('#result [data-bv]').forEach((el) => {
+    el.addEventListener('click', () => { if (S.buildView !== el.dataset.bv) show(el.dataset.bv, true); });
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const other = $(`#result [data-bv="${el.dataset.bv === 'build' ? 'counters' : 'build'}"]`);
+      other.focus(); other.click();
+    });
+  });
+  if (S.buildView === 'counters') renderCounters(b);
+}
+
+async function renderCounters(b) {
+  const t = T();
+  const box = $('#bodyCounters');
+  if (!box) return;
+  const key = `${b.champion}|${b.role}|${tiersKey()}`;
+  if (box.dataset.key === key && box.childElementCount) return;
+  box.dataset.key = key;
+  let c = S.counterCache[key];
+  if (!c) {
+    box.innerHTML = `<div class="layout"><div class="col"><div class="sk" style="height:420px"></div><div class="sk" style="height:520px"></div></div><div class="col"><div class="sk" style="height:420px"></div><div class="sk" style="height:300px"></div></div></div>`;
+    try {
+      c = await api(`/api/counters?champ=${encodeURIComponent(b.champion)}&role=${b.role}&tiers=${tiersKey()}`);
+      if (!c.pending) S.counterCache[key] = c;
+    } catch (e) {
+      if (box.dataset.key === key) box.innerHTML = `<div class="error">${t.ctLoadErr}: ${esc(e.message)}<button class="btn" id="retryCounters">${t.retry}</button></div>`;
+      $('#retryCounters')?.addEventListener('click', () => { delete box.dataset.key; renderCounters(b); });
+      return;
+    }
+    if (box.dataset.key !== key) return; // lane or champion changed while loading
+  }
+  const name = cname(b.champion);
+  // keep matchups with enough games to mean something: 0.2% of the lane's games, at least 150
+  const min = Math.max(150, Math.round(c.games * 0.002));
+  const lane = c.lane.filter((m) => m.games >= min).map((m) => ({ ...m, d: Math.round((m.winRate - c.avg) * 10) / 10 }));
+  if (!lane.length) { box.innerHTML = `<section class="panel"><p class="note">${t.ctEmpty}</p></section>`; return; }
+  const cls = (d) => (d >= 1.5 ? 'good' : d <= -1.5 ? 'bad' : '');
+  const row = (m, other) => `<button class="mu" data-counter="${m.champion}" data-role="${other ? m.role : b.role}" title="${esc(t.ctPick)}">
+      <img src="${img.champ(m.champion)}" alt=""><span class="nm">${esc(cname(m.champion))}${other ? ` <img class="ln" src="${ROLE_ICON(m.role)}" alt="${esc(t.roles[m.role])}">` : ''}<small>${esc(t.gamesN(num(m.games)))}${other ? '' : ` · ${esc(t.ctVsAvg(m.d))}`}</small></span>
+      <span class="v ${other ? wrClass(m.winRate) : cls(m.d)}">${m.winRate}%</span></button>`;
+  const hard = [...lane].sort((x, y) => x.winRate - y.winRate).slice(0, 8);
+  const easy = [...lane].sort((x, y) => y.winRate - x.winRate).slice(0, 8);
+  const all = [...lane].sort(S.counterSort === 'hard' ? (x, y) => x.winRate - y.winRate : (x, y) => y.games - x.games);
+  const tr = (m) => `<button class="ct-row" data-counter="${m.champion}" data-role="${b.role}" title="${esc(t.ctPick)}"><img src="${img.champ(m.champion)}" alt="" loading="lazy"><span class="nm">${esc(cname(m.champion))}</span><span class="wrc"><b class="${cls(m.d)}">${m.winRate}%</b>${wrBar(50 + m.d)}</span><span class="r muted">${num(m.games)}</span></button>`;
+  const o = c.others || { best: [], worst: [] };
+  box.innerHTML = `<p class="ct-note">${esc(t.ctNote(name, t.roles[b.role], c.avg))} <span class="muted">${esc(t.ctSource)}${c.tiers && tiersKey(c.tiers) !== tiersKey() ? ` · ${esc(tiersLabel(c.tiers))}` : ''}</span></p>
+    <div class="layout">
+      <div class="col">
+        <section class="panel"><h3 class="panel-title">${t.ctHard}</h3><div class="mu-list">${hard.map((m) => row(m)).join('')}</div></section>
+        <section class="panel">
+          <div class="ct-head"><h3 class="panel-title">${esc(t.ctAll(lane.length))}</h3>
+            <div class="seg" role="radiogroup" id="ctSort"><button role="radio" data-s="hard" aria-checked="${S.counterSort === 'hard'}">${t.ctSortHard}</button><button role="radio" data-s="played" aria-checked="${S.counterSort === 'played'}">${t.ctSortPlayed}</button></div></div>
+          <div class="ct-table">${all.map(tr).join('')}</div>
+        </section>
+      </div>
+      <div class="col">
+        <section class="panel"><h3 class="panel-title">${t.ctEasy}</h3><div class="mu-list">${easy.map((m) => row(m)).join('')}</div></section>
+        ${o.worst.length || o.best.length ? `<section class="panel"><h3 class="panel-title">${t.ctOtherHard}</h3><p class="note">${t.ctOtherNote}</p><div class="mu-list">${o.worst.map((m) => row(m, true)).join('')}</div>
+          ${o.best.length ? `<hr class="rule"><div class="sub-title">${t.ctOtherEasy}</div><div class="mu-list">${o.best.map((m) => row(m, true)).join('')}</div>` : ''}</section>` : ''}
+      </div>
+    </div>`;
+  $$('#ctSort button').forEach((x) => x.addEventListener('click', () => { if (S.counterSort === x.dataset.s) return; S.counterSort = x.dataset.s; delete box.dataset.key; renderCounters(b); }));
+  // picking one makes them the enemy in that lane and shows the build adapted to them
+  $$('#bodyCounters [data-counter]').forEach((el) => el.addEventListener('click', () => {
+    const champ = el.dataset.counter, r = el.dataset.role;
+    if (champ === S.me) return;
+    for (const [k, x] of Object.entries(S.enemies)) if (x === champ) delete S.enemies[k];
+    S.enemies[r] = champ;
+    S.buildView = 'build';
+    save(); renderDraft(r); loadBuild();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
 }
 
 function renderItemDetails(b) {
@@ -1026,9 +1161,9 @@ function renderRunes(b) {
     seen.add(k);
     return true;
   });
-  const tab = (label, icon, sub, wr, games, i) => `<button role="tab" aria-selected="${S.runeView === i}" data-rv="${i}"><img src="${img.rune(icon)}" alt="">${esc(label)}${sub ? ` <img src="${img.rune(sub.icon)}" alt="${esc(sub.name)}" style="width:16px;height:16px">` : ''}<small class="${wrClass(wr)}">${wr}%</small><small>${num(games)}</small></button>`;
+  const tab = (label, icon, sub, wr, games, i) => `<button role="tab" aria-selected="${S.runeView === i}" data-rv="${i}"><img src="${img.rune(icon)}" alt=""><span class="nm"><span>${esc(label)}</span>${sub ? `<img src="${img.rune(sub.icon)}" alt="${esc(sub.name)}" title="${esc(sub.name)}">` : ''}</span><small class="${wrClass(wr)}">${wr}%</small><small>${num(games)}</small></button>`;
   const tabs = alts.length
-    ? `<div class="seg rune-tabs" role="tablist" aria-label="${t.runeAlts}" style="flex-wrap:wrap;margin-bottom:18px">${tab(b.runes.perks[0]?.name || '', b.runes.perks[0]?.icon, b.runes.sub, b.runes.winRate, b.runes.games, 0)}${alts.slice(0, 3).map(({ a, i }) => tab(a.keystone.name, a.keystone.icon, a.sub, a.winRate, a.games, i)).join('')}</div>`
+    ? `<div class="seg rune-tabs" role="tablist" aria-label="${t.runeAlts}">${tab(b.runes.perks[0]?.name || '', b.runes.perks[0]?.icon, b.runes.sub, b.runes.winRate, b.runes.games, 0)}${alts.slice(0, 3).map(({ a, i }) => tab(a.keystone.name, a.keystone.icon, a.sub, a.winRate, a.games, i)).join('')}</div>`
     : '';
   return `<h3 class="panel-title">${t.runes} <small>${page.winRate}% · ${esc(t.gamesN(num(page.games)))}</small></h3>
     ${tabs}
@@ -1248,15 +1383,25 @@ function setupSkins(b, d) {
   if (i < 0) { i = 0; delete S.skins[b.champion]; save(); renderSkinArt(b.champion, 0); }
   const t = T();
 
-  const showChroma = (skin) => {
+  // The figure enters once, with its picture: it waits until the image is downloaded and decoded, so the
+  // entrance never plays over an empty 0px image and then again when the picture lands (the old double blink).
+  let chromaReq = 0;
+  const showChroma = async (skin) => {
     const c = skin.chromas?.find((x) => x.id === S.chromas[b.champion]);
     const fig = $('#chromaFig');
+    const my = ++chromaReq;
     if (!c) { fig.hidden = true; return; }
+    const pic = new Image();
+    pic.src = c.img;
+    try { await pic.decode(); } catch {}
+    if (my !== chromaReq || !fig.isConnected) return; // another swatch was picked meanwhile
     $('#chromaImg').src = c.img;
     $('#chromaCap').textContent = c.name.replace(/^.*\(([^)]+)\)$/, '$1');
     fig.hidden = false;
     fig.classList.remove('in'); void fig.offsetWidth; fig.classList.add('in');
   };
+  const warm = new Set(); // start the download on hover/focus, so the click usually finds it ready
+  const prefetch = (c) => { if (c && !warm.has(c.id)) { warm.add(c.id); new Image().src = c.img; } };
   const renderChromas = (skin) => {
     const row = $('#chromaRow');
     const list = skin.chromas || [];
@@ -1265,6 +1410,11 @@ function setupSkins(b, d) {
     const cur = S.chromas[b.champion];
     row.innerHTML = `<button class="chroma base" role="radio" aria-checked="${!list.some((c) => c.id === cur)}" aria-label="${esc(t.baseColors)}" data-tip="${esc(`<b>${esc(t.baseColors)}</b>`)}"></button>` +
       list.map((c) => `<button class="chroma" role="radio" aria-checked="${c.id === cur}" style="${swatch(c.colors)}" data-id="${c.id}" aria-label="${esc(c.name)}" data-tip="${esc(`<b>${esc(c.name)}</b>`)}"></button>`).join('');
+    row.querySelectorAll('.chroma[data-id]').forEach((el) => {
+      const c = list.find((x) => x.id === Number(el.dataset.id));
+      el.addEventListener('pointerenter', () => prefetch(c));
+      el.addEventListener('focus', () => prefetch(c));
+    });
     row.querySelectorAll('.chroma').forEach((el) => el.addEventListener('click', () => {
       const id = Number(el.dataset.id) || 0;
       if (id) S.chromas[b.champion] = id; else delete S.chromas[b.champion];
@@ -1284,6 +1434,7 @@ function setupSkins(b, d) {
     if (!S.skins[b.champion]) delete S.skins[b.champion];
     save();
     renderChromas(s);
+    setHeroVideo(s);
     // preload neighbours for instant switching
     [skins[(i + 1) % skins.length], skins[(i - 1 + skins.length) % skins.length]].forEach((x) => { new Image().src = img.splash(b.champion, x.num); });
   };
@@ -1293,6 +1444,26 @@ function setupSkins(b, d) {
   $('#skinPrev').hidden = $('#skinNext').hidden = skins.length < 2;
   $('#skinName').onclick = () => openSkinGallery(b, skins, (n) => go(n));
   show(true);
+}
+
+// Riot's animated splash for this skin, if it has one; otherwise the still splash stays alone.
+function setHeroVideo(skin) {
+  const art = $('#heroArt');
+  if (!art) return;
+  const src = skin?.video && (innerWidth > 760 ? skin.video : skin.videoSmall || skin.video);
+  const old = $('#heroVideo');
+  if (old && old.dataset.src === src) return;
+  old?.remove();
+  if (!src || calm()) return; // reduced motion: keep the still splash
+  const v = document.createElement('video');
+  Object.assign(v, { id: 'heroVideo', className: 'hero-video', muted: true, loop: true, playsInline: true, autoplay: true, preload: 'auto' });
+  v.dataset.src = src;
+  v.setAttribute('aria-hidden', 'true');
+  v.addEventListener('playing', () => v.classList.add('on'), { once: true }); // fade in on the first real frame, never over a blank one
+  v.addEventListener('error', () => v.remove(), { once: true });
+  v.src = src;
+  art.append(v);
+  if (document.hidden || !document.hasFocus()) v.pause();
 }
 
 function renderSkinArt(champ, num) {
@@ -1398,13 +1569,22 @@ function renderTips(b, champ) {
 }
 
 // ---------------------------------------------------------------- tier list
+const tierHead = (t) => `<div class="trow head" role="row"><span>Tier</span><span></span><span>${t.champion}</span><span>${t.winRate}</span><span class="r">${t.pickRate}</span><span class="r hide-sm">${t.banRate}</span><span class="r hide-sm">${t.games}</span></div>`;
+// real rows with placeholder cells: the same grid, padding and 40px icon, as many as this lane had last time
+const tierSkeleton = (n) => `<div class="trow sk-row" aria-hidden="true"><span class="sk"></span><span class="sk img"></span><span class="sk" style="width:60%"></span><span class="sk"></span><span class="sk"></span><span class="sk hide-sm"></span><span class="sk hide-sm"></span></div>`.repeat(n);
+// Views whose height depends on the data (patch notes, your games): the placeholder takes the height the
+// view had last time at this width, so the page below doesn't jump when the content lands.
+const hKey = (k) => `h:${k}:${innerWidth > 760 ? 'wide' : 'narrow'}`;
+const lastH = (k, d = 900) => Number(localStorage.getItem(hKey(k))) || d;
+const keepH = (k, el) => requestAnimationFrame(() => localStorage.setItem(hKey(k), String(Math.round(el.getBoundingClientRect().height))));
+
 async function renderTier() {
   const t = T();
   $('#tierRoles').innerHTML = ROLE_KEYS.map((r) => `<button role="radio" aria-checked="${S.tierRole === r}" data-r="${r}"><img src="${ROLE_ICON(r)}" alt="">${t.roles[r]}</button>`).join('');
   $$('#tierRoles button').forEach((b) => b.addEventListener('click', () => { S.tierRole = b.dataset.r; renderTier(); }));
   const rank = tiersKey();
   if (!S.tierCache[rank]) {
-    $('#tierTable').innerHTML = `<div class="sk" style="height:400px"></div>`;
+    $('#tierTable').innerHTML = tierHead(t) + tierSkeleton(read('tierRows', {})[S.tierRole] || 30);
     try {
       const tl = await api(`/api/tierlist?tiers=${rank}`);
       S.tierCache[rank] = tl;
@@ -1419,8 +1599,9 @@ async function renderTier() {
   const changed = new Set(tl.changed || []);
   $('#tierSub').textContent = t.tierSub(tl.patch, tiersLabel(tl.tiers));
   const rows = tl.roles[S.tierRole] || [];
+  localStorage.setItem('tierRows', JSON.stringify({ ...read('tierRows', {}), [S.tierRole]: rows.length }));
   $('#tierTable').innerHTML = rows.length
-    ? `<div class="trow head" role="row"><span>Tier</span><span></span><span>${t.champion}</span><span>${t.winRate}</span><span class="r">${t.pickRate}</span><span class="r hide-sm">${t.banRate}</span><span class="r hide-sm">${t.games}</span></div>` +
+    ? tierHead(t) +
       rows.map((r) => `<div class="trow" role="button" tabindex="0" data-id="${r.champion}"><span class="tier ${r.tier === 'S+' ? 'Sp' : r.tier}">${r.tier}</span><img loading="lazy" src="${img.champ(r.champion)}" alt=""><span class="cn">${esc(cname(r.champion))}${changed.has(r.champion) ? `<span class="chg">${esc(t.changedTag(''))}</span>` : ''}</span><span class="wrc"><b class="${wrClass(r.winRate)}">${r.winRate}%</b>${wrBar(r.winRate)}</span><span class="r">${r.pickRate}%</span><span class="r hide-sm">${r.banRate}%</span><span class="r hide-sm muted">${num(r.games)}</span></div>`).join('')
     : `<p class="note">${t.tierEmpty}</p>`;
   stagger($$('#tierTable .trow'), 24);
@@ -1436,7 +1617,7 @@ async function renderTier() {
 async function renderPatch() {
   const t = T();
   if (!S.patchNotes) {
-    $('#patchBody').innerHTML = `<div class="sk" style="height:400px"></div>`;
+    $('#patchBody').innerHTML = `<div class="sk" style="height:${lastH('patch')}px"></div>`;
     try { S.patchNotes = await api('/api/patchnotes'); } catch (e) { $('#patchBody').innerHTML = `<div class="error">${esc(e.message)}</div>`; return; }
   }
   const n = S.patchNotes;
@@ -1451,6 +1632,7 @@ async function renderPatch() {
     .filter(([id]) => S.data.champById[id])
     .map(([id, c]) => card(`<img src="${img.champ(id)}" alt=""><b>${esc(cname(id))}</b>`, c, id))
     .join('')}${items.map(([id, c]) => card(`${S.data.items[id] ? `<img src="${img.item(id)}" alt="">` : ''}<b>${esc(c.name || iname(id))}</b>`, c)).join('')}</div>`;
+  keepH('patch', $('#patchBody'));
   $$('#patchBody [data-open]').forEach((b) => b.addEventListener('click', () => { S.me = b.dataset.open; S.role = ''; save(); renderDraft('me'); loadBuild(); showView('build'); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
 }
 
@@ -1458,7 +1640,7 @@ async function renderPatch() {
 async function renderGames(forceSync) {
   const t = T();
   const body = $('#gamesBody');
-  if (!S.games || forceSync) body.innerHTML = `<div class="sk" style="height:140px;margin-bottom:18px"></div><div class="sk" style="height:420px"></div>`;
+  if (!S.games || forceSync) body.innerHTML = `<div class="sk" style="height:${lastH('games')}px"></div>`;
   try {
     S.games = await api(`/api/games?lang=${S.lang}`);
   } catch (e) {
@@ -1475,6 +1657,7 @@ async function renderGames(forceSync) {
   if (!g.games.length) {
     body.innerHTML = `${head}<div class="games-empty"><h2>${t.gamesEmptyTitle}</h2><p>${g.clientRunning ? t.gamesEmptyOn : t.gamesEmptyOff}</p></div>`;
     $('#syncBtn')?.addEventListener('click', () => renderGames(true));
+    keepH('games', body);
     return;
   }
   const s = g.summary;
@@ -1520,6 +1703,7 @@ async function renderGames(forceSync) {
       </div>
     </div>`;
   $('#syncBtn')?.addEventListener('click', () => renderGames(true));
+  keepH('games', body);
   $$('#gamesBody [data-champ]').forEach((el) => el.addEventListener('click', () => { S.me = el.dataset.champ; S.role = ''; save(); renderDraft('me'); loadBuild(); showView('build'); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
 }
 
@@ -1545,6 +1729,9 @@ async function importFromClient() {
       }
       S.enemies = next;
     }
+    // the cards land with their art: decode the loading-screen images first (capped, so a slow CDN never stalls the import)
+    const arts = [S.me && img.loading(S.me, S.skins[S.me] || 0), ...Object.values(S.enemies).map((c) => img.loading(c))].filter(Boolean);
+    await Promise.race([Promise.all(arts.map((src) => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); })), new Promise((ok) => setTimeout(ok, 1200))]);
     save(); renderDraft(r.enemies.length ? 'all' : 'me'); loadBuild();
     const est = r.enemies.some((e) => e.roleSource === 'estimated');
     toast(T().imported(r.me?.champion ? cname(r.me.champion) : '', r.enemies.length) + (est ? ` · ${T().lanesEstimated}` : ''));

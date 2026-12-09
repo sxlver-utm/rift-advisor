@@ -1,0 +1,46 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:5177",
+      "localStorage": [
+        {
+          "name": "lang",
+          "value": "\"en\""
+        },
+        {
+          "name": "skins",
+          "value": "{}"
+        },
+        {
+          "name": "tiers",
+          "value": "[\"emerald\",\"diamond\",\"master\",\"grandmaster\",\"challenger\"]"
+        },
+        {
+          "name": "me",
+          "value": "\"Ahri\""
+        },
+        {
+          "name": "shell",
+          "value": "<div class=\"sk\" style=\"height:300px;margin-bottom:18px\"></div><div class=\"layout\"><div class=\"col\"><div class=\"sk\" style=\"height:220px\"></div><div class=\"sk\" style=\"height:320px\"></div></div><div class=\"col\"><div class=\"sk\" style=\"height:200px\"></div><div class=\"sk\" style=\"height:300px\"></div></div></div>"
+        },
+        {
+          "name": "cl",
+          "value": "true"
+        },
+        {
+          "name": "enemies",
+          "value": "{\"top\":\"Darius\",\"jungle\":\"LeeSin\",\"mid\":\"Zed\",\"adc\":\"Jinx\",\"support\":\"Thresh\"}"
+        },
+        {
+          "name": "role",
+          "value": "\"mid\""
+        },
+        {
+          "name": "chromas",
+          "value": "{}"
+        }
+      ]
+    }
+  ]
+}

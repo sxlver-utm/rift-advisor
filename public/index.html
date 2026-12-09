@@ -79,7 +79,10 @@
           <div class="enemy-row" id="enemySlots"></div>
         </div>
       </div>
-      <div id="result" aria-live="polite"></div>
+      <!-- The first paint already has #result at its final size: app.js saves the placeholder for your
+           stored state and language (localStorage "shell"); the very first visit uses this English one. -->
+      <div id="result" aria-live="polite"><div class="empty-state"><div><h2>Who are you playing?</h2><p>Pick your champion to get the strongest build in the current meta. Add the enemy team and it adapts to your game.</p><div class="quick" id="quick"><p class="muted lbl">Popular right now</p><span class="sk" style="--w:104px"></span><span class="sk" style="--w:122px"></span><span class="sk" style="--w:96px"></span><span class="sk" style="--w:114px"></span><span class="sk" style="--w:130px"></span><span class="sk" style="--w:104px"></span><span class="sk" style="--w:122px"></span><span class="sk" style="--w:96px"></span><span class="sk" style="--w:114px"></span><span class="sk" style="--w:130px"></span><span class="sk" style="--w:104px"></span><span class="sk" style="--w:122px"></span><span class="sk" style="--w:96px"></span><span class="sk" style="--w:114px"></span><span class="sk" style="--w:130px"></span></div></div></div></div>
+      <script>{ const s = localStorage.getItem('shell'); if (s) document.getElementById('result').innerHTML = s; }</script>
     </section>
 
     <section id="view-tier" class="view" aria-labelledby="tierTitle">
