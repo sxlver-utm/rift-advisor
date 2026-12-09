@@ -7,8 +7,8 @@ import zlib from 'node:zlib';
 import { promisify } from 'node:util';
 import { PUBLIC_DIR, ROOT } from './lib/paths.js';
 import { loadStatic, championDetail } from './lib/ddragon.js';
-import { getBuild, getMetaStatus, getMatchups, getTierList, getDuos, prefetch, ROLES, TIERS, parseTiers } from './lib/meta.js';
-import { adaptBuild, conflicts } from './lib/counter.js';
+import { getBuild, getMetaStatus, getMatchups, getTierList, getDuos, getRoleShares, prefetch, ROLES, TIERS, parseTiers } from './lib/meta.js';
+import { adaptBuild, itemConflicts } from './lib/counter.js';
 import { runUpdate, startScheduler, updateState } from './lib/updater.js';
 import { readChampSelect, readMe, readLockfile } from './lib/lcu.js';
 import { getExtras, getWiki, getPatchNotes, notesPatchFor } from './lib/extras.js';
@@ -106,8 +106,12 @@ let rolesCache = null;
 async function champRoles() {
   if (rolesCache && Date.now() - rolesCache.at < 3600 * 1000) return rolesCache.map;
   const tl = await getTierList([...TIERS]).catch(() => null);
-  if (tl?.champRoles) rolesCache = { at: Date.now(), map: tl.champRoles };
+  if (tl?.champRoles) rolesCache = { at: Date.now(), map: tl.champRoles, shares: tl.champRoleShares || {} };
   return rolesCache?.map || {};
+}
+async function champRoleShares() {
+  await champRoles();
+  return rolesCache?.shares || {};
 }
 
 const routes = new Map(Object.entries({
@@ -162,7 +166,7 @@ const routes = new Map(Object.entries({
       getWiki().catch(() => ({})),
     ]);
     // 1) combine both sources  2) adapt to the enemy team
-    const merged = combine(st, base, cl, { conflicts, lang });
+    const merged = combine(st, base, cl, { conflicts: itemConflicts(st), lang });
     const adapted = adaptBuild({ st, champ, build: { ...base, items: merged.items }, enemies, detail, matchups, enemyDetails: Object.fromEntries(enemies.map((e, i) => [e, enemyDetailList[i]])), enemyRoles, lang, wiki });
     const pending = [];
     if (matchups?.pending) pending.push('matchups');
@@ -184,7 +188,7 @@ const routes = new Map(Object.entries({
     const tl = await getTierList(tiersOf(q));
     if (!tl) throw new HttpError(503, 'The tier list is not available right now. Try again in a minute.');
     const notes = await withTimeout(getPatchNotes(notesPatchFor(st.version)).catch(() => null), 1500);
-    return [200, { ...tl, champRoles: undefined, changed: Object.keys(notes?.champions || {}) }];
+    return [200, { ...tl, champRoles: undefined, champRoleShares: undefined, changed: Object.keys(notes?.champions || {}) }];
   },
   async '/api/matchups'(q) {
     const st = await needStatic();
@@ -202,7 +206,7 @@ const routes = new Map(Object.entries({
   async '/api/games'(q) {
     await needStatic();
     if ((await readLockfile()) && (!syncState.lastSync || Date.now() - new Date(syncState.lastSync) > 60000)) await withTimeout(syncGames(), 15000);
-    return [200, await getGames({ lang: langOf(q), champRoles: await champRoles() })];
+    return [200, await getGames({ lang: langOf(q), champRoles: await champRoles(), roleShares: await withTimeout(getRoleShares([...TIERS]).catch(() => null), 6000, null) })];
   },
   async '/api/update'(q, req) {
     if (req.method !== 'POST') throw new HttpError(405, 'Use POST.');
@@ -218,9 +222,11 @@ const routes = new Map(Object.entries({
     if (req.headers['x-rift-advisor'] !== '1') throw new HttpError(403, 'Missing X-Rift-Advisor header.');
     return [202, await applyUpdate({ port: PORT })];
   },
-  async '/api/champselect'() {
+  async '/api/champselect'(q) {
     await needStatic();
-    return [200, await readChampSelect()];
+    // lane shares for the ranks you selected (falls back to the all-ranks tier list data if slow)
+    const shares = await withTimeout(getRoleShares(tiersOf(q)).catch(() => null), 6000, null);
+    return [200, await readChampSelect(shares && Object.keys(shares).length ? shares : await withTimeout(champRoleShares(), 3000, {}))];
   },
 }));
 

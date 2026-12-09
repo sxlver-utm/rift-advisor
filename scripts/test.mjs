@@ -5,8 +5,10 @@
 import http from 'node:http';
 import { loadStatic } from '../lib/ddragon.js';
 import { trimGame, summarize } from '../lib/games.js';
-import { analyseTeam } from '../lib/counter.js';
+import { analyseTeam, adaptBuild, itemConflicts } from '../lib/counter.js';
 import { isNewer } from '../lib/selfupdate.js';
+import { champSelectFromSession } from '../lib/lcu.js';
+import { getTierList, TIERS } from '../lib/meta.js';
 import { execFileSync } from 'node:child_process';
 
 const BASE = process.env.RIFT_URL || 'http://localhost:5177';
@@ -93,6 +95,47 @@ function unitSelfUpdate() {
   }
 }
 
+// ---------------------------------------------------------------- item rules
+function unitItems(st) {
+  console.log('• item rules');
+  const clash = itemConflicts(st);
+  ok(clash(3053, 3156), "Sterak's Gage and Maw share Lifeline (read from item data)");
+  ok(clash(3078, 3100), 'Trinity Force and Lich Bane share Spellblade');
+  ok(!clash(3031, 3036), 'Infinity Edge and Lord Dominik are compatible');
+  // a bruiser that already owns Spirit Visage keeps it against an AP team, and gets no AP items
+  const base = { role: 'top', games: 100000, core: { ids: [6631, 3153], games: 50000 }, items: [6631, 3153, 6333, 3065, 3053], boots: 3047, options: [[{ id: 6333, games: 20000 }], [{ id: 3065, games: 9000 }, { id: 6653, games: 8000 }], [{ id: 3053, games: 7000 }]], situationalPool: [{ id: 3071, games: 6000 }], runes: {} };
+  const out = adaptBuild({ st, champ: 'Warwick', build: base, enemies: ['Malphite', 'Amumu', 'Syndra', 'Lux', 'Brand'] });
+  ok(out.items.includes(3065), 'an item that already answers the enemy team is never swapped out');
+  ok(!out.changes.some((c) => (st.items[c.to]?.tags || []).includes('SpellDamage') && !(st.items[c.to]?.tags || []).includes('Damage')), 'no AP items suggested for an AD build');
+  // upgraded boots count as their family: Armored Advance is not "swapped" for Plated Steelcaps
+  const ad = adaptBuild({ st, champ: 'Garen', build: { ...base, boots: 3174 }, enemies: ['Zed', 'Draven', 'Jinx', 'Talon', 'Darius'] });
+  ok(ad.boots === 3174 && !ad.bootsReason, 'upgraded Steelcaps are kept against an AD team');
+}
+
+// ---------------------------------------------------------------- champion select lanes
+async function unitChampSelectLanes(st) {
+  console.log('• champion select lanes');
+  const shares = (await getTierList([...TIERS]).catch(() => null))?.champRoleShares || {};
+  ok(Object.keys(shares).length > 100, 'role shares available for most champions');
+  const key = (id) => st.champions.find((c) => c.id === id)?.key;
+  const read = (enemies, mine = [{ id: 'Ahri', pos: '' }]) => champSelectFromSession({
+    localPlayerCellId: 0,
+    myTeam: mine.map((m, i) => ({ cellId: i, championId: key(m.id), assignedPosition: m.pos, spell1Id: m.smite ? 11 : 4, spell2Id: 14 })),
+    theirTeam: enemies.map((id, i) => ({ cellId: 5 + i, championId: key(id), assignedPosition: '' })),
+  }, st, shares);
+  const lanes = (r) => Object.fromEntries(r.enemies.map((e) => [e.champion, e.role]));
+  // enemies arrive in pick order; every lane must be used once and the obvious lanes respected
+  const a = lanes(read(['Senna', 'Yasuo', 'Ezreal', 'LeeSin', 'Ornn']));
+  ok(a.Senna === 'support' && a.Ezreal === 'adc' && a.LeeSin === 'jungle' && a.Ornn === 'top' && a.Yasuo === 'mid', `Senna/Ezreal comp: ${JSON.stringify(a)}`);
+  const b = lanes(read(['Thresh', 'Jinx', 'Graves', 'Syndra', 'Darius']));
+  ok(b.Thresh === 'support' && b.Jinx === 'adc' && b.Graves === 'jungle' && b.Syndra === 'mid' && b.Darius === 'top', `standard comp: ${JSON.stringify(b)}`);
+  ok(new Set(Object.values(lanes(read(['Swain', 'Pantheon', 'Sett', 'Seraphine', 'Brand'])))).size === 5, 'flex comp uses each lane once');
+  // the client's assigned position and Smite win over statistics
+  const c = read([], [{ id: 'Ahri', pos: 'utility' }, { id: 'Garen', pos: '', smite: true }]);
+  ok(c.me.role === 'support' && c.me.roleSource === 'client', 'assigned position is kept');
+  ok(c.allies[0].role === 'jungle', 'Smite means jungle');
+}
+
 // ---------------------------------------------------------------- API edge cases
 async function apiEdges() {
   console.log('• API edge cases');
@@ -151,6 +194,8 @@ if (!st) {
   process.exit(1);
 }
 await unitInsights(st);
+await unitChampSelectLanes(st);
+unitItems(st);
 unitSelfUpdate();
 try {
   await get('/api/status');

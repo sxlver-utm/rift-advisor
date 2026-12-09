@@ -8,7 +8,8 @@ $ico = Join-Path $assets 'rift-advisor.ico'
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue) -and -not (Test-Path (Join-Path $app 'node-path.txt'))) { throw 'Node.js is not installed (https://nodejs.org).' }
 
-# --- draw the logo (night-blue tile, gold diamond, teal core) and pack it as a PNG-based .ico
+# --- the icon ships in assets/ (made by scripts/make-icon.ps1 from assets/logo.svg); the drawing below is only a fallback
+if (-not (Test-Path $ico)) {
 Add-Type -AssemblyName System.Drawing
 function New-LogoPng([int]$size) {
   $bmp = New-Object System.Drawing.Bitmap $size, $size
@@ -51,6 +52,8 @@ foreach ($p in $pngs) { $w.Write($p) }
 $w.Close()
 [System.IO.File]::WriteAllBytes((Join-Path $app 'public\icon-256.png'), $pngs[-1])
 
+}
+
 # --- shortcuts
 $shell = New-Object -ComObject WScript.Shell
 $targets = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) ''))
@@ -64,4 +67,6 @@ foreach ($dir in $targets) {
   $lnk.Save()
   Write-Host "Shortcut created: $(Join-Path $dir 'Rift Advisor.lnk')"
 }
+# Explorer caches shortcut icons by path: ask it to reload so a new logo shows up right away
+try { Start-Process -FilePath (Join-Path $env:WINDIR 'System32\ie4uinit.exe') -ArgumentList '-show' -WindowStyle Hidden -Wait } catch {}
 Write-Host 'Done. Double-click "Rift Advisor" on your Desktop.'

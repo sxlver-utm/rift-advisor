@@ -5,40 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <title>Rift Advisor</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 30 16 16 30 2 16Z' fill='%230d1424' stroke='%23c8a45a' stroke-width='2.5'/%3E%3Cpath d='M16 10 22 16 16 22 10 16Z' fill='%2338c9b4'/%3E%3C/svg%3E" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://ddragon.leagueoflegends.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <div id="backdrop" aria-hidden="true"><div class="layer a"></div><div class="layer b"></div></div>
 
-  <header class="topbar">
+  <header class="rail">
     <a class="brand" href="#" aria-label="Rift Advisor home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 30 16 16 30 2 16Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10 22 16 16 22 10 16Z" class="core"/></svg>
-      <span>Rift Advisor</span>
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="bm-tile" x1="0" y1="0" x2="0.55" y2="1"><stop offset="0" stop-color="#22345a"/><stop offset="1" stop-color="#0a1020"/></linearGradient>
+          <linearGradient id="bm-gold" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#a47c36"/><stop offset="0.5" stop-color="#e6c98a"/><stop offset="1" stop-color="#f7ebc8"/></linearGradient>
+          <linearGradient id="bm-river" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38c9b4" stop-opacity="0"/><stop offset="0.5" stop-color="#5fe6d2"/><stop offset="1" stop-color="#38c9b4" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bm-tile)"/>
+        <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" fill="none" stroke="#e6c98a" stroke-opacity="0.3" stroke-width="1.5"/>
+        <path class="river" d="M17 17 C23 31 41 33 47 47" fill="none" stroke="url(#bm-river)" stroke-width="2.6" stroke-linecap="round"/>
+        <path class="lane" d="M13 41 V19 Q13 13 19 13 H41" fill="none" stroke="#ece6d6" stroke-opacity="0.78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+        <path class="lane" d="M51 23 V45 Q51 51 45 51 H23" fill="none" stroke="#ece6d6" stroke-opacity="0.78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+        <path class="mid" d="M15.5 48.5 L48.5 15.5" stroke="url(#bm-gold)" stroke-width="3.2" stroke-linecap="round" pathLength="1"/>
+        <path class="gem" d="M32 21 L43 32 L32 43 L21 32 Z" fill="#0d1424" stroke="url(#bm-gold)" stroke-width="2.6" stroke-linejoin="round"/>
+        <path class="core" d="M32 26.6 L37.4 32 L32 37.4 L26.6 32 Z" fill="#5fe6d2"/>
+      </svg>
+      <span class="wordmark">Rift<br>Advisor</span>
     </a>
-    <nav class="tabs" role="tablist" aria-label="Sections">
-      <button class="tab active" data-view="build" role="tab" aria-selected="true" data-i18n="tabBuild">Build</button>
-      <button class="tab" data-view="tier" role="tab" aria-selected="false" data-i18n="tabTier">Tier list</button>
-      <button class="tab" data-view="patch" role="tab" aria-selected="false" data-i18n="tabPatch">Patch notes</button>
-      <button class="tab" data-view="games" role="tab" aria-selected="false" data-i18n="tabGames">My games</button>
+    <nav class="tabs" role="tablist" aria-label="Sections" aria-orientation="vertical">
+      <button class="tab active" data-view="build" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V7z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="tabBuild">Build</span></button>
+      <button class="tab" data-view="tier" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/></svg><span data-i18n="tabTier">Tier list</span></button>
+      <button class="tab" data-view="patch" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg><span data-i18n="tabPatch">Patch notes</span></button>
+      <button class="tab" data-view="games" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span data-i18n="tabGames">My games</span></button>
+      <span class="tab-ink" id="tabInk" aria-hidden="true"></span>
     </nav>
-    <div class="controls">
+    <div class="rail-foot">
       <div class="rank-select" id="rankSelect">
         <button class="rank-btn" id="rankBtn" aria-haspopup="dialog" aria-expanded="false"></button>
         <div class="rank-panel" id="rankPanel" role="dialog" aria-label="Ranks"></div>
       </div>
-      <button id="lcuBtn" class="btn" data-i18n="import" data-i18n-title="importTitle">Import from client</button>
       <div class="lang" id="lang" role="group" aria-label="Language">
         <button data-lang="en" aria-pressed="true">EN</button><button data-lang="ro" aria-pressed="false">RO</button>
       </div>
       <div class="settings" id="settings">
-        <button class="btn icon" id="settingsBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Settings">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4L10.6 6a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+        <button class="rail-btn" id="settingsBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z"/></svg>
         </button>
         <div class="settings-panel" id="settingsPanel" role="dialog" aria-label="Settings"></div>
       </div>
@@ -50,7 +64,7 @@
   <main id="main">
     <section id="view-build" class="view active" aria-labelledby="draftTitle">
       <h1 class="sr-only" id="draftTitle">Build</h1>
-      <div class="draft" id="draft">
+      <div class="lineup" id="draft">
         <div class="side ally">
           <div class="side-head"><span class="team-dot"></span><span data-i18n="yourPick">Your pick</span></div>
           <div class="ally-row">
@@ -61,7 +75,7 @@
         <div class="versus" aria-hidden="true">vs</div>
         <div class="side enemy">
           <div class="side-head"><span class="team-dot"></span><span data-i18n="enemyTeam">Enemy team</span>
-            <button id="clearEnemies" class="btn link" data-i18n="clear">Clear</button></div>
+            <span class="side-actions"><button id="lcuBtn" class="btn ghost" data-i18n-title="importTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span data-i18n="import">Import from client</span></button><button id="clearEnemies" class="btn link" data-i18n="clear">Clear</button></span></div>
           <div class="enemy-row" id="enemySlots"></div>
         </div>
       </div>
@@ -95,13 +109,24 @@
   </main>
 
   <aside id="player" class="player" aria-label="Ability preview" hidden>
-    <div class="player-head">
+    <div class="player-head" id="playerHead" title="Drag to move · double-click to enlarge">
+      <span class="grip" aria-hidden="true"></span>
       <div class="player-tabs" id="playerTabs" role="tablist"></div>
+      <button class="btn icon" id="playerSize" aria-label="Enlarge preview"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       <button class="btn icon" id="playerClose" aria-label="Close preview">✕</button>
     </div>
     <div class="player-video"><video id="playerVideo" muted loop playsinline preload="auto"></video><div class="player-empty" id="playerEmpty" hidden></div></div>
     <div class="player-info" id="playerInfo"></div>
+    <div class="player-resize" id="playerResize" aria-hidden="true" title="Drag to resize"></div>
   </aside>
+
+  <dialog id="skinsDlg" aria-labelledby="skinsTitle">
+    <div class="picker-head">
+      <h2 id="skinsTitle" class="dlg-title"></h2>
+      <button class="btn icon" id="skinsClose" aria-label="Close">✕</button>
+    </div>
+    <div id="skinsGrid" class="skins-grid"></div>
+  </dialog>
 
   <dialog id="picker" aria-labelledby="pickerTitle">
     <div class="picker-head">

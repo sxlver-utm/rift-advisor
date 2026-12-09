@@ -32,10 +32,10 @@ const I18N = {
     lowSample: 'Small sample', offRole: 'Rare role', fallbackRank: (r) => `Few ${r} games, broader rank used`,
     tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, all regions`, champion: 'Champion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'No data for this rank yet.',
     patchTitle: (p) => `Patch ${p}`, patchSub: (n) => `${n} champions changed. Click one to open its build.`, patchMissing: 'The official notes for this patch are not available yet.',
-    openBuild: 'Open build', imported: (c, n) => `Imported ${c || 'your team'} and ${n} enemies`,
+    openBuild: 'Open build', imported: (c, n) => `Imported ${c || 'your team'} and ${n} enemies`, itemChoices: 'Item choices', itemChoicesSub: 'what players pick at each step', lanesEstimated: 'enemy lanes worked out from this patch\'s play rates',
     threats: { heal: 'Heavy healing', tanks: 'Tanks', shield: 'Shields', ap: 'Magic damage', ad: 'Physical damage', autos: 'Auto-attackers', burst: 'Burst and assassins', cc: 'Crowd control' },
     roles: { top: 'Top', jungle: 'Jungle', mid: 'Mid', adc: 'ADC', support: 'Support' },
-    gamesN: (n) => `${n} games`, skinOf: (n, i) => `Skin ${i} of ${n}`, prevSkin: 'Previous skin', nextSkin: 'Next skin',
+    gamesN: (n) => `${n} games`, skinOf: (n, i) => `Skin ${i} of ${n}`, prevSkin: 'Previous skin', nextSkin: 'Next skin', skinsBtn: 'Skins', skinsTitle: (c, n) => `${c} skins (${n})`, chromasN: (n) => `${n} chromas`, baseColors: 'Original colours', closeSkins: 'Close skins', rarity: { epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic', ultimate: 'Ultimate', transcendent: 'Transcendent', exalted: 'Exalted' }, legacy: 'Legacy',
     refresh: 'Refresh data', refreshing: 'Refreshing all statistics…', newPatch: (v) => `New patch ${v} installed. Data reloaded.`,
     status: (p, s, t) => `Game data ${p} · statistics ${s} · ${t}`,
     removeX: (c) => `Remove ${c}`, change: 'Change',
@@ -44,7 +44,7 @@ const I18N = {
     settings: 'Settings', clTitle: 'coachless.gg second opinion', clDesc: 'Compares and combines its builds (win probability added) with U.GG. Slower the first time for each champion.',
     sourcesTitle: 'Sources compared', agreeText: (p) => `${p}% of the items in this build are also recommended by coachless.gg.`, keystone: 'Keystone', coreItems: 'Core', spellsShort: 'Spells', starterShort: 'Start', clLate: 'coachless late items',
     loadingSources: 'Asking coachless.gg for a second opinion…', both: 'Recommended by U.GG and coachless.gg', ugg: 'U.GG', coachless: 'coachless.gg', bestOf: 'Best of both sources',
-    abilityClick: 'Click an ability to watch it in the corner player.', noVideo: 'No preview clip for this ability.',
+    abilityClick: 'Click an ability to watch it in a window you can drag and resize.', noVideo: 'No preview clip for this ability.',
     gamesEmptyTitle: 'Your games appear here', gamesEmptyOff: 'Open the League client once. Rift Advisor reads your recent match history from it (read-only) and keeps the games, so insights work later even with the client closed.',
     gamesEmptyOn: 'No Summoner\'s Rift games found in your recent history yet. Play a game and it shows up here automatically.',
     sync: 'Sync now', syncing: 'Syncing…', lastSync: (t) => `Synced ${t}`, clientOff: 'Client closed: showing stored games',
@@ -82,10 +82,10 @@ const I18N = {
     lowSample: 'Esantion mic', offRole: 'Rol rar', fallbackRank: (r) => `Putine meciuri in ${r}, folosesc un rang mai larg`,
     tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, toate regiunile`, champion: 'Campion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'Nu exista date pentru acest rang.',
     patchTitle: (p) => `Patch ${p}`, patchSub: (n) => `${n} campioni modificati. Click pe unul ca sa-i deschizi build-ul.`, patchMissing: 'Notele oficiale pentru acest patch nu sunt disponibile inca.',
-    openBuild: 'Deschide build-ul', imported: (c, n) => `Am importat ${c || 'echipa ta'} si ${n} inamici`,
+    openBuild: 'Deschide build-ul', imported: (c, n) => `Am importat ${c || 'echipa ta'} si ${n} inamici`, itemChoices: 'Alegeri de iteme', itemChoicesSub: 'ce aleg jucatorii la fiecare pas', lanesEstimated: 'liniile inamicilor deduse din ratele de joc ale patch-ului',
     threats: { heal: 'Heal mare', tanks: 'Tancuri', shield: 'Scuturi', ap: 'Damage magic', ad: 'Damage fizic', autos: 'Auto-atac', burst: 'Burst si asasini', cc: 'Crowd control' },
     roles: { top: 'Top', jungle: 'Jungle', mid: 'Mid', adc: 'ADC', support: 'Support' },
-    gamesN: (n) => `${n} meciuri`, skinOf: (n, i) => `Skin ${i} din ${n}`, prevSkin: 'Skin anterior', nextSkin: 'Skin urmator',
+    gamesN: (n) => `${n} meciuri`, skinOf: (n, i) => `Skin ${i} din ${n}`, prevSkin: 'Skin anterior', nextSkin: 'Skin urmator', skinsBtn: 'Skin-uri', skinsTitle: (c, n) => `Skin-urile lui ${c} (${n})`, chromasN: (n) => `${n} chrome`, baseColors: 'Culorile originale', closeSkins: 'Inchide skin-urile', rarity: { epic: 'Epic', legendary: 'Legendar', mythic: 'Mitic', ultimate: 'Ultimate', transcendent: 'Transcendent', exalted: 'Exalted' }, legacy: 'Legacy',
     refresh: 'Actualizeaza datele', refreshing: 'Actualizez toate statisticile…', newPatch: (v) => `Patch nou ${v} instalat. Date reincarcate.`,
     status: (p, s, t) => `Date joc ${p} · statistici ${s} · ${t}`,
     removeX: (c) => `Sterge ${c}`, change: 'Schimba',
@@ -94,7 +94,7 @@ const I18N = {
     settings: 'Setari', clTitle: 'A doua opinie de la coachless.gg', clDesc: 'Compara si combina build-urile lor (win probability added) cu U.GG. Mai lent prima data pentru fiecare campion.',
     sourcesTitle: 'Comparatia surselor', agreeText: (p) => `${p}% din itemele acestui build sunt recomandate si de coachless.gg.`, keystone: 'Keystone', coreItems: 'Core', spellsShort: 'Spells', starterShort: 'Start', clLate: 'Iteme tarzii coachless',
     loadingSources: 'Cer o a doua opinie de la coachless.gg…', both: 'Recomandat de U.GG si coachless.gg', ugg: 'U.GG', coachless: 'coachless.gg', bestOf: 'Ce e mai bun din ambele surse',
-    abilityClick: 'Click pe o abilitate ca s-o vezi in playerul din colt.', noVideo: 'Nu exista clip pentru aceasta abilitate.',
+    abilityClick: 'Click pe o abilitate ca s-o vezi intr-o fereastra pe care o poti muta si mari.', noVideo: 'Nu exista clip pentru aceasta abilitate.',
     gamesEmptyTitle: 'Meciurile tale apar aici', gamesEmptyOff: 'Deschide clientul LoL o data. Rift Advisor citeste istoricul recent (doar citire) si pastreaza meciurile, ca analiza sa mearga si cu clientul inchis.',
     gamesEmptyOn: 'Nu am gasit inca meciuri pe Summoner\'s Rift in istoricul recent. Joaca un meci si apare aici automat.',
     sync: 'Sincronizeaza', syncing: 'Sincronizez…', lastSync: (t) => `Sincronizat ${t}`, clientOff: 'Client inchis: arat meciurile salvate',
@@ -116,6 +116,10 @@ const CLASSES = ['', 'Fighter', 'Tank', 'Mage', 'Assassin', 'Marksman', 'Support
 const DD = 'https://ddragon.leagueoflegends.com/cdn';
 const CD = 'https://raw.communitydragon.org/latest/plugins';
 const ROLE_ICON = (r) => `${CD}/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-${{ top: 'top', jungle: 'jungle', mid: 'middle', adc: 'bottom', support: 'utility' }[r]}.png`;
+// Riot's own rarity gems (the icons the client shows on skins): epic, legendary, mythic, ultimate, transcendent, exalted
+const GEMS = new Set(['epic', 'legendary', 'mythic', 'ultimate', 'transcendent', 'exalted']);
+const GEM_ICON = (r) => `${CD}/rcp-be-lol-game-data/global/default/v1/rarity-gem-icons/${r}.png`;
+const gemImg = (r, label) => (GEMS.has(r) ? `<img class="gem" src="${GEM_ICON(r)}" alt="${esc(label || r)}" title="${esc(label || r)}">` : '');
 const RANK_ICON = (t) => `${CD}/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/${TIERS.includes(t) ? t : 'unranked'}.svg`;
 const VIDEO = (key, k) => {
   const id = String(key).padStart(4, '0');
@@ -144,6 +148,7 @@ const S = {
   role: ROLE_KEYS.includes(read('role')) ? read('role') : '',
   enemies: read('enemies', {}),
   skins: read('skins', {}),
+  chromas: read('chromas', {}),
   build: null,
   tierRole: 'mid',
   tierCache: {},
@@ -154,7 +159,7 @@ const S = {
 };
 if (typeof S.enemies !== 'object' || Array.isArray(S.enemies)) S.enemies = {};
 const T = () => I18N[S.lang] || I18N.en;
-const save = () => ['lang', 'tiers', 'cl', 'me', 'role', 'enemies', 'skins'].forEach((k) => localStorage.setItem(k, JSON.stringify(S[k])));
+const save = () => ['lang', 'tiers', 'cl', 'me', 'role', 'enemies', 'skins', 'chromas'].forEach((k) => localStorage.setItem(k, JSON.stringify(S[k])));
 
 const img = {
   champ: (id) => `${DD}/${S.data.version}/img/champion/${S.data.champById[id]?.image || id + '.png'}`,
@@ -180,12 +185,149 @@ function tiersLabel(t = S.tiers) {
   if (contiguous) return `${TIER_LABEL[TIERS[idx[0]]]} – ${TIER_LABEL[TIERS[idx[idx.length - 1]]]}`;
   return idx.length <= 3 ? idx.map((i) => TIER_LABEL[TIERS[i]]).join(', ') : T().ranksN(idx.length);
 }
+// Compact label for the rail: "Emerald+" for a range up to Challenger, otherwise the usual label.
+function tiersShort(t = S.tiers) {
+  if (t.length === TIERS.length) return T().allRanks;
+  const idx = t.map((x) => TIERS.indexOf(x)).sort((a, b) => a - b);
+  const contiguous = idx.every((v, i) => !i || v === idx[i - 1] + 1);
+  if (contiguous && idx[idx.length - 1] === TIERS.length - 1 && idx.length > 1) return `${TIER_LABEL[TIERS[idx[0]]]}+`;
+  return idx.length === 1 ? TIER_LABEL[TIERS[idx[0]]] : T().ranksN(idx.length);
+}
 const tiersIcon = (t = S.tiers) => (t.length === TIERS.length ? RANK_ICON('unranked') : RANK_ICON(t[0]));
 const wrClass = (w) => (w >= 51.5 ? 'good' : w < 48.5 ? 'bad' : '');
 const wrBar = (w) => {
   const pos = Math.max(0, Math.min(100, 50 + (w - 50) * 5)); // ±10% spans the whole bar
   return `<div class="wr-bar" aria-hidden="true"><i style="width:${pos}%;background:${w >= 50 ? 'var(--good)' : 'var(--bad)'}"></i></div>`;
 };
+// ---------------------------------------------------------------- motion helpers
+// Pointer-driven depth (cards tilt, banner art drifts) is written as CSS variables once per frame;
+// the browser only re-composites, nothing is laid out again. Loops pause while the window is hidden.
+function bindAmbientMotion() {
+  // only when hidden/minimised: pausing on blur could freeze an entrance at its invisible first frame
+  const idle = () => document.documentElement.classList.toggle('idle', document.hidden);
+  document.addEventListener('visibilitychange', idle);
+  if (calm()) return;
+  let raf = 0;
+  let last = null;
+  const reset = (el) => { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); };
+  $('#draft').addEventListener('pointermove', (e) => {
+    const card = e.target.closest('.card-slot:not(.empty)');
+    if (last && last !== card) reset(last);
+    last = card;
+    if (!card) return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.setProperty('--ry', `${(x * 10).toFixed(2)}deg`);
+      card.style.setProperty('--rx', `${(-y * 8).toFixed(2)}deg`);
+    });
+  });
+  $('#draft').addEventListener('pointerleave', () => { if (last) reset(last); last = null; });
+  let raf2 = 0;
+  $('#result').addEventListener('pointermove', (e) => {
+    const hero = e.target.closest('.hero');
+    if (!hero) return;
+    cancelAnimationFrame(raf2);
+    raf2 = requestAnimationFrame(() => {
+      const r = hero.getBoundingClientRect();
+      const art = hero.querySelector('.hero-art');
+      art?.style.setProperty('--px', `${(((e.clientX - r.left) / r.width - 0.5) * -14).toFixed(1)}px`);
+      art?.style.setProperty('--py', `${(((e.clientY - r.top) / r.height - 0.5) * -8).toFixed(1)}px`);
+    });
+  });
+  $('#result').addEventListener('pointerout', (e) => {
+    if (e.target.classList?.contains('hero') && !e.relatedTarget?.closest?.('.hero')) e.target.querySelector('.hero-art')?.style.removeProperty('--px');
+  });
+}
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Numbers roll up from zero once, when a new champion's page appears.
+function countUp(root) {
+  if (calm()) return;
+  root.querySelectorAll('[data-count]').forEach((el) => {
+    const end = Number(el.dataset.count);
+    if (!Number.isFinite(end)) return;
+    const dec = (String(el.dataset.count).split('.')[1] || '').length;
+    const fmt = (v) => (dec ? v.toFixed(dec) : num(Math.round(v))) + (el.dataset.suffix || '');
+    const t0 = performance.now();
+    const dur = 900;
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      el.textContent = fmt(end * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    el.textContent = fmt(0);
+    requestAnimationFrame(tick);
+  });
+}
+// Staggered entrance: each element gets its order as --i (capped so long lists do not drag).
+function stagger(nodes, cap = 14) {
+  [...nodes].forEach((el, i) => el.style.setProperty('--i', Math.min(i, cap)));
+}
+// Sliding underline under the active top tab.
+function moveTabInk() {
+  const ink = $('#tabInk');
+  const on = $('.tab.active');
+  if (!ink || !on) return;
+  ink.style.setProperty('--y', `${on.offsetTop}px`);
+  ink.style.setProperty('--h', `${on.offsetHeight}px`);
+  ink.style.setProperty('--x', `${on.offsetLeft}px`);
+  ink.style.setProperty('--w', `${on.offsetWidth}px`);
+}
+
+// ---------------------------------------------------------------- champion accent colour
+// The app takes its accent from the champion's (skin's) art: a 24x44 sample of the loading image,
+// done once per skin and cached. Hues are weighted by saturation and brightness, then the winner is
+// normalised to a readable, luminous tone so every champion gets a colour that works on navy.
+const DEFAULT_ACCENT = '#d9b46c';
+const accentCache = new Map();
+function applyAccent(c) {
+  document.documentElement.style.setProperty('--accent', c || DEFAULT_ACCENT);
+}
+function setAccent(champ, num = 0) {
+  if (!champ) return applyAccent(null);
+  const key = `${champ}_${num}`;
+  if (accentCache.has(key)) return applyAccent(accentCache.get(key));
+  const im = new Image();
+  im.crossOrigin = 'anonymous';
+  im.onload = () => {
+    let col = null;
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = 24; cv.height = 44;
+      const g = cv.getContext('2d', { willReadFrequently: true });
+      g.drawImage(im, 0, 0, 24, 44);
+      col = vividColor(g.getImageData(0, 0, 24, 44).data);
+    } catch {}
+    accentCache.set(key, col);
+    if (S.me === champ && (S.skins[champ] || 0) === num) applyAccent(col);
+  };
+  im.onerror = () => accentCache.set(key, null);
+  im.src = img.loading(champ, num);
+}
+function vividColor(d) {
+  const buckets = Array.from({ length: 18 }, () => ({ w: 0, h: 0, s: 0 }));
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), v = max, c = max - min;
+    const s = max ? c / max : 0;
+    if (v < 0.22 || s < 0.25) continue;
+    let h = !c ? 0 : max === r ? ((g - b) / c) % 6 : max === g ? (b - r) / c + 2 : (r - g) / c + 4;
+    h = (h * 60 + 360) % 360;
+    const w = s * s * v;
+    const k = buckets[Math.floor(h / 20) % 18];
+    k.w += w; k.h += h * w; k.s += s * w;
+  }
+  const best = buckets.reduce((a, x) => (x.w > a.w ? x : a));
+  if (best.w < 0.6) return null; // greyscale art: keep the default
+  const hue = Math.round(best.h / best.w);
+  const sat = Math.round(Math.min(88, Math.max(55, (best.s / best.w) * 100)));
+  // yellows/greens read brighter than blues at the same lightness: even them out a little
+  const light = hue > 40 && hue < 170 ? 62 : 68;
+  return `hsl(${hue} ${sat}% ${light}%)`;
+}
+
 const chev = '<span class="arrow-sep" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>';
 
 async function api(path, opts) {
@@ -259,6 +401,10 @@ function applyLang() {
 
 function bindUI() {
   $$('.tab').forEach((t) => t.addEventListener('click', () => showView(t.dataset.view)));
+  addEventListener('resize', moveTabInk);
+  bindAmbientMotion();
+  document.fonts?.ready.then(moveTabInk);
+  requestAnimationFrame(moveTabInk);
   $('.brand').addEventListener('click', (e) => { e.preventDefault(); showView('build'); });
   $$('#lang button').forEach((b) =>
     b.addEventListener('click', () => {
@@ -289,6 +435,8 @@ function bindUI() {
   $('#myChamp').addEventListener('click', () => S.data && openPicker('me'));
   $('#clearEnemies').addEventListener('click', () => { S.enemies = {}; save(); renderDraft(); loadBuild(); });
   $('#pickerClose').addEventListener('click', () => $('#picker').close());
+  $('#skinsClose').addEventListener('click', () => $('#skinsDlg').close());
+  $('#skinsDlg').addEventListener('click', (e) => { if (e.target.id === 'skinsDlg') $('#skinsDlg').close(); });
   $('#picker').addEventListener('click', (e) => { if (e.target.id === 'picker') $('#picker').close(); });
   $('#search').addEventListener('input', renderGrid);
   $('#search').addEventListener('keydown', (e) => {
@@ -298,6 +446,7 @@ function bindUI() {
   $('#grid').addEventListener('keydown', gridKeys);
   $('#lcuBtn').addEventListener('click', importFromClient);
   $('#playerClose').addEventListener('click', closePlayer);
+  bindPlayerWindow();
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#picker').open) closePlayer(); });
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -327,6 +476,7 @@ function closePops(focus) {
 function showView(v) {
   $$('.tab').forEach((x) => { const on = x.dataset.view === v; x.classList.toggle('active', on); x.setAttribute('aria-selected', String(on)); });
   $$('.view').forEach((el) => el.classList.toggle('active', el.id === `view-${v}`));
+  moveTabInk();
   refreshActiveView();
 }
 function refreshActiveView() {
@@ -340,7 +490,8 @@ let tiersBefore = null;
 function renderRankSelect() {
   const t = T();
   if (tiersBefore === null) tiersBefore = tiersKey();
-  $('#rankBtn').innerHTML = `<img src="${tiersIcon()}" alt="">${esc(tiersLabel())}`;
+  $('#rankBtn').innerHTML = `<img src="${tiersIcon()}" alt=""><span>${esc(tiersShort())}</span>`;
+  $('#rankBtn').title = `${t.rank}: ${tiersLabel()}`;
   $('#rankBtn').setAttribute('aria-label', `${t.rank}: ${tiersLabel()}`);
   const isPreset = (from) => tiersKey() === tiersKey(from === 'iron' ? TIERS : TIERS.slice(TIERS.indexOf(from)));
   $('#rankPanel').innerHTML = `
@@ -475,6 +626,7 @@ async function startAppUpdate(u) {
 
 // ---------------------------------------------------------------- draft strip
 function setBackdrop(id, skin = 0) {
+  setAccent(id, skin);
   const layers = $$('#backdrop .layer');
   const url = id ? `url(${img.splash(id, skin)})` : '';
   const cur = layers.find((l) => l.classList.contains('on'));
@@ -498,7 +650,7 @@ function renderDraft(flash) {
     my.style.backgroundImage = `url(${img.loading(S.me, S.skins[S.me] || 0)}), url(${img.loading(S.me)})`;
     my.innerHTML = `<span class="nm">${esc(cname(S.me))}</span>`;
     my.setAttribute('aria-label', `${t.change}: ${cname(S.me)}`);
-    if (flash === 'me') { my.classList.remove('flash'); void my.offsetWidth; my.classList.add('flash'); }
+    if (flash === 'me' || flash === 'all') { my.classList.remove('flash'); void my.offsetWidth; my.classList.add('flash'); }
     setBackdrop(S.me, S.skins[S.me] || 0);
   } else {
     my.classList.add('empty');
@@ -511,9 +663,10 @@ function renderDraft(flash) {
   $('#enemySlots').innerHTML = ROLE_KEYS.map((r) => {
     const c = S.enemies[r];
     if (!c) return `<button class="card-slot empty" data-role="${r}" aria-label="${esc(t.add(t.roles[r]))}"><span class="add"><img src="${ROLE_ICON(r)}" alt="">${esc(t.add(t.roles[r]))}</span></button>`;
-    return `<button class="card-slot ${flash === r ? 'flash' : ''}" data-role="${r}" style="background-image:url(${img.loading(c)})" aria-label="${esc(`${t.change}: ${cname(c)} (${t.roles[r]})`)}">
+    return `<button class="card-slot ${flash === r ? 'flash' : flash === 'all' ? 'lockin' : ''}" data-role="${r}" style="background-image:url(${img.loading(c)})" aria-label="${esc(`${t.change}: ${cname(c)} (${t.roles[r]})`)}">
       <img class="rl" src="${ROLE_ICON(r)}" alt=""><span class="x" role="button" tabindex="-1" aria-label="${esc(t.removeX(cname(c)))}">✕</span><span class="nm">${esc(cname(c))}</span></button>`;
   }).join('');
+  if (flash === 'all') stagger($$('#enemySlots .card-slot'));
   $$('#enemySlots .card-slot').forEach((b) => {
     const r = b.dataset.role;
     b.addEventListener('click', (e) => {
@@ -575,6 +728,7 @@ function renderGrid() {
   $('#grid').innerHTML =
     list.map((c) => `<button class="champ ${taken.has(c.id) ? 'taken' : ''} ${c.id === current ? 'sel' : ''}" data-id="${c.id}" ${taken.has(c.id) ? 'tabindex="-1" aria-disabled="true"' : ''}><img loading="lazy" src="${img.champ(c.id)}" alt=""><span>${esc(c.name)}</span></button>`).join('') ||
     `<p class="muted">${T().noChamp}</p>`;
+  stagger($$('#grid .champ'), 30);
   $$('#grid .champ:not(.taken)').forEach((b) => b.addEventListener('click', () => pick(b.dataset.id)));
 }
 function gridKeys(e) {
@@ -618,6 +772,7 @@ function skeleton() {
 async function renderEmpty() {
   S.build = null;
   const t = T();
+  delete $('#result').dataset.shown;
   $('#result').innerHTML = `<div class="empty-state"><div><h2>${t.emptyTitle}</h2><p>${t.emptySub}</p><div class="quick" id="quick"></div></div></div>`;
   try {
     const tl = S.tierCache[tiersKey()] || (S.tierCache[tiersKey()] = await api(`/api/tierlist?tiers=${tiersKey()}`));
@@ -707,26 +862,35 @@ function renderBuild(b) {
     b.offRole ? `<span class="tag warn">${t.offRole}</span>` : b.lowSample ? `<span class="tag warn">${t.lowSample}</span>` : '',
   ].join('');
   const roleShare = b.roles.find((r) => r.role === b.role)?.share;
-  const skinsBtns = `<div class="skins" id="skinCtl" hidden><button id="skinPrev" aria-label="${t.prevSkin}">‹</button><span class="skin-name" id="skinName"></span><button id="skinNext" aria-label="${t.nextSkin}">›</button></div>`;
+  const skinsBtns = `<div class="skins" id="skinCtl" hidden>
+      <div class="skin-bar"><button class="skin-step" id="skinPrev" aria-label="${t.prevSkin}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2 4 6l4 4"/></svg></button><button class="skin-name" id="skinName" aria-haspopup="dialog"></button><button class="skin-step" id="skinNext" aria-label="${t.nextSkin}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2 4 4-4 4"/></svg></button></div>
+      <div class="chroma-row" id="chromaRow" role="radiogroup" aria-label="Chromas"></div>
+    </div>
+    <figure class="chroma-figure" id="chromaFig" hidden><img alt="" id="chromaImg"><figcaption id="chromaCap"></figcaption></figure>`;
 
-  $('#result').innerHTML = `
+  const res = $('#result');
+  const fresh = res.dataset.shown !== b.champion;
+  res.dataset.shown = b.champion;
+  res.classList.toggle('enter', fresh);
+  res.innerHTML = `
     <section class="hero" aria-label="${esc(champ.name)}">
       <div class="hero-art" id="heroArt" style="background-image:url(${img.splash(b.champion, skin)}), url(${img.splash(b.champion)})"></div>
       ${skinsBtns}
-      <div>
+      <div class="stage-copy">
         <div class="tags">${tags}</div>
-        <h2 class="name" style="margin-top:14px">${esc(champ.name)}</h2>
+        <h2 class="name">${esc(champ.name)}</h2>
         <p class="epithet">${esc(champ.title)}</p>
-        <div class="meta">
-          <span>${t.patch} ${esc(b.patch)} · ${esc(b.source)} · ${esc(t.updatedAgo(timeAgo(b.fetchedAt)))}</span>
-          <a target="_blank" rel="noopener" href="https://coachless.gg/builds/${b.champion === 'MonkeyKing' ? 'wukong' : b.champion.toLowerCase()}">${t.compare} ↗</a>
-        </div>
       </div>
-      <div class="numbers">
-        <div class="num-box"><b class="${wrClass(b.winRate)}">${b.winRate}%</b><span>${t.winRate}</span></div>
-        <div class="num-box"><b>${num(b.games)}</b><span>${t.games}</span></div>
-        <div class="num-box"><b>${roleShare ?? '-'}%</b><span>${t.roleShare}</span></div>
-        <div class="num-box rank"><b><img src="${tiersIcon(b.tiers)}" alt="">${esc(tiersLabel(b.tiers))}</b><span>${t.rank}</span></div>
+      <div class="meta">
+        <span>${t.patch} ${esc(b.patch)} · ${esc(b.source)}</span>
+        <span>${esc(t.updatedAgo(timeAgo(b.fetchedAt)))}</span>
+        <a target="_blank" rel="noopener" href="https://coachless.gg/builds/${b.champion === 'MonkeyKing' ? 'wukong' : b.champion.toLowerCase()}">${t.compare} ↗</a>
+      </div>
+      <div class="scoreline">
+        <div class="score"><b class="${wrClass(b.winRate)}" data-count="${b.winRate}" data-suffix="%">${b.winRate}%</b><span>${t.winRate}</span></div>
+        <div class="score"><b data-count="${b.games}">${num(b.games)}</b><span>${t.games}</span></div>
+        <div class="score"><b ${roleShare != null ? `data-count="${roleShare}" data-suffix="%"` : ''}>${roleShare ?? '-'}%</b><span>${t.roleShare}</span></div>
+        <div class="score rank" title="${esc(`${t.rank}: ${tiersLabel(b.tiers)}`)}"><img src="${tiersIcon(b.tiers)}" alt=""><b>${esc(tiersShort(b.tiers))}</b></div>
       </div>
     </section>
 
@@ -740,10 +904,11 @@ function renderBuild(b) {
           ${extra}
         </section>
 
-        <section class="panel">${renderItemDetails(b)}</section>
-        ${renderCompare(b)}
         <section class="panel" id="runesPanel">${renderRunes(b)}</section>
         <section class="panel" id="skills">${renderSkills(b, null)}</section>
+        <section class="panel"><h3 class="panel-title">${t.itemChoices} <small>${esc(t.itemChoicesSub)}</small></h3>${renderItemDetails(b)}</section>
+        ${renderCompare(b)}
+        ${prof ? renderProfile(prof) : ''}
       </div>
 
       <div class="col">
@@ -751,10 +916,18 @@ function renderBuild(b) {
         ${notes?.champion ? renderChanges(notes) : ''}
         ${renderMatchups(b)}
         ${renderDuos(b)}
-        ${prof ? renderProfile(prof) : ''}
         ${renderTips(b, champ)}
       </div>
     </div>`;
+  if (fresh) {
+    stagger(res.querySelectorAll('.layout > .col:first-child > .panel'), 8);
+    res.querySelectorAll('.layout > .col:last-child > .panel').forEach((el, i) => el.style.setProperty('--i', Math.min(i + 1, 8)));
+    stagger(res.querySelectorAll('.build-path .step'), 8);
+    stagger(res.querySelectorAll('.hero .score'), 4);
+    countUp(res.querySelector('.hero'));
+    clearTimeout(renderBuild.t);
+    renderBuild.t = setTimeout(() => res.classList.remove('enter'), 1600);
+  }
 
   $$('#result [data-lane]').forEach((el) => el.addEventListener('click', () => {
     const r = b.role;
@@ -889,7 +1062,7 @@ function renderSkills(b, detail) {
     ${alts ? `<div style="margin:-6px 0 14px">${alts}</div>` : ''}
     <div class="skill-scroll"><div class="skill-grid">
       <span></span>${Array.from({ length: 18 }, (_, i) => `<span class="lvl">${i + 1}</span>`).join('')}
-      ${['Q', 'W', 'E', 'R'].map((k) => `${icon(k)}${Array.from({ length: 18 }, (_, i) => `<div class="cell ${order[i] === k ? 'on ' + k : ''}">${order[i] === k ? k : ''}</div>`).join('')}`).join('')}
+      ${['Q', 'W', 'E', 'R'].map((k) => `${icon(k)}${Array.from({ length: 18 }, (_, i) => `<div class="cell ${order[i] === k ? 'on ' + k : ''}"${order[i] === k ? ` style="--n:${i}"` : ''}>${order[i] === k ? k : ''}</div>`).join('')}`).join('')}
     </div></div>
     ${detail ? renderAbilities(detail) : ''}`;
 }
@@ -947,7 +1120,12 @@ function openPlayer(d, k) {
   const a = list.find((x) => x.k === k) || list[0];
   S.player = { d, k: a.k };
   const pl = $('#player');
-  pl.hidden = false;
+  const opening = pl.hidden;
+  if (opening) {
+    pl.hidden = false;
+    pl.classList.toggle('big', !!playerBox()?.big);
+    placePlayer(playerBox());
+  }
   $('#playerTabs').innerHTML = list.map((x) => `<button role="tab" aria-selected="${x.k === a.k}" data-k="${x.k}" title="${esc(x.name)}"><img src="${x.icon}" alt=""><span>${x.label === t.passive ? 'P' : x.label}</span></button>`).join('');
   $$('#playerTabs button').forEach((b) => b.addEventListener('click', () => openPlayer(d, b.dataset.k)));
   const v = $('#playerVideo');
@@ -963,7 +1141,75 @@ function openPlayer(d, k) {
   const facts = [a.cd && a.cd !== '0' ? `${t.cooldown}: ${a.cd}s` : '', a.cost && a.cost !== '0' ? `${t.cost}: ${a.cost}` : '', a.range && a.range !== '25000' ? `${t.range}: ${a.range}` : ''].filter(Boolean).join(' · ');
   $('#playerInfo').innerHTML = `<b><span class="k">${esc(a.label)}</span>${esc(a.name)}</b><p>${esc(stripHtml(a.desc))}</p>${facts ? `<div class="facts-line">${esc(facts)}</div>` : ''}`;
   $$('#skills .ability').forEach((el) => el.classList.toggle('current', el.dataset.k === a.k));
+  // place again once the content has its real height (a remembered spot wins; the default is bottom-right)
+  if (opening) requestAnimationFrame(() => placePlayer(playerBox() || { w: pl.offsetWidth }));
 }
+// The player is a free-floating window: drag it by its header, resize it from the corner grip,
+// double-click the header (or the enlarge button) to toggle a big size. Position/size are remembered.
+const PLAYER_MIN = 300;
+const playerBox = () => read('playerBox', null);
+function placePlayer(box) {
+  const pl = $('#player');
+  const vw = innerWidth, vh = innerHeight;
+  // 16:9 clip + header + a few lines of description must fit in the window height
+  const fitW = ((vh - 16 - 170) * 16) / 9;
+  const w = Math.round(Math.max(PLAYER_MIN, Math.min(box?.w || 460, vw - 16, fitW)));
+  pl.style.width = `${w}px`;
+  const h = pl.offsetHeight || w * 0.75;
+  const x = Math.round(Math.max(8, Math.min(box?.x ?? vw - w - 20, vw - w - 8)));
+  const y = Math.round(Math.max(8, Math.min(box?.y ?? vh - h - 20, vh - Math.min(h + 8, vh - 8))));
+  pl.style.left = `${x}px`;
+  pl.style.top = `${y}px`;
+  return { x, y, w };
+}
+function savePlayerBox() {
+  const r = $('#player').getBoundingClientRect();
+  localStorage.setItem('playerBox', JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), big: $('#player').classList.contains('big') }));
+}
+function togglePlayerSize() {
+  const pl = $('#player');
+  const r = pl.getBoundingClientRect();
+  const big = !pl.classList.contains('big');
+  pl.classList.toggle('big', big);
+  const w = big ? Math.min(innerWidth - 40, 980) : 460;
+  // grow around the current centre so the clip stays where you were looking
+  placePlayer({ w, x: r.left + r.width / 2 - w / 2, y: big ? Math.max(20, r.top - (w - r.width) * 0.4) : r.top });
+  savePlayerBox();
+}
+function bindPlayerWindow() {
+  const pl = $('#player');
+  const drag = (handle, onMove) => handle.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('button')) return;
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    const r = pl.getBoundingClientRect();
+    const start = { px: e.clientX, py: e.clientY, x: r.left, y: r.top, w: r.width };
+    pl.classList.add('moving');
+    let raf = 0;
+    let lastEv = null;
+    const move = (ev) => {
+      lastEv = ev;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => onMove(start, ev.clientX - start.px, ev.clientY - start.py));
+    };
+    const up = () => {
+      cancelAnimationFrame(raf);
+      if (lastEv) onMove(start, lastEv.clientX - start.px, lastEv.clientY - start.py); // apply the final frame before saving
+      handle.removeEventListener('pointermove', move);
+      pl.classList.remove('moving');
+      savePlayerBox();
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up, { once: true });
+    handle.addEventListener('pointercancel', up, { once: true });
+  });
+  drag($('#playerHead'), (s0, dx, dy) => placePlayer({ x: s0.x + dx, y: s0.y + dy, w: s0.w }));
+  drag($('#playerResize'), (s0, dx, dy) => { pl.classList.remove('big'); placePlayer({ x: s0.x, y: s0.y, w: s0.w + Math.max(dx, dy * 16 / 9) }); });
+  $('#playerHead').addEventListener('dblclick', (e) => { if (!e.target.closest('button')) togglePlayerSize(); });
+  $('#playerSize').addEventListener('click', togglePlayerSize);
+  addEventListener('resize', () => { if (!pl.hidden) placePlayer({ x: pl.offsetLeft, y: pl.offsetTop, w: pl.offsetWidth }); });
+}
+
 function closePlayer() {
   const pl = $('#player');
   if (!pl || pl.hidden) return;
@@ -984,29 +1230,96 @@ async function loadDetail(b) {
   }
 }
 
+// ---------------------------------------------------------------- skins & chromas
+// Skins swap the splash art; chromas are recolours of one skin (same splash), so the chosen chroma's
+// model render floats over the art instead.
+const swatch = (colors) => {
+  const [a, b2] = [colors?.[0] || '#888', colors?.[1] || colors?.[0] || '#888'];
+  return `background:linear-gradient(135deg, ${a} 0 50%, ${b2} 50% 100%)`;
+};
+const withTransition = (fn) => (document.startViewTransition && !calm() ? document.startViewTransition(fn) : fn());
+
 function setupSkins(b, d) {
   const skins = d.skins || [];
-  if (skins.length < 2) return;
+  if (!skins.length || !$('#skinCtl')) return;
   const ctl = $('#skinCtl');
-  ctl.hidden = false;
-  let i = Math.max(0, skins.findIndex((s) => s.num === (S.skins[b.champion] || 0)));
-  const show = () => {
+  if (skins.length > 1 || skins[0].chromas?.length) ctl.hidden = false;
+  let i = skins.findIndex((s) => s.num === (S.skins[b.champion] || 0));
+  if (i < 0) { i = 0; delete S.skins[b.champion]; save(); renderSkinArt(b.champion, 0); }
+  const t = T();
+
+  const showChroma = (skin) => {
+    const c = skin.chromas?.find((x) => x.id === S.chromas[b.champion]);
+    const fig = $('#chromaFig');
+    if (!c) { fig.hidden = true; return; }
+    $('#chromaImg').src = c.img;
+    $('#chromaCap').textContent = c.name.replace(/^.*\(([^)]+)\)$/, '$1');
+    fig.hidden = false;
+    fig.classList.remove('in'); void fig.offsetWidth; fig.classList.add('in');
+  };
+  const renderChromas = (skin) => {
+    const row = $('#chromaRow');
+    const list = skin.chromas || [];
+    row.hidden = !list.length;
+    if (!list.length) return showChroma(skin);
+    const cur = S.chromas[b.champion];
+    row.innerHTML = `<button class="chroma base" role="radio" aria-checked="${!list.some((c) => c.id === cur)}" aria-label="${esc(t.baseColors)}" data-tip="${esc(`<b>${esc(t.baseColors)}</b>`)}"></button>` +
+      list.map((c) => `<button class="chroma" role="radio" aria-checked="${c.id === cur}" style="${swatch(c.colors)}" data-id="${c.id}" aria-label="${esc(c.name)}" data-tip="${esc(`<b>${esc(c.name)}</b>`)}"></button>`).join('');
+    row.querySelectorAll('.chroma').forEach((el) => el.addEventListener('click', () => {
+      const id = Number(el.dataset.id) || 0;
+      if (id) S.chromas[b.champion] = id; else delete S.chromas[b.champion];
+      save();
+      row.querySelectorAll('.chroma').forEach((x) => x.setAttribute('aria-checked', String(x === el)));
+      showChroma(skin);
+    }));
+    showChroma(skin);
+  };
+  const show = (keepChroma) => {
     const s = skins[i];
-    $('#skinName').textContent = s.name;
-    $('#skinName').title = T().skinOf(skins.length, i + 1);
-    $('#heroArt').style.backgroundImage = `url(${img.splash(b.champion, s.num)})`;
+    const rar = gemImg(s.rarity, t.rarity[s.rarity]);
+    $('#skinName').innerHTML = `${rar}<span>${esc(s.name)}</span>${s.chromas?.length ? `<small>${s.chromas.length}</small>` : ''}`;
+    $('#skinName').title = `${t.skinOf(skins.length, i + 1)} · ${t.skinsBtn}`;
+    if (!keepChroma && !s.chromas?.some((c) => c.id === S.chromas[b.champion])) delete S.chromas[b.champion];
     S.skins[b.champion] = s.num;
     if (!S.skins[b.champion]) delete S.skins[b.champion];
     save();
-    setBackdrop(b.champion, s.num);
-    const my = $('#myChamp');
-    if (S.me === b.champion) my.style.backgroundImage = `url(${img.loading(b.champion, s.num)}), url(${img.loading(b.champion)})`;
+    renderChromas(s);
     // preload neighbours for instant switching
     [skins[(i + 1) % skins.length], skins[(i - 1 + skins.length) % skins.length]].forEach((x) => { new Image().src = img.splash(b.champion, x.num); });
   };
-  $('#skinPrev').onclick = () => { i = (i - 1 + skins.length) % skins.length; show(); };
-  $('#skinNext').onclick = () => { i = (i + 1) % skins.length; show(); };
-  $('#skinName').textContent = skins[i].name;
+  const go = (n) => { i = (n + skins.length) % skins.length; withTransition(() => { renderSkinArt(b.champion, skins[i].num); show(); }); };
+  $('#skinPrev').onclick = () => go(i - 1);
+  $('#skinNext').onclick = () => go(i + 1);
+  $('#skinPrev').hidden = $('#skinNext').hidden = skins.length < 2;
+  $('#skinName').onclick = () => openSkinGallery(b, skins, (n) => go(n));
+  show(true);
+}
+
+function renderSkinArt(champ, num) {
+  const art = $('#heroArt');
+  if (art) art.style.backgroundImage = `url(${img.splash(champ, num)}), url(${img.splash(champ)})`;
+  setBackdrop(champ, num);
+  if (S.me === champ) $('#myChamp').style.backgroundImage = `url(${img.loading(champ, num)}), url(${img.loading(champ)})`;
+}
+
+function openSkinGallery(b, skins, onPick) {
+  const t = T();
+  const dlg = $('#skinsDlg');
+  const cur = S.skins[b.champion] || 0;
+  $('#skinsTitle').textContent = t.skinsTitle(cname(b.champion), skins.length);
+  $('#skinsGrid').innerHTML = skins.map((s, i) => `
+    <button class="skin-card ${s.num === cur ? 'sel' : ''}" data-i="${i}" style="--i:${Math.min(i, 24)}" aria-pressed="${s.num === cur}">
+      <img loading="lazy" src="${img.loading(b.champion, s.num)}" alt="">
+      <span class="sc-meta">
+        <b>${esc(s.name)}</b>
+        <span class="sc-sub">${GEMS.has(s.rarity) ? `${gemImg(s.rarity, t.rarity[s.rarity])}${esc(t.rarity[s.rarity] || s.rarity)}` : ''}${s.legacy ? `<em>${t.legacy}</em>` : ''}</span>
+        ${s.chromas?.length ? `<span class="sc-chromas" aria-label="${esc(t.chromasN(s.chromas.length))}">${s.chromas.slice(0, 8).map((c) => `<i style="${swatch(c.colors)}"></i>`).join('')}${s.chromas.length > 8 ? `<small>+${s.chromas.length - 8}</small>` : ''}</span>` : ''}
+      </span>
+    </button>`).join('');
+  $$('#skinsGrid .skin-card').forEach((el) => el.addEventListener('click', () => { dlg.close(); onPick(Number(el.dataset.i)); }));
+  dlg.showModal();
+  $('#skinsGrid .skin-card.sel')?.scrollIntoView({ block: 'center' });
+  $('#skinsGrid .skin-card.sel, #skinsGrid .skin-card')?.focus();
 }
 
 function renderAnalysis(b) {
@@ -1110,6 +1423,8 @@ async function renderTier() {
     ? `<div class="trow head" role="row"><span>Tier</span><span></span><span>${t.champion}</span><span>${t.winRate}</span><span class="r">${t.pickRate}</span><span class="r hide-sm">${t.banRate}</span><span class="r hide-sm">${t.games}</span></div>` +
       rows.map((r) => `<div class="trow" role="button" tabindex="0" data-id="${r.champion}"><span class="tier ${r.tier === 'S+' ? 'Sp' : r.tier}">${r.tier}</span><img loading="lazy" src="${img.champ(r.champion)}" alt=""><span class="cn">${esc(cname(r.champion))}${changed.has(r.champion) ? `<span class="chg">${esc(t.changedTag(''))}</span>` : ''}</span><span class="wrc"><b class="${wrClass(r.winRate)}">${r.winRate}%</b>${wrBar(r.winRate)}</span><span class="r">${r.pickRate}%</span><span class="r hide-sm">${r.banRate}%</span><span class="r hide-sm muted">${num(r.games)}</span></div>`).join('')
     : `<p class="note">${t.tierEmpty}</p>`;
+  stagger($$('#tierTable .trow'), 24);
+  $('#tierTable').classList.remove('enter'); void $('#tierTable').offsetWidth; $('#tierTable').classList.add('enter');
   $$('#tierTable .trow[data-id]').forEach((el) => {
     const go = () => { S.me = el.dataset.id; S.role = S.tierRole; for (const [k, c] of Object.entries(S.enemies)) if (c === S.me) delete S.enemies[k]; save(); renderDraft('me'); loadBuild(); showView('build'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     el.addEventListener('click', go);
@@ -1175,7 +1490,7 @@ async function renderGames(forceSync) {
         <img class="c" src="${img.champ(x.champ)}" alt="">
         <div><div class="line1">${esc(cname(x.champ))} · ${x.win ? t.win : t.loss}</div><div class="line2">${esc(x.queue)} · ${date} · ${t.duration(x.minutes)}${x.pos ? ` · ${t.roles[x.pos]}` : ''}${x.opponent ? ` · ${esc(t.vsOpp(cname(x.opponent.champ)))}` : ''}</div></div>
         <div class="kda">${x.k}/${x.d}/${x.a}<small>${m.kda} KDA · ${m.csm} CS/min</small></div>
-        ${ring(x.impact, `<small>${t.place(x.place)}</small>`)}
+        <div class="impact-wrap">${ring(x.impact)}<small>${t.place(x.place)}</small></div>
       </summary>
       <div class="game-body">
         <div class="metric-grid">
@@ -1213,37 +1528,33 @@ async function importFromClient() {
   if (!S.data) return;
   const btn = $('#lcuBtn');
   btn.disabled = true;
+  btn.classList.add('busy');
   try {
-    const r = await api('/api/champselect');
+    const r = await api(`/api/champselect?tiers=${tiersKey()}`);
     if (!r.inChampSelect) return toast(T().lcu?.[r.code] || r.message);
     if (r.me?.champion) { if (r.me.champion !== S.me) S.role = ''; S.me = r.me.champion; }
     if (r.me?.role) S.role = r.me.role;
     if (r.enemies.length) {
+      // The server already solved the enemy lanes as a team (play rates of this patch + client hints).
       const free = [...ROLE_KEYS];
       const next = {};
       for (const e of r.enemies.filter((e) => e.role && free.includes(e.role))) { next[e.role] = e.champion; free.splice(free.indexOf(e.role), 1); }
       for (const e of r.enemies.filter((e) => !Object.values(next).includes(e.champion))) {
-        const role = guessRole(e.champion, free);
-        if (!role) break;
-        next[role] = e.champion;
-        free.splice(free.indexOf(role), 1);
+        if (!free.length) break;
+        next[free.shift()] = e.champion;
       }
       S.enemies = next;
     }
-    save(); renderDraft('me'); loadBuild();
-    toast(T().imported(r.me?.champion ? cname(r.me.champion) : '', r.enemies.length));
+    save(); renderDraft(r.enemies.length ? 'all' : 'me'); loadBuild();
+    const est = r.enemies.some((e) => e.roleSource === 'estimated');
+    toast(T().imported(r.me?.champion ? cname(r.me.champion) : '', r.enemies.length) + (est ? ` · ${T().lanesEstimated}` : ''));
   } catch (e) {
     toast(e.message);
   } finally {
     btn.disabled = false;
+    btn.classList.remove('busy');
   }
 }
-function guessRole(champ, free) {
-  const tags = S.data.champById[champ]?.tags || [];
-  const pref = { Marksman: 'adc', Support: 'support', Tank: 'top', Fighter: 'top', Mage: 'mid', Assassin: 'mid' }[tags[0]];
-  return free.includes(pref) ? pref : free[0];
-}
-
 // ---------------------------------------------------------------- tooltip
 let tipAnchor = null;
 function showTip(el, e) {

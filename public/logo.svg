@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Rift Advisor: a minimap glyph. Frame = top & bottom lanes, gold diagonal = mid lane,
+       teal curve = the river, diamond = the call you make where they meet. -->
+  <defs>
+    <linearGradient id="ra-tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#22345a"/>
+      <stop offset="1" stop-color="#0a1020"/>
+    </linearGradient>
+    <linearGradient id="ra-gold" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#a47c36"/>
+      <stop offset="0.5" stop-color="#e6c98a"/>
+      <stop offset="1" stop-color="#f7ebc8"/>
+    </linearGradient>
+    <linearGradient id="ra-river" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38c9b4" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#5fe6d2"/>
+      <stop offset="1" stop-color="#38c9b4" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="ra-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5fe6d2" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#5fe6d2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#ra-tile)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" fill="none" stroke="#e6c98a" stroke-opacity="0.3" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="17" fill="url(#ra-glow)"/>
+  <path d="M17 17 C23 31 41 33 47 47" fill="none" stroke="url(#ra-river)" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M13 41 V19 Q13 13 19 13 H41" fill="none" stroke="#ece6d6" stroke-opacity="0.78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23 51 H45 Q51 51 51 45 V23" fill="none" stroke="#ece6d6" stroke-opacity="0.78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15.5 48.5 L48.5 15.5" stroke="url(#ra-gold)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M32 21 L43 32 L32 43 L21 32 Z" fill="#0d1424" stroke="url(#ra-gold)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M32 26.6 L37.4 32 L32 37.4 L26.6 32 Z" fill="#5fe6d2"/>
+</svg>

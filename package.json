@@ -1,6 +1,6 @@
 {
   "name": "rift-advisor",
-  "version": "2.0.3",
+  "version": "3.0.0",
   "description": "League of Legends meta builds adapted to the enemy team, with game insights. Personal local app.",
   "type": "module",
   "main": "server.js",
@@ -8,6 +8,7 @@
     "start": "node --max-old-space-size=128 --max-semi-space-size=4 server.js",
     "test": "node scripts/test.mjs",
     "test:full": "node scripts/test.mjs --full",
+    "eval:roles": "node scripts/eval-roles.mjs",
     "check": "node scripts/check-sources.mjs",
     "update": "node -e \"import('./lib/updater.js').then(m=>m.runUpdate({force:true}))\"",
     "install-desktop": "powershell -ExecutionPolicy Bypass -File scripts/install-desktop.ps1",

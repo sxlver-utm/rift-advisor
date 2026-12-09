@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 16-24 px version of logo.svg: lanes and river dropped so the mark stays crisp -->
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0.55" y2="1"><stop offset="0" stop-color="#2a3f68"/><stop offset="1" stop-color="#0a1020"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#b48a40"/><stop offset="1" stop-color="#f7ebc8"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="url(#t)"/>
+  <path d="M10 54 L54 10" stroke="url(#g)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M32 14 L50 32 L32 50 L14 32 Z" fill="#0d1424" stroke="url(#g)" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M32 23 L41 32 L32 41 L23 32 Z" fill="#5fe6d2"/>
+</svg>
