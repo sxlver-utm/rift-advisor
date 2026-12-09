@@ -56,8 +56,17 @@ if ($running) {
 }
 if ((Resolve-Path $src).Path -ne (Resolve-Path $InstallDir).Path) {
   # /MIR keeps the destination identical to the package, but never touches data\ (your games and cache)
-  robocopy $src $InstallDir /MIR /XD data dist .git node_modules /XF INSTALEAZA.bat DEZINSTALEAZA.bat /NFL /NDL /NJH /NJS /NP | Out-Null
+  robocopy $src $InstallDir /MIR /XD data dist .git .claude node_modules /XF INSTALEAZA.bat DEZINSTALEAZA.bat /NFL /NDL /NJH /NJS /NP | Out-Null
   if ($LASTEXITCODE -ge 8) { throw "Copierea a esuat (robocopy $LASTEXITCODE)" }
+}
+# The release zip ships a config.json; a copy of the GitHub source ("Source code" zip or git clone) has none.
+# Write the same one, so the copy updates itself and keeps coachless.gg off by default.
+$cfg = Join-Path $InstallDir 'config.json'
+if (-not (Test-Path $cfg)) {
+  $repo = $null
+  try { $repo = (Get-Content -Raw (Join-Path $src 'release.json') | ConvertFrom-Json).repo } catch {}
+  $json = '{ "coachlessDefault": false, "updateRepo": ' + $(if ($repo) { '"' + $repo + '"' } else { 'null' }) + ' }'
+  [IO.File]::WriteAllText($cfg, $json)
 }
 Set-Content -Path (Join-Path $InstallDir 'node-path.txt') -Value $node -Encoding ASCII
 New-Item -ItemType Directory -Force (Join-Path $InstallDir 'data') | Out-Null

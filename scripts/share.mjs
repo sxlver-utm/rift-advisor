@@ -13,7 +13,7 @@ const STAGE = path.join(DIST, 'RiftAdvisor');
 const ZIP = path.join(DIST, `RiftAdvisor-${pkg.version}.zip`);
 
 // whitelist: only what the app needs
-const INCLUDE = ['server.js', 'package.json', 'start.bat', 'README.md', 'lib', 'public', 'assets', 'scripts'];
+const INCLUDE = ['server.js', 'package.json', 'start.bat', 'INSTALEAZA.bat', 'DEZINSTALEAZA.bat', 'README.md', 'lib', 'public', 'assets', 'scripts'];
 const EXCLUDE = new Set(['share.mjs', 'release.mjs']); // not useful for friends
 
 async function copy(src, dst) {
@@ -41,9 +41,7 @@ try {
 } catch {}
 await fs.writeFile(path.join(STAGE, 'config.json'), JSON.stringify({ coachlessDefault: false, updateRepo }, null, 2));
 
-const bat = (script) => `@echo off\r\ntitle Rift Advisor\r\ncd /d "%~dp0"\r\npowershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\\${script}"\r\necho.\r\npause\r\n`;
-await fs.writeFile(path.join(STAGE, 'INSTALEAZA.bat'), bat('install.ps1'));
-await fs.writeFile(path.join(STAGE, 'DEZINSTALEAZA.bat'), bat('uninstall.ps1'));
+// INSTALEAZA.bat and DEZINSTALEAZA.bat live in the repo root, so the GitHub "Source code" zip has them too
 await fs.writeFile(
   path.join(STAGE, 'CITESTE-MA.txt'),
   [

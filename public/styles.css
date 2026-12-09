@@ -597,6 +597,14 @@ main { max-width: 1340px; margin: 0 auto; padding: 26px clamp(16px, 3vw, 40px) 4
 .trow { display: grid; grid-template-columns: 52px 48px minmax(0, 1fr) 150px 100px 100px 110px; gap: 12px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); border-radius: 0; cursor: pointer; transition: background 0.15s; }
 .trow:not(.head):hover { background: var(--panel); }
 .trow.head { cursor: default; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.th-sort { display: inline-flex; align-items: center; gap: 5px; padding: 4px 6px; margin: -4px -6px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; transition: color 0.15s, background 0.15s, transform 0.09s var(--ease); }
+.th-sort:hover { color: var(--ink); background: var(--panel); }
+.th-sort:active { transform: scale(0.97); }
+.th-sort i { font-style: normal; font-size: 9px; opacity: 0; transition: opacity 0.15s; }
+.th-sort:hover i { opacity: 0.5; }
+.th-sort.on { color: var(--accent); }
+.th-sort.on i { opacity: 1; }
+.th-sort:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 1px; }
 .trow img { width: 40px; height: 40px; border-radius: 10px; transition: transform 0.25s var(--spring); }
 .trow:not(.head):hover img { transform: scale(1.08); }
 .trow .cn { font: 600 15px var(--sans); display: flex; align-items: center; gap: 8px; }
@@ -844,6 +852,7 @@ html.idle *, html.idle *::before, html.idle *::after { animation-play-state: pau
   .abilities { grid-template-columns: repeat(2, 1fr); }
   .trow { grid-template-columns: 44px 40px minmax(0, 1fr) 110px; }
   .trow .hide-sm { display: none; }
+  .trow .cn { font-size: 14px; flex-wrap: wrap; gap: 2px 8px; overflow-wrap: break-word; min-width: 0; }
   .card-slot.mine { width: 110px; min-height: 150px; }
   .card-slot .nm { font-size: 16px; }
   .step { width: 76px; }
@@ -857,6 +866,12 @@ html.idle *, html.idle *::before, html.idle *::after { animation-play-state: pau
   .skins { left: 14px; right: 14px; align-items: stretch; }
   .skin-name { flex: 1; max-width: none; }
   #toast { left: 50%; bottom: 84px; }
+}
+@media (max-width: 400px) {
+  .trow { grid-template-columns: 34px 32px minmax(0, 1fr) 84px; gap: 8px; padding: 8px 4px; }
+  .trow img { width: 32px; height: 32px; }
+  .trow .tier { width: 32px; }
+  .trow.sk-row .sk.img { width: 32px; height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

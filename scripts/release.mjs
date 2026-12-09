@@ -54,7 +54,7 @@ ${process.env.COMMIT_TRAILER}` : '';
 } catch {}
 sh('git', ['push', 'origin', 'HEAD']);
 
-sh('gh', ['release', 'create', `v${next}`, zip, '--repo', release.repo, '--title', `Rift Advisor ${next}`, '--notes', notes || `Rift Advisor ${next}`]);
+sh('gh', ['release', 'create', `v${next}`, zip, '--repo', release.repo, '--title', `Rift Advisor ${next}`, '--notes', `${notes || `Rift Advisor ${next}`}\n\n**Install:** download **RiftAdvisor-${next}.zip** below (not "Source code"), unzip it and double-click **INSTALEAZA.bat**.`]);
 const url = out('gh', ['release', 'view', `v${next}`, '--repo', release.repo, '--json', 'url', '-q', '.url']);
 console.log(`\n  Released v${next}: ${url}`);
 console.log(`  Download link for new friends: https://github.com/${release.repo}/releases/latest\n`);

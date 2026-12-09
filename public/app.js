@@ -30,7 +30,7 @@ const I18N = {
     difficulty: 'Difficulty', damageType: 'Damage', rangeType: 'Range', resource: 'Resource', released: 'Released', lastChanged: 'Last changed',
     patchChanges: (p) => `Changed in patch ${p}`, readNotes: 'Read the patch notes', changedTag: (p) => `Changed in ${p}`,
     lowSample: 'Small sample', offRole: 'Rare role', fallbackRank: (r) => `Few ${r} games, broader rank used`,
-    tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, all regions`, champion: 'Champion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'No data for this rank yet.',
+    tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, all regions`, champion: 'Champion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'No data for this rank yet.', sortBy: (c) => `Sort by ${c}: click again to reverse, a third time to reset`,
     patchTitle: (p) => `Patch ${p}`, patchSub: (n) => `${n} champions changed. Click one to open its build.`, patchMissing: 'The official notes for this patch are not available yet.',
     openBuild: 'Open build', imported: (c, n) => `Imported ${c || 'your team'} and ${n} enemies`, itemChoices: 'Item choices', itemChoicesSub: 'what players pick at each step', lanesEstimated: 'enemy lanes worked out from this patch\'s play rates',
     threats: { heal: 'Heavy healing', tanks: 'Tanks', shield: 'Shields', ap: 'Magic damage', ad: 'Physical damage', autos: 'Auto-attackers', burst: 'Burst and assassins', cc: 'Crowd control' },
@@ -80,7 +80,7 @@ const I18N = {
     difficulty: 'Dificultate', damageType: 'Damage', rangeType: 'Raza', resource: 'Resursa', released: 'Lansat', lastChanged: 'Ultima modificare',
     patchChanges: (p) => `Modificat in patch ${p}`, readNotes: 'Citeste patch notes', changedTag: (p) => `Modificat in ${p}`,
     lowSample: 'Esantion mic', offRole: 'Rol rar', fallbackRank: (r) => `Putine meciuri in ${r}, folosesc un rang mai larg`,
-    tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, toate regiunile`, champion: 'Campion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'Nu exista date pentru acest rang.',
+    tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, toate regiunile`, champion: 'Campion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'Nu exista date pentru acest rang.', sortBy: (c) => `Sorteaza dupa ${c}: inca un click inverseaza, al treilea revine la ordinea initiala`,
     patchTitle: (p) => `Patch ${p}`, patchSub: (n) => `${n} campioni modificati. Click pe unul ca sa-i deschizi build-ul.`, patchMissing: 'Notele oficiale pentru acest patch nu sunt disponibile inca.',
     openBuild: 'Deschide build-ul', imported: (c, n) => `Am importat ${c || 'echipa ta'} si ${n} inamici`, itemChoices: 'Alegeri de iteme', itemChoicesSub: 'ce aleg jucatorii la fiecare pas', lanesEstimated: 'liniile inamicilor deduse din ratele de joc ale patch-ului',
     threats: { heal: 'Heal mare', tanks: 'Tancuri', shield: 'Scuturi', ap: 'Damage magic', ad: 'Damage fizic', autos: 'Auto-atac', burst: 'Burst si asasini', cc: 'Crowd control' },
@@ -151,6 +151,7 @@ const S = {
   chromas: read('chromas', {}),
   build: null,
   tierRole: 'mid',
+  tierSort: (() => { const v = read('tierSort'); return v && typeof v === 'object' && 'key' in v ? v : { key: null, dir: 'desc' }; })(),
   tierCache: {},
   patchNotes: null,
   pickTarget: null,
@@ -1569,16 +1570,47 @@ function renderTips(b, champ) {
 }
 
 // ---------------------------------------------------------------- tier list
-const tierHead = (t) => `<div class="trow head" role="row"><span>Tier</span><span></span><span>${t.champion}</span><span>${t.winRate}</span><span class="r">${t.pickRate}</span><span class="r hide-sm">${t.banRate}</span><span class="r hide-sm">${t.games}</span></div>`;
+// Sortable columns. One click: best first (A-Z for names). Again: reversed. Third click: back to the tier order.
+const TIER_RANK = { 'S+': 0, S: 1, A: 2, B: 3, C: 4, D: 5 };
+const TIER_COLS = [
+  { key: 'tier', cls: '', get: (r) => -(TIER_RANK[r.tier] ?? 9) },
+  { key: null },
+  { key: 'champion', cls: '', get: (r) => cname(r.champion), text: true },
+  { key: 'winRate', cls: '', get: (r) => r.winRate },
+  { key: 'pickRate', cls: 'r hide-sm', get: (r) => r.pickRate },
+  { key: 'banRate', cls: 'r hide-sm', get: (r) => r.banRate },
+  { key: 'games', cls: 'r hide-sm', get: (r) => r.games },
+];
+const tierSortDefault = () => ({ key: null, dir: 'desc' });
+function sortTierRows(rows) {
+  const { key, dir } = S.tierSort;
+  const col = TIER_COLS.find((c) => c.key && c.key === key);
+  if (!col) return rows;
+  const sign = dir === 'desc' ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const x = col.get(a), y = col.get(b);
+    const d = col.text ? x.localeCompare(y, S.lang) : (y ?? -Infinity) - (x ?? -Infinity);
+    return sign * d || (b.winRate - a.winRate);
+  });
+}
+const tierHead = (t) => {
+  const label = { tier: 'Tier', champion: t.champion, winRate: t.winRate, pickRate: t.pickRate, banRate: t.banRate, games: t.games };
+  return `<div class="trow head" role="row">${TIER_COLS.map((c) => {
+    if (!c.key) return '<span></span>';
+    const on = S.tierSort.key === c.key;
+    const aria = on ? ((S.tierSort.dir === 'desc') !== !!c.text ? 'descending' : 'ascending') : 'none';
+    return `<span class="${c.cls}" role="columnheader" aria-sort="${aria}"><button class="th-sort${on ? ' on' : ''}" data-sort="${c.key}" title="${esc(t.sortBy(label[c.key]))}">${esc(label[c.key])}<i aria-hidden="true">${on ? (S.tierSort.dir === 'desc' ? '▼' : '▲') : '▼'}</i></button></span>`;
+  }).join('')}</div>`;
+};
 // real rows with placeholder cells: the same grid, padding and 40px icon, as many as this lane had last time
-const tierSkeleton = (n) => `<div class="trow sk-row" aria-hidden="true"><span class="sk"></span><span class="sk img"></span><span class="sk" style="width:60%"></span><span class="sk"></span><span class="sk"></span><span class="sk hide-sm"></span><span class="sk hide-sm"></span></div>`.repeat(n);
+const tierSkeleton = (n) => `<div class="trow sk-row" aria-hidden="true"><span class="sk"></span><span class="sk img"></span><span class="sk" style="width:60%"></span><span class="sk"></span><span class="sk hide-sm"></span><span class="sk hide-sm"></span><span class="sk hide-sm"></span></div>`.repeat(n);
 // Views whose height depends on the data (patch notes, your games): the placeholder takes the height the
 // view had last time at this width, so the page below doesn't jump when the content lands.
 const hKey = (k) => `h:${k}:${innerWidth > 760 ? 'wide' : 'narrow'}`;
 const lastH = (k, d = 900) => Number(localStorage.getItem(hKey(k))) || d;
 const keepH = (k, el) => requestAnimationFrame(() => localStorage.setItem(hKey(k), String(Math.round(el.getBoundingClientRect().height))));
 
-async function renderTier() {
+async function renderTier(resort = false) {
   const t = T();
   $('#tierRoles').innerHTML = ROLE_KEYS.map((r) => `<button role="radio" aria-checked="${S.tierRole === r}" data-r="${r}"><img src="${ROLE_ICON(r)}" alt="">${t.roles[r]}</button>`).join('');
   $$('#tierRoles button').forEach((b) => b.addEventListener('click', () => { S.tierRole = b.dataset.r; renderTier(); }));
@@ -1590,7 +1622,7 @@ async function renderTier() {
       S.tierCache[rank] = tl;
     } catch (e) {
       $('#tierTable').innerHTML = `<div class="error">${esc(e.message)}<button class="btn" id="retryTier">${t.retry}</button></div>`;
-      $('#retryTier').onclick = renderTier;
+      $('#retryTier').onclick = () => renderTier();
       return;
     }
     if (rank !== tiersKey()) return;
@@ -1598,14 +1630,23 @@ async function renderTier() {
   const tl = S.tierCache[rank];
   const changed = new Set(tl.changed || []);
   $('#tierSub').textContent = t.tierSub(tl.patch, tiersLabel(tl.tiers));
-  const rows = tl.roles[S.tierRole] || [];
+  const rows = sortTierRows(tl.roles[S.tierRole] || []);
   localStorage.setItem('tierRows', JSON.stringify({ ...read('tierRows', {}), [S.tierRole]: rows.length }));
   $('#tierTable').innerHTML = rows.length
     ? tierHead(t) +
-      rows.map((r) => `<div class="trow" role="button" tabindex="0" data-id="${r.champion}"><span class="tier ${r.tier === 'S+' ? 'Sp' : r.tier}">${r.tier}</span><img loading="lazy" src="${img.champ(r.champion)}" alt=""><span class="cn">${esc(cname(r.champion))}${changed.has(r.champion) ? `<span class="chg">${esc(t.changedTag(''))}</span>` : ''}</span><span class="wrc"><b class="${wrClass(r.winRate)}">${r.winRate}%</b>${wrBar(r.winRate)}</span><span class="r">${r.pickRate}%</span><span class="r hide-sm">${r.banRate}%</span><span class="r hide-sm muted">${num(r.games)}</span></div>`).join('')
+      rows.map((r) => `<div class="trow" role="button" tabindex="0" data-id="${r.champion}"><span class="tier ${r.tier === 'S+' ? 'Sp' : r.tier}">${r.tier}</span><img loading="lazy" src="${img.champ(r.champion)}" alt=""><span class="cn">${esc(cname(r.champion))}${changed.has(r.champion) ? `<span class="chg">${esc(t.changedTag(''))}</span>` : ''}</span><span class="wrc"><b class="${wrClass(r.winRate)}">${r.winRate}%</b>${wrBar(r.winRate)}</span><span class="r hide-sm">${r.pickRate}%</span><span class="r hide-sm">${r.banRate}%</span><span class="r hide-sm muted">${num(r.games)}</span></div>`).join('')
     : `<p class="note">${t.tierEmpty}</p>`;
-  stagger($$('#tierTable .trow'), 24);
-  $('#tierTable').classList.remove('enter'); void $('#tierTable').offsetWidth; $('#tierTable').classList.add('enter');
+  if (!resort) {
+    stagger($$('#tierTable .trow'), 24);
+    $('#tierTable').classList.remove('enter'); void $('#tierTable').offsetWidth; $('#tierTable').classList.add('enter');
+  } else $('#tierTable').classList.remove('enter');
+  $$('#tierTable .th-sort').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.sort, cur = S.tierSort;
+    S.tierSort = cur.key !== k ? { key: k, dir: 'desc' } : cur.dir === 'desc' ? { key: k, dir: 'asc' } : tierSortDefault();
+    localStorage.setItem('tierSort', JSON.stringify(S.tierSort));
+    renderTier(true);
+    $(`#tierTable .th-sort[data-sort="${k}"]`)?.focus();
+  }));
   $$('#tierTable .trow[data-id]').forEach((el) => {
     const go = () => { S.me = el.dataset.id; S.role = S.tierRole; for (const [k, c] of Object.entries(S.enemies)) if (c === S.me) delete S.enemies[k]; save(); renderDraft('me'); loadBuild(); showView('build'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     el.addEventListener('click', go);
