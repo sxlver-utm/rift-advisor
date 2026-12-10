@@ -9,6 +9,8 @@ import { analyseTeam, adaptBuild, itemConflicts } from '../lib/counter.js';
 import { isNewer } from '../lib/selfupdate.js';
 import { champSelectFromSession } from '../lib/lcu.js';
 import { getTierList, TIERS } from '../lib/meta.js';
+import { changeKind } from '../lib/patchkind.js';
+import { parseNotes } from '../lib/extras.js';
 import { execFileSync } from 'node:child_process';
 
 const BASE = process.env.RIFT_URL || 'http://localhost:5177';
@@ -188,6 +190,30 @@ async function sweep(st) {
   }
 }
 
+// ---------------------------------------------------------------- unit: buffs and nerfs in the patch notes
+function unitPatchKinds() {
+  console.log('• patch notes: buff / nerf / adjustment');
+  const kind = (lines, title = 'Q', item = false) => changeKind({ groups: [{ title, lines: lines.map(([label, from, to]) => ({ label, from, to })) }] }, item);
+  const is = (want, got, what) => ok(got === want, `${what}: expected ${want}, got ${got}`);
+  is('buff', kind([['Damage', '80 / 120 (+80% AP)', '80 / 125 (+100% AP)']]), 'damage up');
+  is('nerf', kind([['Damage', '20 / 40 (+70% AD)', '20 / 40 (+60% AD)']]), 'ratio down');
+  is('buff', kind([['On-Hit Damage', '30 / 65 (+60% AP)', '30 / 65 (+60% AP) (+30% bonus AD)']]), 'new ratio');
+  is('buff', kind([['Damage', '120 / 200 (+35% AP)', '(+40% AP)']]), 'unchanged base left out');
+  is('nerf', kind([['Cooldown', '15', '17 / 16 / 15']]), 'cooldown up');
+  is('buff', kind([['Cooldown Refund', '10%', '20%']]), 'cooldown refund up');
+  is('buff', kind([['Mana', '45 / 50 / 55', '45']], 'W - Path Maker'), 'ability mana cost down');
+  is('buff', kind([['Mana', '480 + 23.5 / Level', '420 + 40 / Level']], 'Base Stats'), 'mana growth up');
+  is('buff', kind([['Mana', '300', '400']], '', true), 'item mana up');
+  is('nerf', kind([['Total Cost', '2800', '2900']], '', true), 'item price up');
+  is('adjust', kind([['Shield', '75 / 115 + 50% AP', '75 / 110 + 60% AP']]), 'base down, ratio up');
+  is('adjust', kind([['Damage', '10', '20'], ['Cooldown', '5', '6']]), 'one buff, one nerf');
+  is('adjust', changeKind({ groups: [{ title: 'Q', lines: [{ text: 'Bug Fix: something' }] }] }), 'text only');
+  const notes = parseNotes(`<h2 id="patch-champions">x</h2><div class="patch-change-block"><img src="/img/champion/Gnar.png"><h3>Gnar</h3><h4>Q - Boomerang Throw</h4><p>/ Boulder Toss</p><ul><li>Damage: 5 ⇒ 6</li></ul></div>
+    <h2 id="patch-items">x</h2><div class="patch-change-block"><h3>Iceborn Gauntlet</h3><ul><li>Ability Haste: 15 ⇒ 20</li></ul></div>`);
+  ok(notes.champions.Gnar?.groups[0]?.title === 'Q - Boomerang Throw / Boulder Toss', 'ability heading with a second line is read');
+  ok(notes.champions.Gnar?.kind === 'buff' && notes.items['Iceborn Gauntlet']?.kind === 'buff', 'item change without a heading is read');
+}
+
 const st = await loadStatic();
 if (!st) {
   console.log('No game data yet - start the server once first.');
@@ -197,6 +223,7 @@ await unitInsights(st);
 await unitChampSelectLanes(st);
 unitItems(st);
 unitSelfUpdate();
+unitPatchKinds();
 try {
   await get('/api/status');
 } catch {

@@ -31,7 +31,7 @@ const I18N = {
     patchChanges: (p) => `Changed in patch ${p}`, readNotes: 'Read the patch notes', changedTag: (p) => `Changed in ${p}`,
     lowSample: 'Small sample', offRole: 'Rare role', fallbackRank: (r) => `Few ${r} games, broader rank used`,
     tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, all regions`, champion: 'Champion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'No data for this rank yet.', sortBy: (c) => `Sort by ${c}: click again to reverse, a third time to reset`,
-    patchTitle: (p) => `Patch ${p}`, patchSub: (n) => `${n} champions changed. Click one to open its build.`, patchMissing: 'The official notes for this patch are not available yet.',
+    patchTitle: (p) => `Patch ${p}`, patchSub: (n) => `${n} champions changed. Click one to open its build.`, patchKinds: { buff: 'Buffs', nerf: 'Nerfs', adjust: 'Adjustments' }, patchMissing: 'The official notes for this patch are not available yet.',
     openBuild: 'Open build', imported: (c, n) => `Imported ${c || 'your team'} and ${n} enemies`, itemChoices: 'Item choices', itemChoicesSub: 'what players pick at each step', lanesEstimated: 'enemy lanes worked out from this patch\'s play rates',
     threats: { heal: 'Heavy healing', tanks: 'Tanks', shield: 'Shields', ap: 'Magic damage', ad: 'Physical damage', autos: 'Auto-attackers', burst: 'Burst and assassins', cc: 'Crowd control' },
     roles: { top: 'Top', jungle: 'Jungle', mid: 'Mid', adc: 'ADC', support: 'Support' },
@@ -81,7 +81,7 @@ const I18N = {
     patchChanges: (p) => `Modificat in patch ${p}`, readNotes: 'Citeste patch notes', changedTag: (p) => `Modificat in ${p}`,
     lowSample: 'Esantion mic', offRole: 'Rol rar', fallbackRank: (r) => `Putine meciuri in ${r}, folosesc un rang mai larg`,
     tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, toate regiunile`, champion: 'Campion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'Nu exista date pentru acest rang.', sortBy: (c) => `Sorteaza dupa ${c}: inca un click inverseaza, al treilea revine la ordinea initiala`,
-    patchTitle: (p) => `Patch ${p}`, patchSub: (n) => `${n} campioni modificati. Click pe unul ca sa-i deschizi build-ul.`, patchMissing: 'Notele oficiale pentru acest patch nu sunt disponibile inca.',
+    patchTitle: (p) => `Patch ${p}`, patchSub: (n) => `${n} campioni modificati. Click pe unul ca sa-i deschizi build-ul.`, patchKinds: { buff: 'Buff-uri', nerf: 'Nerf-uri', adjust: 'Ajustari' }, patchMissing: 'Notele oficiale pentru acest patch nu sunt disponibile inca.',
     openBuild: 'Deschide build-ul', imported: (c, n) => `Am importat ${c || 'echipa ta'} si ${n} inamici`, itemChoices: 'Alegeri de iteme', itemChoicesSub: 'ce aleg jucatorii la fiecare pas', lanesEstimated: 'liniile inamicilor deduse din ratele de joc ale patch-ului',
     threats: { heal: 'Heal mare', tanks: 'Tancuri', shield: 'Scuturi', ap: 'Damage magic', ad: 'Damage fizic', autos: 'Auto-atac', burst: 'Burst si asasini', cc: 'Crowd control' },
     roles: { top: 'Top', jungle: 'Jungle', mid: 'Mid', adc: 'ADC', support: 'Support' },
@@ -1517,7 +1517,7 @@ function renderChanges(notes) {
   return `<section class="panel changes" id="changes">
     <h3 class="panel-title">${esc(t.patchChanges(notes.patch))}</h3>
     ${c.context ? `<p class="context">${esc(c.context)}</p>` : ''}
-    ${c.groups.map((g) => `<div class="grp"><div class="grp-t">${g.icon ? `<img src="${img.spell(g.icon)}" alt="" onerror="this.remove()">` : ''}${esc(g.title)}</div><ul>${g.lines.map((l) => (l.to ? `<li><b>${esc(l.label || '')}</b>: <span class="from">${esc(l.from)}</span> ➜ <span class="to">${esc(l.to)}</span></li>` : `<li>${esc(l.text)}</li>`)).join('')}</ul></div>`).join('')}
+    ${c.groups.map((g) => `<div class="grp">${g.title ? `<div class="grp-t">${g.icon ? `<img src="${img.spell(g.icon)}" alt="" onerror="this.remove()">` : ''}${esc(g.title)}</div>` : ''}<ul>${g.lines.map((l) => (l.to ? `<li><b>${esc(l.label || '')}</b>: <span class="from">${esc(l.from)}</span> ➜ <span class="to">${esc(l.to)}</span></li>` : `<li>${esc(l.text)}</li>`)).join('')}</ul></div>`).join('')}
     <p style="margin:14px 0 0;font-size:13px"><a href="${esc(notes.url)}" target="_blank" rel="noopener">${t.readNotes} ↗</a></p>
   </section>`;
 }
@@ -1668,11 +1668,16 @@ async function renderPatch() {
   const items = Object.entries(n.items || {});
   const card = (head, c, champId) => `<section class="panel changes patch-card"><div class="head">${head}${champId ? `<button class="btn" data-open="${champId}">${t.openBuild}</button>` : ''}</div>
     ${c.context ? `<p class="context">${esc(c.context)}</p>` : ''}
-    ${c.groups.map((g) => `<div class="grp"><div class="grp-t">${g.icon ? `<img src="${img.spell(g.icon)}" alt="" onerror="this.remove()">` : ''}${esc(g.title)}</div><ul>${g.lines.map((l) => (l.to ? `<li><b>${esc(l.label || '')}</b>: <span class="from">${esc(l.from)}</span> ➜ <span class="to">${esc(l.to)}</span></li>` : `<li>${esc(l.text)}</li>`)).join('')}</ul></div>`).join('')}</section>`;
-  $('#patchBody').innerHTML = `<div class="patch-grid">${champs
-    .filter(([id]) => S.data.champById[id])
-    .map(([id, c]) => card(`<img src="${img.champ(id)}" alt=""><b>${esc(cname(id))}</b>`, c, id))
-    .join('')}${items.map(([id, c]) => card(`${S.data.items[id] ? `<img src="${img.item(id)}" alt="">` : ''}<b>${esc(c.name || iname(id))}</b>`, c)).join('')}</div>`;
+    ${c.groups.map((g) => `<div class="grp">${g.title ? `<div class="grp-t">${g.icon ? `<img src="${img.spell(g.icon)}" alt="" onerror="this.remove()">` : ''}${esc(g.title)}</div>` : ''}<ul>${g.lines.map((l) => (l.to ? `<li><b>${esc(l.label || '')}</b>: <span class="from">${esc(l.from)}</span> ➜ <span class="to">${esc(l.to)}</span></li>` : `<li>${esc(l.text)}</li>`)).join('')}</ul></div>`).join('')}</section>`;
+  // buffs, then nerfs, then adjustments; in each one the champions come before the items, in Riot's order
+  const cards = [
+    ...champs.filter(([id]) => S.data.champById[id]).map(([id, c]) => [c.kind, card(`<img src="${img.champ(id)}" alt=""><b>${esc(cname(id))}</b>`, c, id)]),
+    ...items.map(([id, c]) => [c.kind, card(`${S.data.items[id] ? `<img src="${img.item(id)}" alt="">` : ''}<b>${esc(c.name || iname(id))}</b>`, c)]),
+  ];
+  $('#patchBody').innerHTML = ['buff', 'nerf', 'adjust'].map((kind) => {
+    const list = cards.filter(([k]) => (k || 'adjust') === kind);
+    return list.length ? `<section class="patch-kind" aria-labelledby="patch-${kind}"><h3 class="panel-title" id="patch-${kind}">${t.patchKinds[kind]} <small>${list.length}</small></h3><div class="patch-grid">${list.map(([, html]) => html).join('')}</div></section>` : '';
+  }).join('');
   keepH('patch', $('#patchBody'));
   $$('#patchBody [data-open]').forEach((b) => b.addEventListener('click', () => { S.me = b.dataset.open; S.role = ''; save(); renderDraft('me'); loadBuild(); showView('build'); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
 }
