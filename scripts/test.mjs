@@ -214,6 +214,17 @@ function unitPatchKinds() {
   ok(notes.champions.Gnar?.kind === 'buff' && notes.items['Iceborn Gauntlet']?.kind === 'buff', 'item change without a heading is read');
 }
 
+// ---------------------------------------------------------------- unit: Kayn's form decides whether he heals
+function unitKaynForm(st) {
+  console.log('• Kayn forms');
+  const team = ['Mordekaiser', 'Kayn', 'Velkoz', 'Jinx', 'Lux'];
+  const a = (form) => analyseTeam(st, team, {}, form ? { Kayn: form } : {});
+  ok(a().heal.includes('Kayn'), 'no form yet: Kayn counts as healing');
+  ok(a('red').heal.includes('Kayn') && !a('red').burst.includes('Kayn'), 'red Kayn heals and is no assassin');
+  ok(!a('blue').heal.includes('Kayn') && a('blue').burst.includes('Kayn'), 'blue Kayn is an assassin without healing');
+  ok(analyseTeam(st, ['Kayn', 'Soraka'], {}, { Kayn: 'blue' }).heal.join() === 'Soraka', 'other healers still count');
+}
+
 const st = await loadStatic();
 if (!st) {
   console.log('No game data yet - start the server once first.');
@@ -224,6 +235,7 @@ await unitChampSelectLanes(st);
 unitItems(st);
 unitSelfUpdate();
 unitPatchKinds();
+unitKaynForm(st);
 try {
   await get('/api/status');
 } catch {

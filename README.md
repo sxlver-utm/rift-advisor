@@ -31,7 +31,7 @@ You only need Node.js 20 or newer. Press `/` anywhere to open the champion picke
 
 - **Give it to friends**: send them https://github.com/sxlver-utm/rift-advisor/releases/latest. They download the zip, unzip it and double-click `INSTALEAZA.bat`, which installs Node.js automatically if needed.
 - **Publish a new version**: `node scripts/release.mjs --notes "what changed"`. It runs the tests (and refuses to release if they fail), bumps the version, builds the zip and publishes a GitHub Release.
-- **Friends' apps** check GitHub when they open (at most every 6 hours) and install new versions by themselves. The update process is built to be safe:
+- **Friends' apps** check GitHub when they open (at most every 10 minutes) and install new versions by themselves. An app that stays open checks every 30 minutes and shows an "Update now" banner. The update process is built to be safe:
   1. The download is checked for size and SHA-256, then unpacked and validated while the current version keeps running.
   2. The current version is backed up, the update is installed, and the new version must answer within 30 seconds.
   3. Any failure restores the previous version automatically. A failed version is not retried.

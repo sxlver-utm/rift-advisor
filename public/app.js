@@ -15,6 +15,7 @@ const I18N = {
     loadErr: 'The build could not be loaded', patch: 'Patch', updatedAgo: (t) => `updated ${t}`,
     ago: (m) => (m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`),
     winRate: 'Win rate', games: 'Games', rank: 'Rank', roleShare: 'Played in this role', compare: 'Compare on coachless.gg',
+    kaynForm: "Kayn's form", kaynForms: { '': 'No form yet', red: 'Red (Rhaast)', blue: 'Blue (Shadow Assassin)' },
     finalBuild: 'Your build', adaptedNote: (n) => `Adapted to ${n} enemy ${n === 1 ? 'champion' : 'champions'}`, metaNote: 'Current meta. Add enemies to adapt it.',
     alreadyGood: 'The meta build already covers this enemy team.', instead: (a, b) => `${a} instead of ${b}`, boots: 'Boots', core: 'Core', then: 'Then', total: 'Full build cost',
     starting: 'Start', coreBuilds: 'Most successful core builds', bootsTitle: 'Boots', noBoots: 'No boots', options: 'Fourth, fifth and sixth item', slotN: (n) => `${n}th item`,
@@ -65,6 +66,7 @@ const I18N = {
     loadErr: 'Build-ul nu a putut fi incarcat', patch: 'Patch', updatedAgo: (t) => `actualizat ${t}`,
     ago: (m) => (m < 1 ? 'acum' : m < 60 ? `acum ${m} min` : m < 1440 ? `acum ${Math.round(m / 60)} h` : `acum ${Math.round(m / 1440)} zile`),
     winRate: 'Win rate', games: 'Meciuri', rank: 'Rang', roleShare: 'Jucat pe acest rol', compare: 'Compara pe coachless.gg',
+    kaynForm: 'Forma lui Kayn', kaynForms: { '': 'Inca fara forma', red: 'Rosu (Rhaast)', blue: 'Albastru (Shadow Assassin)' },
     finalBuild: 'Build-ul tau', adaptedNote: (n) => `Adaptat la ${n} ${n === 1 ? 'inamic' : 'inamici'}`, metaNote: 'Meta curent. Adauga inamicii ca sa-l adaptezi.',
     alreadyGood: 'Build-ul meta acopera deja aceasta echipa.', instead: (a, b) => `${a} in loc de ${b}`, boots: 'Boots', core: 'Core', then: 'Apoi', total: 'Cost total',
     starting: 'Start', coreBuilds: 'Cele mai bune build-uri core', bootsTitle: 'Boots', noBoots: 'Fara boots', options: 'Al patrulea, al cincilea si al saselea item', slotN: (n) => `Item ${n}`,
@@ -147,6 +149,7 @@ const S = {
   me: typeof read('me') === 'string' ? read('me') : null,
   role: ROLE_KEYS.includes(read('role')) ? read('role') : '',
   enemies: read('enemies', {}),
+  kayn: read('kayn', ''), // the form an enemy Kayn took this game: '' | 'red' | 'blue'
   skins: read('skins', {}),
   chromas: read('chromas', {}),
   build: null,
@@ -164,7 +167,7 @@ const S = {
 if (typeof S.enemies !== 'object' || Array.isArray(S.enemies)) S.enemies = {};
 const T = () => I18N[S.lang] || I18N.en;
 const save = () => {
-  ['lang', 'tiers', 'cl', 'me', 'role', 'enemies', 'skins', 'chromas', 'buildView'].forEach((k) => localStorage.setItem(k, JSON.stringify(S[k])));
+  ['lang', 'tiers', 'cl', 'me', 'role', 'enemies', 'kayn', 'skins', 'chromas', 'buildView'].forEach((k) => localStorage.setItem(k, JSON.stringify(S[k])));
   localStorage.setItem('shell', firstPlaceholder()); // index.html paints this before app.js arrives
 };
 
@@ -594,11 +597,16 @@ async function pollStatus() {
 }
 
 // ---------------------------------------------------------------- app self-update (shared copies)
-async function checkAppUpdate() {
+// On opening, a new version installs by itself. Found later, while the app is in use, it only shows the
+// banner: a reload in the middle of champion select would be worse than an old version.
+const UPDATE_RECHECK_MS = 30 * 60 * 1000;
+let updating = false;
+async function checkAppUpdate(opening = true) {
+  if (updating) return;
   const u = await api('/api/app-update').catch(() => null);
-  if (!u?.enabled) return;
-  S.updEnabled = true;
-  renderSettings();
+  if (opening) setInterval(() => checkAppUpdate(false), UPDATE_RECHECK_MS);
+  if (!u?.enabled || updating) return;
+  if (!S.updEnabled) { S.updEnabled = true; renderSettings(); }
   const t = T().upd;
   // outcome of the last update attempt, shown once
   const lr = u.lastResult;
@@ -607,7 +615,7 @@ async function checkAppUpdate() {
     setTimeout(() => toast(lr.ok ? t.done(lr.version) : `${t.fail} (${lr.message}). ${t.kept}`), 800);
   }
   if (!u.available) return;
-  if (read('autoUpd', true) !== false) return startAppUpdate(u); // automatic: right after the app opens
+  if (opening && read('autoUpd', true) !== false) return startAppUpdate(u); // automatic: right after the app opens
   const el = $('#updateBanner');
   if (sessionStorage.getItem('updLater') === u.latest) return;
   el.hidden = false;
@@ -617,13 +625,14 @@ async function checkAppUpdate() {
 }
 
 async function startAppUpdate(u) {
+  updating = true;
   const t = T().upd;
   const el = $('#updateBanner');
   el.hidden = false;
   el.innerHTML = `<b>${esc(t.title(u.latest))}</b><span class="pending">${esc(t.working)}</span>`;
   try {
     const r = await api('/api/app-update/apply', { method: 'POST', headers: { 'X-Rift-Advisor': '1' } });
-    if (!r.started) { el.hidden = true; return; }
+    if (!r.started) { updating = false; el.hidden = true; return; }
   } catch (e) {
     el.innerHTML = `<b>${esc(t.fail)}</b><span>${esc(e.message)}. ${esc(t.kept)}</span>`;
     return;
@@ -827,12 +836,14 @@ let reqId = 0;
 async function loadBuild() {
   if (!S.data) return;
   if (!S.me) return renderEmpty();
+  // the form belongs to one game: forget it as soon as Kayn leaves the enemy team
+  if (S.kayn && !Object.values(S.enemies).includes('Kayn')) { S.kayn = ''; save(); }
   const my = ++reqId;
   const sameChamp = S.build && S.build.champion === S.me;
   if (!sameChamp) { $('#result').innerHTML = skeleton(); S.runeView = 0; closePlayer(); }
   else $('#result').style.opacity = '0.6';
   const enemies = Object.entries(S.enemies).map(([r, c]) => `${r}:${c}`).join(',');
-  const qs = `champ=${encodeURIComponent(S.me)}&role=${S.role}&tiers=${tiersKey()}&lang=${S.lang}&cl=${S.cl ? 1 : 0}&enemies=${encodeURIComponent(enemies)}`;
+  const qs = `champ=${encodeURIComponent(S.me)}&role=${S.role}&tiers=${tiersKey()}&lang=${S.lang}&cl=${S.cl ? 1 : 0}&enemies=${encodeURIComponent(enemies)}${S.kayn ? `&kayn=${S.kayn}` : ''}`;
   try {
     // 1) instant answer from cache  2) complete answer (matchups, duos, coachless) when it arrives
     const fast = await api(`/api/build?${qs}&fast=1`);
@@ -909,6 +920,8 @@ function renderBuild(b) {
     <figure class="chroma-figure" id="chromaFig" hidden><img alt="" id="chromaImg"><figcaption id="chromaCap"></figcaption></figure>`;
 
   const res = $('#result');
+  const kaynFocus = document.activeElement?.matches?.('#result [data-kayn]');
+  const kaynPick = Object.values(S.enemies).includes('Kayn') ? `<div class="form-pick"><span id="kaynLabel">${esc(t.kaynForm)}</span><div class="seg" role="radiogroup" aria-labelledby="kaynLabel">${Object.entries(t.kaynForms).map(([k, l]) => `<button role="radio" aria-checked="${S.kayn === k}" data-kayn="${k}">${esc(l)}</button>`).join('')}</div></div>` : '';
   const fresh = res.dataset.shown !== b.champion;
   res.dataset.shown = b.champion;
   res.classList.toggle('enter', fresh);
@@ -944,6 +957,7 @@ function renderBuild(b) {
       <div class="col">
         <section class="panel answer">
           <h3 class="panel-title">${t.finalBuild} <small>${enemyCount ? esc(t.adaptedNote(enemyCount)) : t.metaNote}</small></h3>
+          ${kaynPick}
           <div class="build-path">${path}</div>
           <div class="total">${t.total}: <b>${num(total)}g</b></div>
           ${swaps ? `<div class="swaps">${swaps}</div>` : enemyCount ? `<p class="note">${t.alreadyGood}</p>` : ''}
@@ -984,6 +998,13 @@ function renderBuild(b) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }));
   $$('#result [data-champ]').forEach((el) => el.addEventListener('click', () => { S.me = el.dataset.champ; S.role = ''; save(); renderDraft('me'); loadBuild(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  $$('#result [data-kayn]').forEach((el) => el.addEventListener('click', () => {
+    if (S.kayn === el.dataset.kayn) return;
+    S.kayn = el.dataset.kayn;
+    $$('#result [data-kayn]').forEach((x) => x.setAttribute('aria-checked', String(x === el)));
+    save(); loadBuild();
+  }));
+  if (kaynFocus) $(`#result [data-kayn="${S.kayn}"]`)?.focus({ preventScroll: true });
   bindRuneTabs(b);
   bindViewTabs(b);
   loadDetail(b);
@@ -1773,6 +1794,8 @@ async function importFromClient() {
         if (!free.length) break;
         next[free.shift()] = e.champion;
       }
+      const team = (e) => Object.values(e).sort().join();
+      if (team(next) !== team(S.enemies)) S.kayn = ''; // a new game: nobody has transformed yet
       S.enemies = next;
     }
     // the cards land with their art: decode the loading-screen images first (capped, so a slow CDN never stalls the import)

@@ -388,6 +388,8 @@ main { max-width: 1340px; margin: 0 auto; padding: 26px clamp(16px, 3vw, 40px) 4
 }
 .panel.answer > .frame { display: none; }
 .panel.answer .panel-title { font-size: 22px; margin-bottom: 26px; }
+.form-pick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: -8px 0 24px; font-size: 14px; color: var(--ink-2); }
+.form-pick .seg button { min-height: 44px; }
 .build-path { position: relative; display: flex; align-items: flex-start; flex-wrap: wrap; gap: 14px 6px; }
 .build-path::before { /* the track */
   content: ''; position: absolute; left: 34px; right: 34px; top: 61px; height: 2px; border-radius: 2px;

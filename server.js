@@ -134,6 +134,7 @@ const routes = new Map(Object.entries({
     return [200, await champRoles(), 'public, max-age=600'];
   },
   // /api/build?champ=Ahri&role=mid&tiers=emerald,diamond&lang=en&enemies=top:Darius,Zed&cl=1&fast=1
+  // kayn=red|blue: the form an enemy Kayn took (Rhaast heals, Shadow Assassin doesn't)
   // fast=1 answers immediately from cache (matchups/duos/coachless may come back "pending");
   // the UI then asks again without fast to fill everything in.
   async '/api/build'(q) {
@@ -154,6 +155,7 @@ const routes = new Map(Object.entries({
       enemies.push(c);
       if (has(ROLES, r)) enemyRoles[c] = r;
     }
+    const forms = ['red', 'blue'].includes(q.get('kayn')) ? { Kayn: q.get('kayn') } : {};
     const base = await getBuild(champ, role, tiers);
     const opts = { peek: fast };
     const [detail, matchups, enemyDetailList, extras, duos, cl, wiki] = await Promise.all([
@@ -167,7 +169,7 @@ const routes = new Map(Object.entries({
     ]);
     // 1) combine both sources  2) adapt to the enemy team
     const merged = combine(st, base, cl, { conflicts: itemConflicts(st), lang });
-    const adapted = adaptBuild({ st, champ, build: { ...base, items: merged.items }, enemies, detail, matchups, enemyDetails: Object.fromEntries(enemies.map((e, i) => [e, enemyDetailList[i]])), enemyRoles, lang, wiki });
+    const adapted = adaptBuild({ st, champ, build: { ...base, items: merged.items }, enemies, detail, matchups, enemyDetails: Object.fromEntries(enemies.map((e, i) => [e, enemyDetailList[i]])), enemyRoles, forms, lang, wiki });
     const pending = [];
     if (matchups?.pending) pending.push('matchups');
     if (duos?.pending) pending.push('duos');

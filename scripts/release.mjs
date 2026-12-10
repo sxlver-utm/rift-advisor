@@ -2,7 +2,7 @@
 //  1. bumps the version in package.json
 //  2. builds the share zip (npm run share)
 //  3. commits + pushes the code and creates a GitHub Release with the zip
-// Friends' apps see the new release within ~6 hours (or on next start) and offer "Update now".
+// Friends' apps see the new release on next start and install it; apps left open offer "Update now" within 30 minutes.
 // Needs: release.json -> { "repo": "owner/name" } and the GitHub CLI logged in (gh auth login).
 import fs from 'node:fs/promises';
 import path from 'node:path';
