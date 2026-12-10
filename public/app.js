@@ -7,7 +7,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const I18N = {
   en: {
     tabBuild: 'Build', tabTier: 'Tier list', tabPatch: 'Patch notes', import: 'Import from client', importTitle: 'Read champion select from the running League client (read-only)',
-    yourPick: 'Your pick', enemyTeam: 'Enemy team', clear: 'Clear', auto: 'Auto', add: (r) => `Add ${r}`, pickYours: 'Pick your champion', sources: 'Sources',
+    yourPick: 'Your pick', enemyTeam: 'Enemy team', dragHint: 'Drag to swap lanes', dragKeys: 'Keyboard: Shift + left or right arrow', clear: 'Clear', auto: 'Auto', add: (r) => `Add ${r}`, pickYours: 'Pick your champion', sources: 'Sources',
     search: 'Search champions', all: 'All', Fighter: 'Fighter', Tank: 'Tank', Mage: 'Mage', Assassin: 'Assassin', Marksman: 'Marksman', Support: 'Support',
     noChamp: 'No champion matches that search.', emptyTitle: 'Who are you playing?',
     emptySub: 'Pick your champion to get the strongest build in the current meta. Add the enemy team and it adapts to your game.',
@@ -49,16 +49,16 @@ const I18N = {
     gamesEmptyTitle: 'Your games appear here', gamesEmptyOff: 'Open the League client once. Rift Advisor reads your recent match history from it (read-only) and keeps the games, so insights work later even with the client closed.',
     gamesEmptyOn: 'No Summoner\'s Rift games found in your recent history yet. Play a game and it shows up here automatically.',
     sync: 'Sync now', syncing: 'Syncing…', lastSync: (t) => `Synced ${t}`, clientOff: 'Client closed: showing stored games',
-    impact: 'Impact', place: (n) => `#${n} of 10`, gamesPlayed: 'Games', avgImpact: 'Average impact', kpShort: 'Kill participation', csPerMin: 'CS/min', visionPm: 'Vision/min', dmgShareShort: 'Damage share', mvps: 'Best in game',
-    impactTrend: 'Impact, last 20 games', yourChamps: 'Your champions', focusAreas: 'What to work on', noFocus: 'No recurring weak spot — keep it up.',
-    goldShare: 'Gold share', objShare: 'Objective damage', efficiency: 'Damage per gold', cs10: 'CS at 10', gold15: 'Gold diff at 15', vsOpp: (c) => `vs ${c}`, scoreboard: 'Scoreboard', coachTips: 'Coaching', duration: (m) => `${m} min`,
-    win: 'Victory', loss: 'Defeat', wr: 'WR',
+    impact: 'Impact', place: (n) => `#${n} of 10`, gamesPlayed: 'Games', avgImpact: 'Average impact', kpShort: 'Kill participation', csPerMin: 'CS/min', visionPm: 'Vision/min', mvps: 'Best in game',
+    impactTrend: 'Impact, last 20 games', yourChamps: 'Your champions', patterns: 'Patterns', patternsSub: 'your last 20 games', noPatterns: 'Patterns appear after 6 games.',
+    vsOpp: (c) => `vs ${c}`, scoreboard: 'Scoreboard', coachTips: 'What stood out', momentGood: 'Went well', momentBad: 'Cost you', nextGame: 'Next game', quietGame: 'Nothing in this game stood out from your usual.', mapLabel: (k, d) => `Map of your ${k} kills and ${d} deaths`, evKill: (c, a) => `You killed ${c}${a ? ` with ${a}` : ''}`, evDeath: (c, a) => `${c} killed you${a ? ` with ${a}` : ''}`, evExec: 'You died without an enemy champion', evAssist: (c) => `Assist on ${c}`, legendKill: 'Kills', legendDeath: 'Deaths', legendAssist: 'Assists', cmpYou: 'You', cmpAvg: 'Your usual', cmp: { csm: 'CS per minute', kp: 'Kill participation', dmg: 'Team damage share', dpm: 'Damage per minute', obj: 'Objective damage share', vision: 'Vision per minute', kda: 'KDA' }, duration: (m) => `${m} min`,
+    win: 'Victory', loss: 'Defeat', remake: 'Remake', remakeNote: 'Not counted in your stats', wr: 'WR',
     upd: { title: (v) => `Rift Advisor ${v} is available`, text: 'Your saved games and settings are kept.', now: 'Update now', later: 'Later', working: 'Updating… the app restarts by itself in a few seconds.', done: (v) => `Updated to ${v}`, fail: 'The update failed', kept: 'Your current version was kept and still works.', auto: 'Automatic updates', autoDesc: 'New versions install by themselves when the app opens.' },
     lcu: { 'riot-only': 'The Riot Client is open, but League is not. Press Play on League of Legends, then import again.', 'not-running': 'League of Legends is not open. Open it, enter champion select, then import.', 'league-starting': 'League is still starting - try again in a few seconds.', 'no-champselect': 'League is open, but you are not in champion select yet. Import during champion select.' },
   },
   ro: {
     tabBuild: 'Build', tabTier: 'Tier list', tabPatch: 'Patch notes', import: 'Importa din client', importTitle: 'Citeste champion select din clientul LoL pornit (doar citire)',
-    yourPick: 'Campionul tau', enemyTeam: 'Echipa adversa', clear: 'Sterge', auto: 'Auto', add: (r) => `Adauga ${r}`, pickYours: 'Alege campionul tau', sources: 'Surse',
+    yourPick: 'Campionul tau', enemyTeam: 'Echipa adversa', dragHint: 'Trage ca sa schimbi linia', dragKeys: 'Tastatura: Shift + sageata stanga sau dreapta', clear: 'Sterge', auto: 'Auto', add: (r) => `Adauga ${r}`, pickYours: 'Alege campionul tau', sources: 'Surse',
     search: 'Cauta campioni', all: 'Toti', Fighter: 'Fighter', Tank: 'Tank', Mage: 'Mage', Assassin: 'Asasin', Marksman: 'Marksman', Support: 'Support',
     noChamp: 'Niciun campion nu se potriveste.', emptyTitle: 'Pe cine joci?',
     emptySub: 'Alege campionul ca sa primesti cel mai bun build din meta-ul curent. Adauga echipa adversa si build-ul se adapteaza meciului tau.',
@@ -100,10 +100,10 @@ const I18N = {
     gamesEmptyTitle: 'Meciurile tale apar aici', gamesEmptyOff: 'Deschide clientul LoL o data. Rift Advisor citeste istoricul recent (doar citire) si pastreaza meciurile, ca analiza sa mearga si cu clientul inchis.',
     gamesEmptyOn: 'Nu am gasit inca meciuri pe Summoner\'s Rift in istoricul recent. Joaca un meci si apare aici automat.',
     sync: 'Sincronizeaza', syncing: 'Sincronizez…', lastSync: (t) => `Sincronizat ${t}`, clientOff: 'Client inchis: arat meciurile salvate',
-    impact: 'Impact', place: (n) => `#${n} din 10`, gamesPlayed: 'Meciuri', avgImpact: 'Impact mediu', kpShort: 'Kill participation', csPerMin: 'CS/min', visionPm: 'Vision/min', dmgShareShort: 'Procent damage', mvps: 'Cel mai bun din meci',
-    impactTrend: 'Impact, ultimele 20 de meciuri', yourChamps: 'Campionii tai', focusAreas: 'La ce sa lucrezi', noFocus: 'Niciun punct slab recurent — continua asa.',
-    goldShare: 'Procent gold', objShare: 'Damage la obiective', efficiency: 'Damage per gold', cs10: 'CS la 10', gold15: 'Diferenta gold la 15', vsOpp: (c) => `vs ${c}`, scoreboard: 'Tabela', coachTips: 'Sfaturi', duration: (m) => `${m} min`,
-    win: 'Victorie', loss: 'Infrangere', wr: 'WR',
+    impact: 'Impact', place: (n) => `#${n} din 10`, gamesPlayed: 'Meciuri', avgImpact: 'Impact mediu', kpShort: 'Kill participation', csPerMin: 'CS/min', visionPm: 'Vision/min', mvps: 'Cel mai bun din meci',
+    impactTrend: 'Impact, ultimele 20 de meciuri', yourChamps: 'Campionii tai', patterns: 'Tipare', patternsSub: 'ultimele 20 de meciuri', noPatterns: 'Tiparele apar dupa 6 meciuri.',
+    vsOpp: (c) => `vs ${c}`, scoreboard: 'Tabela', coachTips: 'Ce a iesit in evidenta', momentGood: 'A mers bine', momentBad: 'Te-a costat', nextGame: 'Meciul urmator', quietGame: 'Nimic din meciul asta nu a iesit din obisnuitul tau.', mapLabel: (k, d) => `Harta cu ${k} kill-uri si ${d} morti`, evKill: (c, a) => `Ai omorat ${c}${a ? ` cu ${a}` : ''}`, evDeath: (c, a) => `${c} te-a omorat${a ? ` cu ${a}` : ''}`, evExec: 'Ai murit fara un campion inamic', evAssist: (c) => `Assist la ${c}`, legendKill: 'Kill-uri', legendDeath: 'Morti', legendAssist: 'Assist-uri', cmpYou: 'Tu', cmpAvg: 'De obicei', cmp: { csm: 'CS pe minut', kp: 'Participare la kill-uri', dmg: 'Procent din damage-ul echipei', dpm: 'Damage pe minut', obj: 'Procent din damage-ul la obiective', vision: 'Vision pe minut', kda: 'KDA' }, duration: (m) => `${m} min`,
+    win: 'Victorie', loss: 'Infrangere', remake: 'Remake', remakeNote: 'Nu intra in statistici', wr: 'WR',
     upd: { title: (v) => `Rift Advisor ${v} e disponibil`, text: 'Meciurile salvate si setarile raman.', now: 'Actualizeaza acum', later: 'Mai tarziu', working: 'Actualizez… aplicatia se reporneste singura in cateva secunde.', done: (v) => `Actualizat la ${v}`, fail: 'Actualizarea a esuat', kept: 'Am pastrat versiunea curenta, care merge in continuare.', auto: 'Actualizari automate', autoDesc: 'Versiunile noi se instaleaza singure cand deschizi aplicatia.' },
     lcu: { 'riot-only': 'Riot Client e deschis, dar League nu. Apasa Play la League of Legends, apoi importa din nou.', 'not-running': 'League of Legends nu e deschis. Deschide-l, intra in champion select, apoi importa.', 'league-starting': 'League inca porneste - incearca din nou in cateva secunde.', 'no-champselect': 'League e deschis, dar nu esti inca in champion select. Importa in timpul champion select.' },
   },
@@ -149,6 +149,7 @@ const S = {
   me: typeof read('me') === 'string' ? read('me') : null,
   role: ROLE_KEYS.includes(read('role')) ? read('role') : '',
   enemies: read('enemies', {}),
+  lanes: {}, // champion -> lane you chose by hand; a new import of the same game keeps it
   kayn: read('kayn', ''), // the form an enemy Kayn took this game: '' | 'red' | 'blue'
   skins: read('skins', {}),
   chromas: read('chromas', {}),
@@ -457,6 +458,7 @@ function bindUI() {
   document.addEventListener('click', () => closePops());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePops(true); });
   $('#myChamp').addEventListener('click', () => S.data && openPicker('me'));
+  bindLaneDrag();
   $('#clearEnemies').addEventListener('click', () => { S.enemies = {}; save(); renderDraft(); loadBuild(); });
   $('#pickerClose').addEventListener('click', () => $('#picker').close());
   $('#skinsClose').addEventListener('click', () => $('#skinsDlg').close());
@@ -697,9 +699,13 @@ function renderDraft(flash) {
     const c = S.enemies[r];
     if (!c) return `<button class="card-slot empty" data-role="${r}" aria-label="${esc(t.add(t.roles[r]))}"><span class="add"><img src="${ROLE_ICON(r)}" alt="">${esc(t.add(t.roles[r]))}</span></button>`;
     const nm = S.data ? cname(c) : '';
-    return `<button class="card-slot ${flash === r ? 'flash' : flash === 'all' ? 'lockin' : ''}" data-role="${r}" style="background-image:url(${img.loading(c)})" aria-label="${esc(`${t.change}: ${nm} (${t.roles[r]})`)}">
+    return `<button class="card-slot ${flash === r ? 'flash' : flash === 'all' ? 'lockin' : ''}" data-role="${r}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight" style="background-image:url(${img.loading(c)})" aria-label="${esc(`${t.change}: ${nm} (${t.roles[r]})`)}">
       ${flash === 'all' ? '<i class="flare" aria-hidden="true"></i>' : ''}<img class="rl" src="${ROLE_ICON(r)}" alt=""><span class="x" role="button" tabindex="-1" aria-label="${esc(t.removeX(nm))}">✕</span><span class="nm">${esc(nm)}</span></button>`;
   }).join('');
+  const hint = $('#dragHint');
+  hint.hidden = !Object.keys(S.enemies).length;
+  hint.textContent = t.dragHint;
+  hint.title = t.dragKeys;
   $$('#enemySlots .card-slot').forEach((b) => {
     const r = b.dataset.role;
     b.addEventListener('click', (e) => {
@@ -708,8 +714,121 @@ function renderDraft(flash) {
     });
     b.addEventListener('keydown', (e) => {
       if ((e.key === 'Delete' || e.key === 'Backspace') && S.enemies[r]) { delete S.enemies[r]; save(); renderDraft(); loadBuild(); $(`#enemySlots [data-role="${r}"]`)?.focus(); }
+      if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.enemies[r]) {
+        e.preventDefault();
+        const to = ROLE_KEYS[ROLE_KEYS.indexOf(r) + (e.key === 'ArrowLeft' ? -1 : 1)];
+        if (to) { swapLanes(r, to); $(`#enemySlots [data-role="${to}"]`)?.focus(); }
+      }
     });
   });
+}
+
+// Two enemy lanes trade champions (or one moves to an empty lane).
+function swapLanes(from, to) {
+  const a = S.enemies[from], b = S.enemies[to];
+  S.enemies[to] = a;
+  S.lanes[a] = to;
+  if (b) { S.enemies[from] = b; S.lanes[b] = from; } else delete S.enemies[from];
+  save();
+  renderDraft();
+  loadBuild();
+}
+
+// Drag an enemy card onto another lane. While it is held the card is the pointer (no easing); the card it
+// would trade with slides into the free place. A click without movement still opens the picker.
+function bindLaneDrag() {
+  const row = $('#enemySlots');
+  const SLOP = 6;
+  let d = null;
+  const slot = (r) => row.querySelector(`[data-role="${r}"]`);
+  const lane = (el, r) => { const i = el?.querySelector('.rl'); if (i) i.src = ROLE_ICON(r); };
+  const unpreview = () => {
+    const o = d.over && slot(d.over);
+    if (!o) return;
+    o.style.removeProperty('transform');
+    o.classList.remove('drop');
+    lane(o, d.over);
+  };
+  const preview = (r) => {
+    if (r === d.over) return;
+    unpreview();
+    d.over = r;
+    lane(d.el, r || d.from);
+    const o = r && slot(r);
+    if (!o) return;
+    if (o.classList.contains('empty')) return o.classList.add('drop');
+    o.style.setProperty('transform', `translateX(${slot(d.from).offsetLeft - o.offsetLeft}px)`, 'important');
+    lane(o, d.from);
+  };
+  const end = (commit) => {
+    if (!d) return;
+    const { el, from, over, id, on } = d;
+    if (!on) { d = null; return; }
+    const other = over && slot(over);
+    const before = [el, other].map((x) => x && x.getBoundingClientRect());
+    const ok = commit && over && el.isConnected;
+    if (!ok) unpreview();
+    d = null;
+    document.documentElement.classList.remove('dragging');
+    if (el.hasPointerCapture(id)) el.releasePointerCapture(id);
+    // the click that follows a drag must not open the picker
+    const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
+    addEventListener('click', eat, { capture: true, once: true });
+    setTimeout(() => removeEventListener('click', eat, { capture: true }), 0);
+    el.classList.remove('held');
+    el.style.removeProperty('transform'); // not dropped on a lane: the card's own transition takes it home
+    if (!ok) return lane(el, from);
+    const swapped = !other.classList.contains('empty');
+    swapLanes(from, over);
+    if (calm()) return;
+    // the cards are already in their new lanes: continue from where they were on screen
+    for (const [r, was] of [[over, before[0]], [from, swapped && before[1]]]) {
+      if (!was) continue;
+      const card = slot(r);
+      const now = card.getBoundingClientRect();
+      const dx = was.left - now.left, dy = was.top - now.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+      card.style.zIndex = r === over ? 4 : 3;
+      card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }).finished.catch(() => {}).then(() => card.style.removeProperty('z-index'));
+    }
+  };
+  row.addEventListener('dragstart', (e) => e.preventDefault());
+  row.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('.card-slot:not(.empty)');
+    if (d || !el || e.button !== 0) return; // a drag may start on the ✕ too: only a click there removes
+    d = { el, from: el.dataset.role, id: e.pointerId, x: e.clientX, y: e.clientY, over: null, on: false };
+  });
+  addEventListener('pointermove', (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.on) {
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < SLOP) return;
+      if (!d.el.isConnected) { d = null; return; }
+      // a card caught while it is still settling is picked up where it is
+      const r = d.el.getBoundingClientRect(), home = row.getBoundingClientRect();
+      const moving = d.el.getAnimations().some((a) => !(a instanceof CSSTransition) && !(a instanceof CSSAnimation));
+      d.dx = moving ? r.left - home.left - (d.el.offsetLeft - row.offsetLeft) : 0;
+      d.dy = moving ? r.top - home.top - (d.el.offsetTop - row.offsetTop) : 0;
+      d.el.getAnimations().forEach((a) => a.cancel());
+      d.on = true;
+      d.cells = ROLE_KEYS.map((k) => ({ r: k, x: slot(k).offsetLeft, w: slot(k).offsetWidth }));
+      d.el.setPointerCapture(d.id);
+      d.el.classList.add('held');
+      document.documentElement.classList.add('dragging');
+      hideTip();
+    }
+    const me = d.cells.find((c) => c.r === d.from);
+    const first = d.cells[0], last = d.cells.at(-1);
+    const x = Math.max(first.x - me.x, Math.min(last.x - me.x, d.dx + e.clientX - d.x));
+    const y = d.dy + e.clientY - d.y;
+    d.el.style.setProperty('transform', `translate(${x}px, ${y}px)`, 'important');
+    const mid = me.x + x + me.w / 2;
+    const near = d.cells.reduce((a, c) => (Math.abs(c.x + c.w / 2 - mid) < Math.abs(a.x + a.w / 2 - mid) ? c : a));
+    preview(near.r === d.from || Math.abs(y) > d.el.offsetHeight ? null : near.r); // pulled far off the row: no swap
+  });
+  addEventListener('pointerup', (e) => { if (d && e.pointerId === d.id) end(true); });
+  addEventListener('pointercancel', (e) => { if (d && e.pointerId === d.id) end(false); });
+  addEventListener('blur', () => end(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && d?.on) { e.preventDefault(); e.stopPropagation(); end(false); } }, true);
 }
 
 function renderMyRoles() {
@@ -792,6 +911,7 @@ function pick(id) {
     const r = S.pickTarget.slice(6);
     for (const [k, c] of Object.entries(S.enemies)) if (c === id) delete S.enemies[k];
     S.enemies[r] = id;
+    S.lanes[id] = r;
     flash = r;
   }
   save();
@@ -1721,7 +1841,7 @@ async function renderGames(forceSync) {
       <img class="avatar" src="${DD}/${S.data.version}/img/profileicon/${me.icon}.png" alt="" onerror="this.style.visibility='hidden'">
       <div><h2>${esc(me.name || '')}</h2><div class="rk">${me.tier ? `<img src="${RANK_ICON(me.tier)}" alt="">${TIER_LABEL[me.tier]} ${esc(me.division || '')} · ${me.lp ?? 0} LP · ${me.wins ?? 0}W ${me.losses ?? 0}L` : ''}</div></div>
       <button class="btn" id="syncBtn">${g.clientRunning ? t.sync : t.clientOff}</button></div>` : '';
-  if (!g.games.length) {
+  if (!g.summary) { // no games, or only remakes
     body.innerHTML = `${head}<div class="games-empty"><h2>${t.gamesEmptyTitle}</h2><p>${g.clientRunning ? t.gamesEmptyOn : t.gamesEmptyOff}</p></div>`;
     $('#syncBtn')?.addEventListener('click', () => renderGames(true));
     keepH('games', body);
@@ -1730,27 +1850,58 @@ async function renderGames(forceSync) {
   const s = g.summary;
   const kpi = (v, l, cls = '') => `<div class="kpi"><b class="${cls}">${v}</b><span>${l}</span></div>`;
   const ring = (v, extra = '') => `<div class="impact" style="--p:${v};--c:${v >= 60 ? 'var(--good)' : v < 40 ? 'var(--bad)' : 'var(--gold)'}">${v}${extra}</div>`;
-  const metric = (v, l) => `<div class="metric"><b>${v}</b><span>${l}</span></div>`;
+  // "You killed Viego with Lux, 14:57" for every kill and death, on the map and on the line under it
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  const evText = (e) => {
+    const mates = e.with.map(cname).join(', ');
+    return `${e.type === 'kill' ? t.evKill(cname(e.foe), mates) : e.type === 'assist' ? t.evAssist(cname(e.foe)) : e.foe ? t.evDeath(cname(e.foe), mates) : t.evExec}, ${clock(e.t)}`;
+  };
+  const MAP = [-120, 14990]; // Riot's minimap image covers this span of game units
+  const pct = (v) => Math.max(1, Math.min(99, ((v - MAP[0]) / MAP[1]) * 100)).toFixed(1);
+  const story = (x) => {
+    const c = x.coach;
+    const moments = c.moments.map((m) => {
+      const inner = `<b class="${m.tone}">${m.tone === 'good' ? t.momentGood : t.momentBad}</b><span>${esc(m.text)}</span>`;
+      return m.ev.length ? `<li><button class="moment" aria-pressed="false" data-ev="${m.ev.join(',')}">${inner}</button></li>` : `<li><div class="moment">${inner}</div></li>`;
+    }).join('');
+    const mapped = c.events.filter((e) => e.type !== 'assist' && e.x != null);
+    const n = (type) => c.events.filter((e) => e.type === type).length;
+    const dots = mapped.map((e) => `<span class="ev ${e.type}" data-t="${e.t}" data-tip="${esc(esc(evText(e)))}" style="left:${pct(e.x)}%;bottom:${pct(e.y)}%">${e.type === 'death' && e.foe ? `<img src="${img.champ(e.foe)}" alt="">` : ''}</span>`).join('');
+    const marks = c.events.map((e) => `<span class="ev ${e.type}" data-t="${e.t}" data-tip="${esc(esc(evText(e)))}" style="left:${Math.min(100, (e.t / x.duration) * 100).toFixed(1)}%"></span>`).join('');
+    const ticks = [];
+    for (let m = 10; m * 60 < x.duration - 90; m += 10) ticks.push(`<i style="left:${((m * 60) / x.duration * 100).toFixed(1)}%">${m}:00</i>`);
+    return `<div class="story">
+        <div class="story-text">
+          <h3 class="sub-title">${t.coachTips}</h3>
+          ${moments ? `<ul class="moments">${moments}</ul>` : `<p class="note" style="margin:0">${t.quietGame}</p>`}
+          ${c.goal ? `<p class="goal"><b>${t.nextGame}</b>${esc(c.goal)}</p>` : ''}
+        </div>
+        ${mapped.length ? `<div class="kmap" role="img" aria-label="${esc(t.mapLabel(n('kill'), n('death')))}"><img src="${DD}/${S.data.version}/img/map/map11.png" alt="" loading="lazy">${dots}</div>` : ''}
+        ${c.events.length ? `<div class="kline"><div class="kline-track" aria-hidden="true">${ticks.join('')}${marks}</div><div class="kline-key"><span class="kill">${t.legendKill} ${n('kill')}</span><span class="death">${t.legendDeath} ${n('death')}</span><span class="assist">${t.legendAssist} ${n('assist')}</span></div></div>` : ''}
+      </div>`;
+  };
+  const compare = (x) => {
+    const f = (k, v) => (v == null || !isFinite(v) ? '-' : ['kp', 'dmg', 'obj'].includes(k) ? `${Math.round(v * 100)}%` : k === 'dpm' ? num(Math.round(v)) : v.toFixed(k === 'csm' ? 1 : 2));
+    const hasAvg = x.compare.some((r) => r.avg != null);
+    return `<table class="cmp"><thead><tr><td></td><th scope="col">${t.cmpYou}</th>${x.opponent ? `<th scope="col"><img src="${img.champ(x.opponent.champ)}" alt="">${esc(cname(x.opponent.champ))}</th>` : ''}${hasAvg ? `<th scope="col">${t.cmpAvg}</th>` : ''}</tr></thead><tbody>${x.compare.map((r) => `<tr><th scope="row">${t.cmp[r.key]}</th><td><b class="${r.opp == null ? '' : r.me >= r.opp * 1.1 ? 'good' : r.me <= r.opp * 0.9 ? 'bad' : ''}">${f(r.key, r.me)}</b></td>${x.opponent ? `<td>${f(r.key, r.opp)}</td>` : ''}${hasAvg ? `<td>${f(r.key, r.avg)}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+  };
+  const latest = g.games.find((x) => !x.remake);
   const gameCard = (x) => {
     const m = x.metrics;
     const date = new Date(x.created).toLocaleDateString(S.lang === 'ro' ? 'ro-RO' : 'en-US', { day: 'numeric', month: 'short' });
+    if (x.remake) return `<div class="game remake"><img src="${img.champ(x.champ)}" alt=""><div><div class="line1">${esc(cname(x.champ))} · ${t.remake}</div><div class="line2">${esc(x.queue)} · ${date} · ${t.duration(x.minutes)} · ${t.remakeNote}</div></div></div>`;
     const board = x.players.slice().sort((a, b) => a.team - b.team || b.impact - a.impact).map((p) => `<tr class="t${p.team} ${p.me ? 'me' : ''}"><td><img src="${img.champ(p.champ)}" alt=""> ${esc(cname(p.champ))}</td><td class="muted">${esc((p.name || '').split('#')[0])}</td><td>${p.k}/${p.d}/${p.a}</td><td>${p.cs}</td><td>${num(p.dmg)}</td><td><div class="bar"><i style="width:${p.impact}%"></i></div></td><td><b>${p.impact}</b> <span class="muted">#${p.place}</span></td></tr>`).join('');
-    return `<details class="game ${x.win ? 'win' : ''}">
+    return `<details class="game ${x.win ? 'win' : ''}" ${x === latest ? 'open' : ''}>
       <summary>
         <img class="c" src="${img.champ(x.champ)}" alt="">
-        <div><div class="line1">${esc(cname(x.champ))} · ${x.win ? t.win : t.loss}</div><div class="line2">${esc(x.queue)} · ${date} · ${t.duration(x.minutes)}${x.pos ? ` · ${t.roles[x.pos]}` : ''}${x.opponent ? ` · ${esc(t.vsOpp(cname(x.opponent.champ)))}` : ''}</div></div>
+        <div><div class="line1">${esc(cname(x.champ))} · ${x.win ? t.win : t.loss}</div><div class="line2">${esc(x.queue)} · ${date} · ${t.duration(x.minutes)}${x.pos ? ` · ${t.roles[x.pos]}` : ''}${x.opponent ? ` · ${esc(t.vsOpp(cname(x.opponent.champ)))}` : ''}</div>${x.coach.headline ? `<div class="line3">${esc(x.coach.headline)}</div>` : ''}</div>
         <div class="kda">${x.k}/${x.d}/${x.a}<small>${m.kda} KDA · ${m.csm} CS/min</small></div>
         <div class="impact-wrap">${ring(x.impact)}<small>${t.place(x.place)}</small></div>
       </summary>
       <div class="game-body">
-        <div class="metric-grid">
-          ${metric(`${m.kp}%`, t.kpShort)}${metric(`${m.dmgShare}%`, t.dmgShareShort)}${metric(`${m.goldShare}%`, t.goldShare)}${metric(m.efficiency, t.efficiency)}
-          ${metric(m.csm, t.csPerMin)}${metric(m.visionPm, t.visionPm)}${metric(`${m.objShare}%`, t.objShare)}
-          ${m.cs10 != null ? metric(`${m.cs10}${m.cs10Opp != null ? ` <small class="muted">/ ${m.cs10Opp}</small>` : ''}`, t.cs10) : ''}
-          ${m.gold15Diff != null ? metric(`<span class="${m.gold15Diff >= 0 ? 'good' : 'bad'}">${m.gold15Diff > 0 ? '+' : ''}${num(m.gold15Diff)}</span>`, t.gold15) : ''}
-        </div>
+        ${story(x)}
+        ${compare(x)}
         <div class="row" style="margin-bottom:12px">${x.items.map((id) => itemEl(id)).join('')}</div>
-        ${x.tips.length ? `<div class="sub-title">${t.coachTips}</div><ul class="hints" style="margin-top:0">${x.tips.map((tp) => `<li>${esc(tp.text)}</li>`).join('')}</ul>` : ''}
         <div class="sub-title" style="margin-top:16px">${t.scoreboard}</div>
         <table class="board"><tbody>${board}</tbody></table>
       </div>
@@ -1765,11 +1916,30 @@ async function renderGames(forceSync) {
       <div>${g.games.map(gameCard).join('')}</div>
       <div class="col">
         <section class="panel"><h3 class="panel-title">${t.impactTrend}</h3><div class="trend">${s.trend.map((x) => `<i class="${x.win ? 'w' : ''}" style="height:${Math.max(6, x.impact)}%" title="${esc(cname(x.champ))}: ${x.impact}"></i>`).join('')}</div></section>
-        <section class="panel focus"><h3 class="panel-title">${t.focusAreas}</h3>${s.focus.length ? `<ul class="hints" style="margin:0">${s.focus.map((f) => `<li>${esc(f.text)} <span class="muted">(×${f.count})</span></li>`).join('')}</ul>` : `<p class="note" style="margin:0">${t.noFocus}</p>`}</section>
+        <section class="panel"><h3 class="panel-title">${t.patterns} <small>${t.patternsSub}</small></h3>${s.patterns.length ? `<ul class="patterns">${s.patterns.map((p) => `<li>${p.champ ? `<img src="${img.champ(p.champ)}" alt="">` : ''}<div><b>${esc(p.title)}</b><span>${esc(p.text)}</span></div></li>`).join('')}</ul>` : `<p class="note" style="margin:0">${t.noPatterns}</p>`}</section>
         <section class="panel"><h3 class="panel-title">${t.yourChamps}</h3><div class="mu-list">${s.champs.map((c) => `<button class="mu" data-champ="${c.champ}"><img src="${img.champ(c.champ)}" alt=""><span class="nm">${esc(cname(c.champ))}<small>${c.games} · ${c.kda} KDA · ${t.impact} ${c.impact}</small></span><span class="v ${c.winRate >= 52 ? 'good' : c.winRate < 48 ? 'bad' : ''}">${c.winRate}%</span></button>`).join('')}</div></section>
       </div>
     </div>`;
   $('#syncBtn')?.addEventListener('click', () => renderGames(true));
+  // a moment points at its kills and deaths: the others step back on the map and the line
+  $$('#gamesBody .story').forEach((el) => {
+    const buttons = [...el.querySelectorAll('button.moment')];
+    const show = (b) => {
+      const on = new Set(b ? b.dataset.ev.split(',') : []);
+      el.classList.toggle('pick', !!b);
+      el.querySelectorAll('.ev').forEach((m) => m.classList.toggle('on', on.has(m.dataset.t)));
+    };
+    const pinned = () => buttons.find((b) => b.getAttribute('aria-pressed') === 'true');
+    buttons.forEach((b) => {
+      b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-pressed') !== 'true';
+        buttons.forEach((o) => o.setAttribute('aria-pressed', String(on && o === b)));
+        show(pinned());
+      });
+      b.addEventListener('mouseenter', () => show(b));
+      b.addEventListener('mouseleave', () => show(pinned()));
+    });
+  });
   keepH('games', body);
   $$('#gamesBody [data-champ]').forEach((el) => el.addEventListener('click', () => { S.me = el.dataset.champ; S.role = ''; save(); renderDraft('me'); loadBuild(); showView('build'); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
 }
@@ -1793,6 +1963,16 @@ async function importFromClient() {
       for (const e of r.enemies.filter((e) => !Object.values(next).includes(e.champion))) {
         if (!free.length) break;
         next[free.shift()] = e.champion;
+      }
+      // the same game imported again (more picks, or a second look): lanes you set by hand stay
+      const had = Object.values(S.enemies), has = Object.values(next);
+      if (!had.length || !had.every((c) => has.includes(c))) S.lanes = {};
+      for (const [c, r] of Object.entries(S.lanes)) {
+        const now = ROLE_KEYS.find((k) => next[k] === c);
+        if (!now || now === r) continue;
+        const other = next[r];
+        next[r] = c;
+        if (other) next[now] = other; else delete next[now];
       }
       const team = (e) => Object.values(e).sort().join();
       if (team(next) !== team(S.enemies)) S.kayn = ''; // a new game: nobody has transformed yet

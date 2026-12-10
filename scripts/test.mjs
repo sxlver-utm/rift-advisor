@@ -4,7 +4,8 @@
 // Needs the server running (npm start). Exit code 1 when anything fails.
 import http from 'node:http';
 import { loadStatic } from '../lib/ddragon.js';
-import { trimGame, summarize } from '../lib/games.js';
+import { trimGame, summarize, isRemake } from '../lib/games.js';
+import { patterns } from '../lib/coach.js';
 import { analyseTeam, adaptBuild, itemConflicts } from '../lib/counter.js';
 import { isNewer } from '../lib/selfupdate.js';
 import { champSelectFromSession } from '../lib/lcu.js';
@@ -72,10 +73,16 @@ async function unitInsights(st) {
     ok(s.impact >= 0 && s.impact <= 100, `impact in 0-100 (${s?.impact})`);
     ok(new Set(s.players.map((p) => p.place)).size === 10, 'places 1..10 are unique');
     ok(s.opponent?.champ === 'Zed', 'lane opponent detected');
-    ok(Array.isArray(s.tips), 'tips array');
+    ok(Array.isArray(s.coach.moments) && s.compare.length > 0, 'coaching and comparison');
     ok(s.metrics.kp === Math.round(((9 + 8) / 24) * 100), `kill participation ${s.metrics.kp}`);
     ok(s.metrics.gold15Diff === 15 * 40, 'gold diff at 15');
   }
+  ok(!isRemake(trimmed), 'a normal game is not a remake');
+  const early = { ...game, gameDuration: 320, participants: participants.map((p) => ({ ...p, stats: { ...p.stats, gameEndedInEarlySurrender: true } })) };
+  ok(isRemake(trimGame(early, null)), "Riot's flag marks a remake");
+  const ff = { ...game, gameDuration: 915, participants: participants.map((p) => ({ ...p, stats: { ...p.stats, gameEndedInEarlySurrender: false, gameEndedInSurrender: true } })) };
+  ok(!isRemake(trimGame(ff, null)), 'a surrender at 15 still counts');
+  ok(isRemake({ duration: 131 }) && !isRemake({ duration: 913 }), 'games saved without the flag are told apart by length');
   const sup = summarize(trimmed, 'p5', st, {}, 'en');
   ok(sup.pos === 'support', 'support detected');
   const a = analyseTeam(st, ['DrMundo', 'Soraka', 'Warwick']);
@@ -225,6 +232,43 @@ function unitKaynForm(st) {
   ok(analyseTeam(st, ['Kayn', 'Soraka'], {}, { Kayn: 'blue' }).heal.join() === 'Soraka', 'other healers still count');
 }
 
+// ---------------------------------------------------------------- unit: coaching says what happened, and varies
+function unitCoach(st) {
+  console.log('• coaching');
+  const ids = ['Udyr', 'Garen', 'Ahri', 'Jinx', 'Thresh', 'LeeSin', 'Darius', 'Zed', 'Caitlyn', 'Soraka'];
+  const pos = ['jungle', 'top', 'mid', 'adc', 'support'];
+  const ev = (t, victim, killer, assists = []) => ({ t, victim, killer, assists, x: 11000, y: 11000 });
+  const game = (deaths, win = false) => {
+    const players = ids.map((id, i) => ({ id: i + 1, team: i < 5 ? 100 : 200, puuid: `p${i + 1}`, name: id, champKey: st.champions.find((c) => c.id === id).key, spells: i % 5 === 0 ? [11, 4] : [4, 14], lane: null, role: null, win: i < 5 ? win : !win, k: deaths.filter((d) => d.killer === i + 1).length, d: deaths.filter((d) => d.victim === i + 1).length, a: 0, dmg: 15000, taken: 20000, mitigated: 9000, gold: 11000, cs: 150, vision: 20, pinks: 0, obj: 8000, cc: 10, heal: 4000, items: [] }));
+    const at = Object.fromEntries(players.map((p) => [p.id, [70, 5000, 5000, 9]]));
+    return { gameId: 1, created: 1, duration: 1800, queueId: 420, mapId: 11, players, timeline: { m10: at, m15: at, m20: at, deaths } };
+  };
+  const roles = Object.fromEntries(ids.map((id, i) => [id, [pos[i % 5]]]));
+  const darius = [ev(400, 1, 7), ev(700, 1, 7), ev(1500, 1, 7), ev(1100, 8, 1)];
+  for (const lang of ['en', 'ro']) {
+    const c = summarize(game(darius), 'p1', st, roles, lang).coach;
+    const m = c.moments.find((x) => x.topic === 'nemesis');
+    ok(m?.text.includes('Darius') && m.text.includes('6:40') && m.text.includes('25:00'), `names the killer and the times (${lang}): ${m?.text}`);
+    ok(m?.ev.join() === '400,700,1500' && c.goal, `points at those deaths and gives a goal (${lang})`);
+    ok(!JSON.stringify(c).match(/undefined|NaN|null gold/), `no broken text (${lang})`);
+  }
+  // the same game over and over: the topics have to rotate
+  const history = [];
+  const leads = [];
+  for (let i = 0; i < 6; i++) {
+    const s = summarize(game([ev(300, 1, 7), ev(420, 1, 7), ev(540, 1, 7, [8, 9]), ev(1500, 1, 7, [8, 9]), ev(1770, 1, 7, [6, 8])]), 'p1', st, roles, 'en', history);
+    history.push(s.memory);
+    leads.push(s.coach.moments[0].topic);
+  }
+  ok(new Set(leads).size >= 3, `repeated games get different coaching (${leads.join(', ')})`);
+  const calm = summarize(game([]), 'p1', st, roles, 'en').coach;
+  ok(Array.isArray(calm.moments) && calm.events.length === 0, 'a game without kills does not break');
+  const noTimeline = game([]);
+  noTimeline.timeline = null;
+  ok(summarize(noTimeline, 'p1', st, roles, 'en').coach.events.length === 0, 'a game without a timeline does not break');
+  ok(patterns([], st).length === 0 && patterns(history, st).some((p) => p.champ === 'Darius'), 'patterns need enough games');
+}
+
 const st = await loadStatic();
 if (!st) {
   console.log('No game data yet - start the server once first.');
@@ -236,6 +280,7 @@ unitItems(st);
 unitSelfUpdate();
 unitPatchKinds();
 unitKaynForm(st);
+unitCoach(st);
 try {
   await get('/api/status');
 } catch {
