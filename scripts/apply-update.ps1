@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $paramsFile = Join-Path $PSScriptRoot 'params.json'
 if (-not $Root -and (Test-Path $paramsFile)) {
-  $p = Get-Content $paramsFile -Raw | ConvertFrom-Json
+  $p = Get-Content $paramsFile -Raw -Encoding UTF8 | ConvertFrom-Json
   $Root = $p.root; $Zip = $p.zip; $NewVersion = $p.newVersion; $OldVersion = $p.oldVersion; $ServerPid = [int]$p.serverPid; $Port = [int]$p.port
 }
 # Run an external program and judge it only by its exit code. (In Windows PowerShell 5.1, any stderr

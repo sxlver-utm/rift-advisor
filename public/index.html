@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://ddragon.leagueoflegends.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script>if (localStorage.getItem('lite') === 'true') document.documentElement.classList.add('lite');</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -79,6 +80,11 @@
           <div class="enemy-row" id="enemySlots"></div>
         </div>
       </div>
+      <section class="lanes" id="lanes" aria-labelledby="lanesTitle">
+        <div class="side-head"><h2 id="lanesTitle" data-i18n="mpTitle">Lane matchups</h2><span class="lanes-hint" data-i18n="mpHint">Add your teammates, then open a lane to see how to play it</span>
+          <button id="clearAllies" class="btn link" data-i18n="mpClear" hidden>Clear teammates</button></div>
+        <div class="lanes-row" id="lanesRow"></div>
+      </section>
       <!-- The first paint already has #result at its final size: app.js saves the placeholder for your
            stored state and language (localStorage "shell"); the very first visit uses this English one. -->
       <div id="result" aria-live="polite"><div class="empty-state"><div><h2>Who are you playing?</h2><p>Pick your champion to get the strongest build in the current meta. Add the enemy team and it adapts to your game.</p><div class="quick" id="quick"><p class="muted lbl">Popular right now</p><span class="sk" style="--w:104px"></span><span class="sk" style="--w:122px"></span><span class="sk" style="--w:96px"></span><span class="sk" style="--w:114px"></span><span class="sk" style="--w:130px"></span><span class="sk" style="--w:104px"></span><span class="sk" style="--w:122px"></span><span class="sk" style="--w:96px"></span><span class="sk" style="--w:114px"></span><span class="sk" style="--w:130px"></span><span class="sk" style="--w:104px"></span><span class="sk" style="--w:122px"></span><span class="sk" style="--w:96px"></span><span class="sk" style="--w:114px"></span><span class="sk" style="--w:130px"></span></div></div></div></div>
@@ -129,6 +135,15 @@
       <button class="btn icon" id="skinsClose" aria-label="Close">✕</button>
     </div>
     <div id="skinsGrid" class="skins-grid"></div>
+  </dialog>
+
+  <dialog id="planDlg" aria-labelledby="planTitle">
+    <div class="picker-head">
+      <h2 id="planTitle" class="dlg-title" data-i18n="mpTitle">Lane matchups</h2>
+      <button class="btn icon" id="planClose" aria-label="Close">✕</button>
+      <div class="seg plan-tabs" id="planTabs" role="tablist"></div>
+    </div>
+    <div id="planBody" class="plan-body" role="tabpanel" tabindex="0"></div>
   </dialog>
 
   <dialog id="picker" aria-labelledby="pickerTitle">

@@ -12,6 +12,8 @@ import { adaptBuild, itemConflicts } from './lib/counter.js';
 import { runUpdate, startScheduler, updateState } from './lib/updater.js';
 import { readChampSelect, readMe, readLockfile } from './lib/lcu.js';
 import { getExtras, getWiki, getPatchNotes, notesPatchFor } from './lib/extras.js';
+import { isLite, setLite, quietSoon } from './lib/lite.js';
+import { planLanes } from './lib/matchplan.js';
 import { getCoachless } from './lib/coachless.js';
 import { combine } from './lib/consensus.js';
 import { syncGames, getGames, mostPlayed, syncState } from './lib/games.js';
@@ -119,7 +121,18 @@ const routes = new Map(Object.entries({
     return [200, await needStatic(), 'public, max-age=300'];
   },
   async '/api/config'() {
-    return [200, { coachlessDefault: CONFIG.coachlessDefault !== false }];
+    return [200, { coachlessDefault: CONFIG.coachlessDefault !== false, lite: isLite() }];
+  },
+  async '/api/lite'(q, req) {
+    if (req.method !== 'POST') throw new HttpError(405, 'Use POST.');
+    if (req.headers['x-rift-advisor'] !== '1') throw new HttpError(403, 'Missing X-Rift-Advisor header.');
+    setLite(q.get('on') === '1');
+    return [200, { lite: isLite() }];
+  },
+  // light mode: the window closed. Any later request (a reload, a second window) cancels the exit.
+  async '/api/bye'(q, req) {
+    if (req.method === 'POST' && isLite()) closedAt = Date.now();
+    return [200, {}];
   },
   async '/api/status'() {
     const st = await loadStatic();
@@ -206,6 +219,31 @@ const routes = new Map(Object.entries({
     if (!out) throw new HttpError(404, 'unknown champion');
     return [200, out];
   },
+  // /api/matchplan?allies=top:Garen,mid:Ahri&enemies=top:Darius&tiers=emerald&lang=en&fast=1
+  // How each lane plays its matchup. fast=1: cached win rates only ("pending" when some still load).
+  async '/api/matchplan'(q) {
+    const st = await needStatic();
+    const lang = langOf(q);
+    const tiers = tiersOf(q);
+    const team = (key) => {
+      const out = {};
+      for (const part of (q.get(key) || '').split(',').slice(0, 5)) {
+        const [r, c] = part.split(':', 2);
+        if (has(ROLES, r) && !Object.values(out).includes(c) && st.champions.some((x) => x.id === c)) out[r] = c;
+      }
+      return out;
+    };
+    const allies = team('allies');
+    const enemies = team('enemies');
+    const ids = [...new Set([...Object.values(allies), ...Object.values(enemies)])];
+    const pairs = Object.keys(allies).filter((r) => enemies[r]);
+    const [details, lists] = await Promise.all([
+      Promise.all(ids.map((id) => championDetail(id, lang).catch(() => null))),
+      Promise.all(pairs.map((r) => getMatchups(allies[r], r, tiers, { peek: q.get('fast') === '1' }).catch(() => ({ list: [] })))),
+    ]);
+    const matchups = Object.fromEntries(pairs.map((r, i) => [r, lists[i]]));
+    return [200, { ...planLanes({ st, allies, enemies, details: Object.fromEntries(ids.map((id, i) => [id, details[i]])), matchups, lang }), pending: lists.some((m) => m.pending) }];
+  },
   async '/api/patchnotes'() {
     const st = await needStatic();
     return [200, await getPatchNotes(notesPatchFor(st.version))];
@@ -243,9 +281,13 @@ const routes = new Map(Object.entries({
 // Only answer to localhost names: blocks DNS-rebinding attacks from other websites.
 const ALLOWED_HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`]);
 let lastRequest = Date.now();
+let closedAt = 0;
+const CLOSED_EXIT_MS = 150 * 1000; // an open window asks for the status every minute or two
 
 const server = http.createServer(async (req, res) => {
   lastRequest = Date.now();
+  closedAt = 0;
+  quietSoon();
   try {
     if (!ALLOWED_HOSTS.has(String(req.headers.host || '').toLowerCase())) {
       res.writeHead(421, { 'Content-Type': 'text/plain' });
@@ -277,6 +319,7 @@ server.on('error', (e) => {
 
 // While the League client runs: sync finished games every 3 minutes, then warm the cache for your most played champions.
 async function gameLoop() {
+  if (isLite()) return; // My games syncs when you open it
   try {
     if (await readLockfile()) {
       await syncGames();
@@ -293,10 +336,11 @@ server.listen(PORT, '127.0.0.1', () => {
   setInterval(gameLoop, 3 * 60 * 1000).unref();
   if (IDLE_EXIT_MS) {
     setInterval(() => {
-      if (Date.now() - lastRequest > IDLE_EXIT_MS && !updateState.running) {
+      const closed = closedAt && Date.now() - closedAt > CLOSED_EXIT_MS;
+      if ((closed || Date.now() - lastRequest > IDLE_EXIT_MS) && !updateState.running) {
         console.log('No activity - shutting down (the desktop shortcut starts it again).');
         process.exit(0);
       }
-    }, 60 * 1000).unref();
+    }, 30 * 1000).unref();
   }
 });

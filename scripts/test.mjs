@@ -12,6 +12,9 @@ import { champSelectFromSession } from '../lib/lcu.js';
 import { getTierList, TIERS } from '../lib/meta.js';
 import { changeKind } from '../lib/patchkind.js';
 import { parseNotes } from '../lib/extras.js';
+import { planLanes } from '../lib/matchplan.js';
+import { laneFacts, knownChampions } from '../lib/matchdb.js';
+import { championDetail } from '../lib/ddragon.js';
 import { execFileSync } from 'node:child_process';
 
 const BASE = process.env.RIFT_URL || 'http://localhost:5177';
@@ -151,6 +154,7 @@ async function apiEdges() {
   const cases = [
     ['/%', 400], ['/%E0%A4%A', 400], ['/..%2fserver.js', 403], ['/api/build?champ=', 400], ['/api/build?champ=Foo', 404],
     ['/api/champion?id=../../x', 404], ['/api/matchups?champ=Ahri', 400], ['/api/build?champ=Ahri&tiers=constructor&role=__proto__&fast=1', 200],
+    ['/api/matchplan', 200], ['/api/matchplan?allies=top:Foo,__proto__:Ahri,mid:Ahri&enemies=mid:Zed,constructor:Vi&fast=1', 200],
     ['/api/tierlist?tiers=toString', 200], ['/api/build?champ=Ahri&fast=1&enemies=' + Array(40).fill('Zed').join(','), 200],
   ];
   for (const [path, want] of cases) {
@@ -159,6 +163,7 @@ async function apiEdges() {
   }
   const post = await get('/api/update', { method: 'POST' });
   ok(post.status === 403, 'POST without header is refused');
+  ok((await get('/api/lite?on=1', { method: 'POST' })).status === 403 && (await get('/api/lite?on=1')).status === 405, 'light mode only changes from the app');
   // fetch() won't send a custom Host header, so use the raw http module
   const evil = await new Promise((resolve) => {
     const u = new URL(BASE);
@@ -269,6 +274,41 @@ function unitCoach(st) {
   ok(patterns([], st).length === 0 && patterns(history, st).some((p) => p.champ === 'Darius'), 'patterns need enough games');
 }
 
+// ---------------------------------------------------------------- unit: lane plans
+async function unitMatchPlans(st) {
+  console.log('• lane matchups');
+  const ids = new Set(st.champions.map((c) => c.id));
+  ok(knownChampions().every((id) => ids.has(id)), 'every champion in the lane notes exists');
+  const missing = [...ids].filter((id) => !laneFacts(id));
+  if (missing.length) console.log(`  (no lane notes yet for: ${missing.join(', ')})`); // a new champion is not a failure
+  const tokens = (t) => [...t.matchAll(/\{[^}]*\}/g)].map((m) => m[0]);
+  for (const id of knownChampions()) {
+    const f = laneFacts(id);
+    const all = [f.as.en, f.as.ro, f.vs.en, f.vs.ro];
+    ok(f.early >= 1 && f.early <= 5 && f.late >= 1 && f.late <= 5 && all.every((t) => t?.length > 20), `${id}: complete lane notes`);
+    ok(all.flatMap(tokens).every((t) => /^\{[PQWER](:cd)?\}$/.test(t)), `${id}: ability tokens`);
+    for (const k of ['as', 'vs']) ok(tokens(f[k].en).sort().join() === tokens(f[k].ro).sort().join(), `${id}: EN and RO (${k}) name the same abilities`);
+  }
+  const allies = { top: 'Garen', jungle: 'LeeSin', mid: 'Yasuo', adc: 'Jinx', support: 'Thresh' };
+  const enemies = { top: 'Darius', jungle: 'Nunu', mid: 'Syndra', adc: 'Draven', support: 'Morgana' };
+  for (const lang of ['en', 'ro']) {
+    const details = Object.fromEntries(await Promise.all([...Object.values(allies), ...Object.values(enemies)].map(async (id) => [id, await championDetail(id, lang)])));
+    const p = planLanes({ st, allies, enemies, details, lang, matchups: { mid: { list: [{ champion: 'Syndra', winRate: 49.2, games: 4000 }] } } });
+    ok(p.lanes.length === 5 && p.lanes.every((l) => l.verdict && l.points.some((x) => x.kind === 'as') && l.points.some((x) => x.kind === 'vs')), `five full plans (${lang})`);
+    ok(new Set(p.lanes.map((l) => l.verdict)).size === 5, `every lane gets its own verdict (${lang})`);
+    ok(!/undefined|NaN|null|:cd|\? s/.test(p.lanes.flatMap((l) => [l.verdict, ...l.points.map((x) => x.text)]).join(' ')), `no broken text (${lang})`);
+    const mid = p.lanes.find((l) => l.role === 'mid');
+    ok(mid.winRate === 49.2 && mid.points.some((x) => x.kind === 'edge' && x.text.includes('{Yasuo.W}') && x.text.includes('{Syndra.R}')), `Wind Wall is kept for Syndra's ultimate (${lang})`);
+    ok(p.lanes.find((l) => l.role === 'jungle').points.some((x) => x.kind === 'gank'), `the jungler gets a first gank (${lang})`);
+    ok(p.abilities.Yasuo?.W?.image, `mentioned abilities come with their icon (${lang})`);
+    const half = planLanes({ st, allies: { top: 'Garen' }, enemies: { mid: 'Syndra' }, details, lang });
+    ok(half.lanes[0].points.length === 1 && !half.lanes[0].verdict && half.lanes[2].points[0].kind === 'vs' && !half.lanes[4].points.length, `half-known lanes (${lang})`);
+  }
+  const unknown = { ...st, champions: [...st.champions, { id: 'Newbie', name: 'Newbie', range: 125 }] };
+  const n = planLanes({ st: unknown, allies: { top: 'Newbie', support: 'Newbie' }, enemies: { top: 'Darius', adc: 'Jinx' }, details: {}, lang: 'en' });
+  ok(n.lanes[0].ally === 'Newbie' && !n.lanes[0].verdict, 'a champion without notes gets no invented verdict');
+}
+
 const st = await loadStatic();
 if (!st) {
   console.log('No game data yet - start the server once first.');
@@ -281,6 +321,7 @@ unitSelfUpdate();
 unitPatchKinds();
 unitKaynForm(st);
 unitCoach(st);
+await unitMatchPlans(st);
 try {
   await get('/api/status');
 } catch {
