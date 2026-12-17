@@ -324,7 +324,7 @@ html.dragging, html.dragging * { cursor: grabbing !important; }
 
 /* ---------------------------------------------------------------- empty / loading / error */
 .empty-state { display: grid; place-items: center; text-align: center; padding: 64px 20px; color: var(--ink-3); }
-.empty-state h2 { font: 800 56px/0.95 var(--display); color: var(--ink); margin: 0 0 14px; text-transform: uppercase; }
+.empty-state h2, .empty-state h3 { font: 800 56px/0.95 var(--display); color: var(--ink); margin: 0 0 14px; text-transform: uppercase; }
 .empty-state p { max-width: 482px; margin: 0 auto 22px; } /* px, not ch: a ch is a different width in the fallback font */
 .quick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 660px; }
 .quick button { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 4px 13px 4px 4px; cursor: pointer; color: var(--ink-2); font-weight: 600; transition: transform 0.2s var(--spring), border-color 0.15s, color 0.15s; }
@@ -610,6 +610,12 @@ html.dragging, html.dragging * { cursor: grabbing !important; }
 .ct-row .wrc { display: flex; flex-direction: column; }
 .ct-row .wrc .wr-bar { margin-top: 4px; }
 .ct-row .r { text-align: right; font-size: 13px; }
+.lookup-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+.lookup-head img { width: 52px; height: 52px; border-radius: 12px; }
+.lookup-head h3 { margin: 0; font: 800 32px/1 var(--display); text-transform: uppercase; }
+.lookup-head .btn, .empty-state .btn.primary { min-height: 44px; }
+#view-counters .empty-state .btn { margin-bottom: 28px; }
+#lookupRoles[hidden] { display: none; }
 .mu .v { font: 600 15px var(--sans); }
 .tips ul { margin: 0; padding-left: 18px; }
 .tips li { color: var(--ink-2); margin-bottom: 6px; font-size: 14px; }
@@ -1007,6 +1013,8 @@ html.idle *, html.idle *::before, html.idle *::after { animation-play-state: pau
   #toast { left: 50%; bottom: 84px; }
 }
 @media (max-width: 400px) {
+  .brand { display: none; } /* the Build tab goes to the same place; five tabs need the room */
+  .tabs { gap: 0; }
   .trow { grid-template-columns: 34px 32px minmax(0, 1fr) 84px; gap: 8px; padding: 8px 4px; }
   .trow img { width: 32px; height: 32px; }
   .trow .tier { width: 32px; }

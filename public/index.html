@@ -39,6 +39,7 @@
     <nav class="tabs" role="tablist" aria-label="Sections" aria-orientation="vertical">
       <button class="tab active" data-view="build" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V7z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="tabBuild">Build</span></button>
       <button class="tab" data-view="tier" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/></svg><span data-i18n="tabTier">Tier list</span></button>
+      <button class="tab" data-view="counters" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4"/></svg><span data-i18n="tabCounters">Counters</span></button>
       <button class="tab" data-view="patch" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg><span data-i18n="tabPatch">Patch notes</span></button>
       <button class="tab" data-view="games" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span data-i18n="tabGames">My games</span></button>
       <span class="tab-ink" id="tabInk" aria-hidden="true"></span>
@@ -100,6 +101,17 @@
         <div class="seg" id="tierRoles" role="radiogroup"></div>
       </div>
       <div id="tierTable" class="tier-table"></div>
+    </section>
+
+    <section id="view-counters" class="view" aria-labelledby="countersTitle">
+      <div class="page-head">
+        <div>
+          <h2 id="countersTitle" class="page-title" data-i18n="tabCounters">Counters</h2>
+          <p class="page-sub" data-i18n="lkSub">Look up any champion. Your pick and the lineup stay as they are.</p>
+        </div>
+        <div class="seg" id="lookupRoles" role="radiogroup" aria-label="Lane" hidden></div>
+      </div>
+      <div id="lookupBody"></div>
     </section>
 
     <section id="view-patch" class="view" aria-labelledby="patchTitle">

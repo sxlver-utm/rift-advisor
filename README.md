@@ -27,6 +27,7 @@ You only need Node.js 20 or newer. Press `/` anywhere to open the champion picke
   - trends across games, recurring focus areas, and per-champion stats
 
   Games are stored locally, so insights also work with the client closed. While the client runs, new games sync every 3 minutes, and your most played champions are pre-loaded.
+- Counters: look up any champion and lane on the Counters tab, without changing your pick or the lineup.
 - Also included: matchups, best teammates, champion profile (LoL Wiki), official patch changes, a tier list per role and rank selection, skins, import from champion select, and English/Romanian.
 
 ## Sharing and automatic updates

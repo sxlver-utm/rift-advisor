@@ -25,7 +25,7 @@ const I18N = {
     tips: 'How to win this game', forThisGame: 'For this game', howToPlay: (c) => `Playing ${c}`, vsEach: 'Against each enemy',
     enemyAnalysis: 'Enemy team', physical: 'Physical', magic: 'Magic', balanced: 'No standout threat in this composition.',
     noEnemies: 'Add enemy champions above, or import them from the client, for item swaps and matchup advice.',
-    laneMatchup: 'Your lane', vs: 'vs', viewBuild: 'Build', viewCounters: 'Counters', viewTabs: 'Build or counters', ctHard: 'Hardest lane matchups', ctEasy: 'Easiest lane matchups', ctAll: (n) => `Every lane opponent (${n})`, ctOtherHard: 'Hardest from other lanes', ctOtherEasy: 'Easiest from other lanes', ctOtherNote: 'Your win rate when they are on the enemy team in another lane', ctVsAvg: (d) => `${d > 0 ? '+' : ''}${d} vs your average`, ctNote: (c, l, avg) => `${c}'s win rate against each ${l} opponent. ${c} averages ${avg}% across all of them, colours compare to that.`, ctSource: 'Source: U.GG matchups (coachless.gg has no matchup data).', ctSortHard: 'Hardest first', ctSortPlayed: 'Most played', ctPick: 'Set as enemy and show the adapted build', ctEmpty: 'Not enough games in this lane yet.', ctLoadErr: 'Counters could not be loaded', matchups: 'Lane matchups', easiest: 'Easiest', hardest: 'Hardest', setLane: 'Set as your lane opponent',
+    laneMatchup: 'Your lane', vs: 'vs', viewBuild: 'Build', viewCounters: 'Counters', viewTabs: 'Build or counters', ctHard: 'Hardest lane matchups', ctEasy: 'Easiest lane matchups', ctAll: (n) => `Every lane opponent (${n})`, ctOtherHard: 'Hardest from other lanes', ctOtherEasy: 'Easiest from other lanes', ctOtherNote: 'Your win rate when they are on the enemy team in another lane', ctVsAvg: (d) => `${d > 0 ? '+' : ''}${d} vs your average`, ctNote: (c, l, avg) => `${c}'s win rate against each ${l} opponent. ${c} averages ${avg}% across all of them, colours compare to that.`, ctSource: 'Source: U.GG matchups (coachless.gg has no matchup data).', ctSortHard: 'Hardest first', ctSortPlayed: 'Most played', ctPick: 'Set as enemy and show the adapted build', ctEmpty: 'Not enough games in this lane yet.', ctLoadErr: 'Counters could not be loaded', tabCounters: 'Counters', lkSub: 'Look up any champion. Your pick and the lineup stay as they are.', lkTitle: 'Whose counters?', lkPick: 'Pick a champion', lkChange: 'Change champion', lkOpen: (c) => `Show ${c}'s counters`, lkHard: (c) => `Strongest against ${c}`, lkEasy: (c) => `Weakest against ${c}`, lkOtherHard: 'Strongest from other lanes', lkOtherEasy: 'Weakest from other lanes', lkOtherNote: (c) => `${c}'s win rate when they are on the enemy team in another lane`, lkVsAvg: (d) => `${d > 0 ? '+' : ''}${d} vs average`, matchups: 'Lane matchups', easiest: 'Easiest', hardest: 'Hardest', setLane: 'Set as your lane opponent',
     teammates: (r) => `Best ${r} teammates`, popularDuo: 'Most common', profile: 'Champion profile',
     ratings: { damage: 'Damage', toughness: 'Toughness', control: 'Control', mobility: 'Mobility', utility: 'Utility' },
     difficulty: 'Difficulty', damageType: 'Damage', rangeType: 'Range', resource: 'Resource', released: 'Released', lastChanged: 'Last changed',
@@ -79,7 +79,7 @@ const I18N = {
     tips: 'Cum castigi acest meci', forThisGame: 'Pentru acest meci', howToPlay: (c) => `Cum joci ${c}`, vsEach: 'Contra fiecarui inamic',
     enemyAnalysis: 'Echipa adversa', physical: 'Fizic', magic: 'Magic', balanced: 'Nicio amenintare iesita din comun.',
     noEnemies: 'Adauga campionii inamici mai sus, sau importa-i din client, pentru swap-uri de iteme si sfaturi de matchup.',
-    laneMatchup: 'Linia ta', vs: 'vs', viewBuild: 'Build', viewCounters: 'Countere', viewTabs: 'Build sau countere', ctHard: 'Cele mai grele meciuri pe linie', ctEasy: 'Cele mai usoare meciuri pe linie', ctAll: (n) => `Toti adversarii de pe linie (${n})`, ctOtherHard: 'Cele mai grele de pe alte linii', ctOtherEasy: 'Cele mai usoare de pe alte linii', ctOtherNote: 'Rata ta de victorie cand ei sunt in echipa adversa, pe alta linie', ctVsAvg: (d) => `${d > 0 ? '+' : ''}${d} fata de media ta`, ctNote: (c, l, avg) => `Rata de victorie a lui ${c} contra fiecarui adversar de ${l}. Media lui ${c} contra tuturor e ${avg}%, culorile compara cu ea.`, ctSource: 'Sursa: meciurile U.GG (coachless.gg nu are date pe meciuri directe).', ctSortHard: 'Cele mai grele primele', ctSortPlayed: 'Cele mai jucate', ctPick: 'Pune-l ca adversar si vezi build-ul adaptat', ctEmpty: 'Inca nu sunt destule meciuri pe aceasta linie.', ctLoadErr: 'Counterele nu au putut fi incarcate', matchups: 'Matchup-uri pe linie', easiest: 'Cele mai usoare', hardest: 'Cele mai grele', setLane: 'Pune-l ca adversar pe linie',
+    laneMatchup: 'Linia ta', vs: 'vs', viewBuild: 'Build', viewCounters: 'Countere', viewTabs: 'Build sau countere', ctHard: 'Cele mai grele meciuri pe linie', ctEasy: 'Cele mai usoare meciuri pe linie', ctAll: (n) => `Toti adversarii de pe linie (${n})`, ctOtherHard: 'Cele mai grele de pe alte linii', ctOtherEasy: 'Cele mai usoare de pe alte linii', ctOtherNote: 'Rata ta de victorie cand ei sunt in echipa adversa, pe alta linie', ctVsAvg: (d) => `${d > 0 ? '+' : ''}${d} fata de media ta`, ctNote: (c, l, avg) => `Rata de victorie a lui ${c} contra fiecarui adversar de ${l}. Media lui ${c} contra tuturor e ${avg}%, culorile compara cu ea.`, ctSource: 'Sursa: meciurile U.GG (coachless.gg nu are date pe meciuri directe).', ctSortHard: 'Cele mai grele primele', ctSortPlayed: 'Cele mai jucate', ctPick: 'Pune-l ca adversar si vezi build-ul adaptat', ctEmpty: 'Inca nu sunt destule meciuri pe aceasta linie.', ctLoadErr: 'Counterele nu au putut fi incarcate', tabCounters: 'Countere', lkSub: 'Cauta orice campion. Alegerea ta si echipele raman neschimbate.', lkTitle: 'Countere pentru cine?', lkPick: 'Alege un campion', lkChange: 'Schimba campionul', lkOpen: (c) => `Arata counterele lui ${c}`, lkHard: (c) => `Cei mai buni contra lui ${c}`, lkEasy: (c) => `Cei mai slabi contra lui ${c}`, lkOtherHard: 'Cei mai buni de pe alte linii', lkOtherEasy: 'Cei mai slabi de pe alte linii', lkOtherNote: (c) => `Rata de victorie a lui ${c} cand ei sunt in echipa adversa, pe alta linie`, lkVsAvg: (d) => `${d > 0 ? '+' : ''}${d} fata de medie`, matchups: 'Matchup-uri pe linie', easiest: 'Cele mai usoare', hardest: 'Cele mai grele', setLane: 'Pune-l ca adversar pe linie',
     teammates: (r) => `Cei mai buni coechipieri ${r}`, popularDuo: 'Cei mai des', profile: 'Profilul campionului',
     ratings: { damage: 'Damage', toughness: 'Rezistenta', control: 'Control', mobility: 'Mobilitate', utility: 'Utilitate' },
     difficulty: 'Dificultate', damageType: 'Damage', rangeType: 'Raza', resource: 'Resursa', released: 'Lansat', lastChanged: 'Ultima modificare',
@@ -173,12 +173,14 @@ const S = {
   buildView: read('buildView') === 'counters' ? 'counters' : 'build',
   counterSort: 'hard',
   counterCache: {},
+  ctChamp: typeof read('ctChamp') === 'string' ? read('ctChamp') : null, // the Counters page's own champion and lane: never your pick
+  ctRole: ROLE_KEYS.includes(read('ctRole')) ? read('ctRole') : '',
 };
 if (typeof S.enemies !== 'object' || Array.isArray(S.enemies)) S.enemies = {};
 if (typeof S.allies !== 'object' || Array.isArray(S.allies)) S.allies = {};
 const T = () => I18N[S.lang] || I18N.en;
 const save = () => {
-  ['lang', 'tiers', 'cl', 'lite', 'me', 'role', 'enemies', 'allies', 'kayn', 'skins', 'chromas', 'buildView'].forEach((k) => localStorage.setItem(k, JSON.stringify(S[k])));
+  ['lang', 'tiers', 'cl', 'lite', 'me', 'role', 'enemies', 'allies', 'kayn', 'skins', 'chromas', 'buildView', 'ctChamp', 'ctRole'].forEach((k) => localStorage.setItem(k, JSON.stringify(S[k])));
   localStorage.setItem('shell', firstPlaceholder()); // index.html paints this before app.js arrives
 };
 
@@ -415,11 +417,13 @@ async function loadStatic() {
   }
   // drop stored picks that no longer exist
   if (S.me && !S.data.champById[S.me]) S.me = null;
+  if (S.ctChamp && !S.data.champById[S.ctChamp]) S.ctChamp = null;
   for (const [r, c] of Object.entries(S.enemies)) if (!ROLE_KEYS.includes(r) || !S.data.champById[c] || c === S.me) delete S.enemies[r];
   for (const [r, c] of Object.entries(S.allies)) if (!ROLE_KEYS.includes(r) || !S.data.champById[c]) delete S.allies[r];
   save();
   renderDraft();
   S.me ? loadBuild() : renderEmpty();
+  refreshActiveView(); // a tab opened before the data arrived
   checkAppUpdate();
 }
 
@@ -493,7 +497,7 @@ function bindUI() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#picker').open) closePlayer(); });
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === '/' && S.data) { e.preventDefault(); openPicker('me'); }
+    if (e.key === '/' && S.data) { e.preventDefault(); openPicker($('#view-counters').classList.contains('active') ? 'counter' : 'me'); }
   });
   // tooltips: mouse + keyboard focus
   document.addEventListener('mouseover', (e) => showTip(e.target.closest?.('[data-tip]'), e));
@@ -525,6 +529,7 @@ function showView(v) {
 function refreshActiveView() {
   if (!S.data) return;
   if ($('#view-tier').classList.contains('active')) renderTier();
+  if ($('#view-counters').classList.contains('active')) renderLookup();
   if ($('#view-patch').classList.contains('active')) renderPatch();
   if ($('#view-games').classList.contains('active')) renderGames();
 }
@@ -1066,7 +1071,7 @@ async function openPicker(target) {
   S.pickTarget = target;
   $('#search').value = '';
   // pre-filter by the lane of the slot you're filling
-  S.roleFilter = target === 'me' ? '' : target.split(':')[1];
+  S.roleFilter = target.split(':')[1] || '';
   if (!S.champRoles) api('/api/roles').then((r) => { S.champRoles = r; if ($('#picker').open) renderGrid(); }).catch(() => {});
   $('#roleFilters').innerHTML = ['', ...ROLE_KEYS].map((r) => `<button data-r="${r}" aria-pressed="${S.roleFilter === r}">${r ? `<img src="${ROLE_ICON(r)}" alt="">${T().roles[r]}` : T().lanes}</button>`).join('');
   $$('#roleFilters button').forEach((b) => b.addEventListener('click', () => {
@@ -1094,9 +1099,9 @@ function renderGrid() {
   const q = norm($('#search').value);
   const [side, lane] = (S.pickTarget || 'me').split(':');
   const mates = team();
-  const current = side === 'me' ? S.me : side === 'ally' ? mates[lane] : S.enemies[lane];
+  const current = side === 'me' ? S.me : side === 'counter' ? S.ctChamp : side === 'ally' ? mates[lane] : S.enemies[lane];
   // a teammate already on another lane can be picked: the two trade lanes
-  const taken = new Set([S.me, ...Object.values(S.enemies), ...(side === 'enemy' ? Object.values(mates) : [])].filter((c) => c && c !== current));
+  const taken = new Set(side === 'counter' ? [] : [S.me, ...Object.values(S.enemies), ...(side === 'enemy' ? Object.values(mates) : [])].filter((c) => c && c !== current));
   const list = S.data.champions
     .filter((c) => (!q || norm(c.name).includes(q) || norm(c.id).includes(q)) && (!S.classFilter || c.tags.includes(S.classFilter)) && (!S.roleFilter || !S.champRoles || (S.champRoles[c.id] || []).includes(S.roleFilter)))
     .sort((a, b) => (q ? norm(a.name).indexOf(q) - norm(b.name).indexOf(q) : 0) || a.name.localeCompare(b.name));
@@ -1122,6 +1127,7 @@ function gridKeys(e) {
 
 function pick(id) {
   $('#picker').close();
+  if (S.pickTarget === 'counter') return lookUp(id, S.roleFilter);
   let flash;
   if (S.pickTarget === 'me') {
     if (S.me !== id) S.role = '';
@@ -1159,18 +1165,23 @@ const emptyMarkup = (quick) => { const t = T(); return `<div class="empty-state"
 const quickSkeleton = () => `<p class="muted lbl">${T().popular}</p>` + Array.from({ length: QUICK_N }, (_, i) => `<span class="sk" style="--w:${[104, 122, 96, 114, 130][i % 5]}px"></span>`).join('');
 const quickButtons = (picks) => `<p class="muted lbl">${T().popular}</p>` + picks.map(([c, r]) => `<button data-c="${c}" data-r="${r}"><img src="${img.champ(c)}" alt="">${esc(cname(c))}</button>`).join('');
 
-async function renderEmpty() {
+function renderEmpty() {
   S.build = null;
   delete $('#result').dataset.shown;
-  // last visit's picks show at once (the same 15 buttons nearly every time); the fresh list replaces them in place
+  $('#result').innerHTML = emptyMarkup(quickSkeleton());
+  fillQuick($('#quick'), (c, r) => { S.me = c; S.role = r; save(); renderDraft('me'); loadBuild(); });
+}
+
+// The popular champions as buttons. Last visit's picks show at once (the same 15 nearly every time);
+// the fresh list replaces them in place.
+async function fillQuick(box, onPick) {
   const cached = read('quickPicks', null);
   const valid = Array.isArray(cached) && cached.length && cached.every(([c]) => S.data.champById[c]);
   const show = (picks) => {
-    if (!$('#quick')) return;
-    $('#quick').innerHTML = quickButtons(picks);
-    $$('#quick button').forEach((b) => b.addEventListener('click', () => { S.me = b.dataset.c; S.role = b.dataset.r; save(); renderDraft('me'); loadBuild(); }));
+    if (!box.isConnected) return;
+    box.innerHTML = quickButtons(picks);
+    box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => onPick(b.dataset.c, b.dataset.r)));
   };
-  $('#result').innerHTML = emptyMarkup(valid ? '' : quickSkeleton());
   if (valid) show(cached);
   try {
     const tl = S.tierCache[tiersKey()] || (S.tierCache[tiersKey()] = await api(`/api/tierlist?tiers=${tiersKey()}`));
@@ -1382,13 +1393,26 @@ function bindViewTabs(b) {
   if (S.buildView === 'counters') renderCounters(b);
 }
 
-async function renderCounters(b) {
-  const t = T();
+function renderCounters(b) {
   const box = $('#bodyCounters');
-  if (!box) return;
+  // picking one makes them the enemy in that lane and shows the build adapted to them
+  if (box) drawCounters(box, b, (champ, r) => {
+    if (champ === S.me) return;
+    for (const [k, x] of Object.entries(S.enemies)) if (x === champ) delete S.enemies[k];
+    S.enemies[r] = champ;
+    S.buildView = 'build';
+    save(); renderDraft(r); loadBuild();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+// b: { champion, role }. lookup: the Counters page, where the champion is not yours, so no text says "your".
+async function drawCounters(box, b, onPick, lookup = false) {
+  const t = T();
   const key = `${b.champion}|${b.role}|${tiersKey()}`;
-  if (box.dataset.key === key && box.childElementCount) return;
-  box.dataset.key = key;
+  const view = `${key}|${S.lang}|${S.counterSort}`;
+  if (box.dataset.key === view && box.childElementCount) return;
+  box.dataset.key = view;
   let c = S.counterCache[key];
   if (!c) {
     box.innerHTML = `<div class="layout"><div class="col"><div class="sk" style="height:420px"></div><div class="sk" style="height:520px"></div></div><div class="col"><div class="sk" style="height:420px"></div><div class="sk" style="height:300px"></div></div></div>`;
@@ -1396,11 +1420,12 @@ async function renderCounters(b) {
       c = await api(`/api/counters?champ=${encodeURIComponent(b.champion)}&role=${b.role}&tiers=${tiersKey()}`);
       if (!c.pending) S.counterCache[key] = c;
     } catch (e) {
-      if (box.dataset.key === key) box.innerHTML = `<div class="error">${t.ctLoadErr}: ${esc(e.message)}<button class="btn" id="retryCounters">${t.retry}</button></div>`;
-      $('#retryCounters')?.addEventListener('click', () => { delete box.dataset.key; renderCounters(b); });
+      if (box.dataset.key !== view) return;
+      box.innerHTML = `<div class="error">${t.ctLoadErr}: ${esc(e.message)}<button class="btn" data-retry>${t.retry}</button></div>`;
+      box.querySelector('[data-retry]').addEventListener('click', () => { delete box.dataset.key; drawCounters(box, b, onPick, lookup); });
       return;
     }
-    if (box.dataset.key !== key) return; // lane or champion changed while loading
+    if (box.dataset.key !== view) return; // lane or champion changed while loading
   }
   const name = cname(b.champion);
   // keep matchups with enough games to mean something: 0.2% of the lane's games, at least 150
@@ -1408,41 +1433,75 @@ async function renderCounters(b) {
   const lane = c.lane.filter((m) => m.games >= min).map((m) => ({ ...m, d: Math.round((m.winRate - c.avg) * 10) / 10 }));
   if (!lane.length) { box.innerHTML = `<section class="panel"><p class="note">${t.ctEmpty}</p></section>`; return; }
   const cls = (d) => (d >= 1.5 ? 'good' : d <= -1.5 ? 'bad' : '');
-  const row = (m, other) => `<button class="mu" data-counter="${m.champion}" data-role="${other ? m.role : b.role}" title="${esc(t.ctPick)}">
-      <img src="${img.champ(m.champion)}" alt=""><span class="nm">${esc(cname(m.champion))}${other ? ` <img class="ln" src="${ROLE_ICON(m.role)}" alt="${esc(t.roles[m.role])}">` : ''}<small>${esc(t.gamesN(num(m.games)))}${other ? '' : ` · ${esc(t.ctVsAvg(m.d))}`}</small></span>
+  const row = (m, other) => `<button class="mu" data-counter="${m.champion}" data-role="${other ? m.role : b.role}" title="${esc(lookup ? t.lkOpen(cname(m.champion)) : t.ctPick)}">
+      <img src="${img.champ(m.champion)}" alt=""><span class="nm">${esc(cname(m.champion))}${other ? ` <img class="ln" src="${ROLE_ICON(m.role)}" alt="${esc(t.roles[m.role])}">` : ''}<small>${esc(t.gamesN(num(m.games)))}${other ? '' : ` · ${esc((lookup ? t.lkVsAvg : t.ctVsAvg)(m.d))}`}</small></span>
       <span class="v ${other ? wrClass(m.winRate) : cls(m.d)}">${m.winRate}%</span></button>`;
   const hard = [...lane].sort((x, y) => x.winRate - y.winRate).slice(0, 8);
   const easy = [...lane].sort((x, y) => y.winRate - x.winRate).slice(0, 8);
   const all = [...lane].sort(S.counterSort === 'hard' ? (x, y) => x.winRate - y.winRate : (x, y) => y.games - x.games);
-  const tr = (m) => `<button class="ct-row" data-counter="${m.champion}" data-role="${b.role}" title="${esc(t.ctPick)}"><img src="${img.champ(m.champion)}" alt="" loading="lazy"><span class="nm">${esc(cname(m.champion))}</span><span class="wrc"><b class="${cls(m.d)}">${m.winRate}%</b>${wrBar(50 + m.d)}</span><span class="r muted">${num(m.games)}</span></button>`;
+  const tr = (m) => `<button class="ct-row" data-counter="${m.champion}" data-role="${b.role}" title="${esc(lookup ? t.lkOpen(cname(m.champion)) : t.ctPick)}"><img src="${img.champ(m.champion)}" alt="" loading="lazy"><span class="nm">${esc(cname(m.champion))}</span><span class="wrc"><b class="${cls(m.d)}">${m.winRate}%</b>${wrBar(50 + m.d)}</span><span class="r muted">${num(m.games)}</span></button>`;
   const o = c.others || { best: [], worst: [] };
   box.innerHTML = `<p class="ct-note">${esc(t.ctNote(name, t.roles[b.role], c.avg))} <span class="muted">${esc(t.ctSource)}${c.tiers && tiersKey(c.tiers) !== tiersKey() ? ` · ${esc(tiersLabel(c.tiers))}` : ''}</span></p>
     <div class="layout">
       <div class="col">
-        <section class="panel"><h3 class="panel-title">${t.ctHard}</h3><div class="mu-list">${hard.map((m) => row(m)).join('')}</div></section>
+        <section class="panel"><h3 class="panel-title">${lookup ? esc(t.lkHard(name)) : t.ctHard}</h3><div class="mu-list">${hard.map((m) => row(m)).join('')}</div></section>
         <section class="panel">
           <div class="ct-head"><h3 class="panel-title">${esc(t.ctAll(lane.length))}</h3>
-            <div class="seg" role="radiogroup" id="ctSort"><button role="radio" data-s="hard" aria-checked="${S.counterSort === 'hard'}">${t.ctSortHard}</button><button role="radio" data-s="played" aria-checked="${S.counterSort === 'played'}">${t.ctSortPlayed}</button></div></div>
+            <div class="seg" role="radiogroup" data-sorts><button role="radio" data-s="hard" aria-checked="${S.counterSort === 'hard'}">${t.ctSortHard}</button><button role="radio" data-s="played" aria-checked="${S.counterSort === 'played'}">${t.ctSortPlayed}</button></div></div>
           <div class="ct-table">${all.map(tr).join('')}</div>
         </section>
       </div>
       <div class="col">
-        <section class="panel"><h3 class="panel-title">${t.ctEasy}</h3><div class="mu-list">${easy.map((m) => row(m)).join('')}</div></section>
-        ${o.worst.length || o.best.length ? `<section class="panel"><h3 class="panel-title">${t.ctOtherHard}</h3><p class="note">${t.ctOtherNote}</p><div class="mu-list">${o.worst.map((m) => row(m, true)).join('')}</div>
-          ${o.best.length ? `<hr class="rule"><div class="sub-title">${t.ctOtherEasy}</div><div class="mu-list">${o.best.map((m) => row(m, true)).join('')}</div>` : ''}</section>` : ''}
+        <section class="panel"><h3 class="panel-title">${lookup ? esc(t.lkEasy(name)) : t.ctEasy}</h3><div class="mu-list">${easy.map((m) => row(m)).join('')}</div></section>
+        ${o.worst.length || o.best.length ? `<section class="panel"><h3 class="panel-title">${lookup ? t.lkOtherHard : t.ctOtherHard}</h3><p class="note">${lookup ? esc(t.lkOtherNote(name)) : t.ctOtherNote}</p><div class="mu-list">${o.worst.map((m) => row(m, true)).join('')}</div>
+          ${o.best.length ? `<hr class="rule"><div class="sub-title">${lookup ? t.lkOtherEasy : t.ctOtherEasy}</div><div class="mu-list">${o.best.map((m) => row(m, true)).join('')}</div>` : ''}</section>` : ''}
       </div>
     </div>`;
-  $$('#ctSort button').forEach((x) => x.addEventListener('click', () => { if (S.counterSort === x.dataset.s) return; S.counterSort = x.dataset.s; delete box.dataset.key; renderCounters(b); }));
-  // picking one makes them the enemy in that lane and shows the build adapted to them
-  $$('#bodyCounters [data-counter]').forEach((el) => el.addEventListener('click', () => {
-    const champ = el.dataset.counter, r = el.dataset.role;
-    if (champ === S.me) return;
-    for (const [k, x] of Object.entries(S.enemies)) if (x === champ) delete S.enemies[k];
-    S.enemies[r] = champ;
-    S.buildView = 'build';
-    save(); renderDraft(r); loadBuild();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  box.querySelectorAll('[data-sorts] button').forEach((x) => x.addEventListener('click', () => {
+    if (S.counterSort === x.dataset.s) return;
+    S.counterSort = x.dataset.s;
+    drawCounters(box, b, onPick, lookup);
+    box.querySelector(`[data-s="${S.counterSort}"]`)?.focus({ preventScroll: true });
   }));
+  box.querySelectorAll('[data-counter]').forEach((el) => el.addEventListener('click', () => onPick(el.dataset.counter, el.dataset.role)));
+}
+
+// ---------------------------------------------------------------- counters page: any champion, lineup untouched
+async function lookUp(champ, role) {
+  S.ctChamp = champ;
+  S.ctRole = role || '';
+  save();
+  await renderLookup();
+  window.scrollTo({ top: 0 });
+  $('#lookupPick')?.focus({ preventScroll: true });
+}
+
+async function renderLookup() {
+  const t = T();
+  const body = $('#lookupBody');
+  const champ = S.ctChamp;
+  $('#lookupRoles').hidden = !champ;
+  if (!champ) {
+    body.innerHTML = `<div class="empty-state"><div><h3>${t.lkTitle}</h3><button class="btn primary" id="lookupPick">${t.lkPick}</button><div class="quick">${quickSkeleton()}</div></div></div>`;
+    $('#lookupPick').addEventListener('click', () => openPicker('counter'));
+    fillQuick(body.querySelector('.quick'), lookUp);
+    return;
+  }
+  if (!S.ctRole) {
+    // no lane chosen: start on the one this champion is played in most
+    if (!S.champRoles) S.champRoles = await api('/api/roles').catch(() => null);
+    if (S.ctChamp !== champ) return;
+    if (!S.ctRole) { S.ctRole = S.champRoles?.[champ]?.[0] || 'mid'; save(); }
+  }
+  $('#lookupRoles').innerHTML = ROLE_KEYS.map((r) => `<button role="radio" aria-checked="${S.ctRole === r}" data-r="${r}"><img src="${ROLE_ICON(r)}" alt="">${t.roles[r]}</button>`).join('');
+  $$('#lookupRoles button').forEach((x) => x.addEventListener('click', () => {
+    S.ctRole = x.dataset.r; save(); renderLookup();
+    $(`#lookupRoles [data-r="${S.ctRole}"]`)?.focus({ preventScroll: true });
+  }));
+  if (!$('#lookupList')) body.innerHTML = '<div class="lookup-head" id="lookupHead"></div><div id="lookupList"></div>';
+  $('#lookupHead').innerHTML = `<img src="${img.champ(champ)}" alt=""><h3>${esc(cname(champ))}</h3><button class="btn" id="lookupPick">${t.lkChange}</button>`;
+  $('#lookupPick').addEventListener('click', () => openPicker('counter'));
+  drawCounters($('#lookupList'), { champion: champ, role: S.ctRole }, lookUp, true);
 }
 
 function renderItemDetails(b) {
