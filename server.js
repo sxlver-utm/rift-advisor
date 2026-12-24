@@ -7,7 +7,7 @@ import zlib from 'node:zlib';
 import { promisify } from 'node:util';
 import { PUBLIC_DIR, ROOT } from './lib/paths.js';
 import { loadStatic, championDetail } from './lib/ddragon.js';
-import { getBuild, getMetaStatus, getMatchups, getTierList, getDuos, getCounters, getRoleShares, prefetch, ROLES, TIERS, parseTiers } from './lib/meta.js';
+import { getBuild, runePage, getMetaStatus, getMatchups, getTierList, getDuos, getCounters, getRoleShares, prefetch, ROLES, TIERS, parseTiers } from './lib/meta.js';
 import { adaptBuild, itemConflicts } from './lib/counter.js';
 import { runUpdate, startScheduler, updateState } from './lib/updater.js';
 import { readChampSelect, readMe, readLockfile } from './lib/lcu.js';
@@ -16,6 +16,7 @@ import { isLite, setLite, quietSoon } from './lib/lite.js';
 import { planLanes } from './lib/matchplan.js';
 import { getCoachless } from './lib/coachless.js';
 import { combine } from './lib/consensus.js';
+import { scoreStyles, kindOf, kindName, KIND_ARCH } from './lib/styles.js';
 import { syncGames, getGames, mostPlayed, syncState } from './lib/games.js';
 import { initSelfUpdate, checkUpdate, applyUpdate, appVersion, updateInfo } from './lib/selfupdate.js';
 
@@ -146,7 +147,8 @@ const routes = new Map(Object.entries({
     await needStatic();
     return [200, await champRoles(), 'public, max-age=600'];
   },
-  // /api/build?champ=Ahri&role=mid&tiers=emerald,diamond&lang=en&enemies=top:Darius,Zed&cl=1&fast=1
+  // /api/build?champ=Ahri&role=mid&tiers=emerald,diamond&lang=en&enemies=top:Darius,Zed&allies=Garen,Vi&cl=1&fast=1
+  // style=burn: one of the other ways to build this champion (an id from `styles` in the answer)
   // kayn=red|blue: the form an enemy Kayn took (Rhaast heals, Shadow Assassin doesn't)
   // fast=1 answers immediately from cache (matchups/duos/coachless may come back "pending");
   // the UI then asks again without fast to fill everything in.
@@ -168,8 +170,10 @@ const routes = new Map(Object.entries({
       enemies.push(c);
       if (has(ROLES, r)) enemyRoles[c] = r;
     }
+    const allies = [...new Set((q.get('allies') || '').split(',').slice(0, 5))].filter((c) => !seen.has(c) && st.champions.some((x) => x.id === c)).slice(0, 4);
     const forms = ['red', 'blue'].includes(q.get('kayn')) ? { Kayn: q.get('kayn') } : {};
-    const base = await getBuild(champ, role, tiers);
+    const base = await getBuild(champ, role, tiers, { style: q.get('style') || '' });
+    const other = base.style !== base.styles[0].id; // not the main build
     const opts = { peek: fast };
     const [detail, matchups, enemyDetailList, extras, duos, cl, wiki] = await Promise.all([
       championDetail(champ, lang).catch(() => null),
@@ -181,8 +185,15 @@ const routes = new Map(Object.entries({
       getWiki().catch(() => ({})),
     ]);
     // 1) combine both sources  2) adapt to the enemy team
-    const merged = combine(st, base, cl, { conflicts: itemConflicts(st), lang });
-    const adapted = adaptBuild({ st, champ, build: { ...base, items: merged.items }, enemies, detail, matchups, enemyDetails: Object.fromEntries(enemies.map((e, i) => [e, enemyDetailList[i]])), enemyRoles, forms, lang, wiki });
+    //    another way to build: only coachless builds of that same kind can say something about it
+    const same = other && cl ? { ...cl, builds: cl.builds.filter((b) => kindOf(st, [b.firstItem, b.secondItem].filter(Boolean), !!st.champions.find((c) => c.id === champ)?.tags?.includes('Tank')) === base.kind) } : cl;
+    const merged = combine(st, base, same, { conflicts: itemConflicts(st), lang });
+    if (other) {
+      // U.GG counts runes over all builds together; coachless ties a page to its items, so it knows better
+      const r = [...(same?.builds || [])].sort((a, b) => b.games - a.games)[0];
+      if (r?.games >= 500 && r.runes.perks.length === 6 && r.runes.shards.length === 3) base.runes = runePage(st, { ...r.runes, games: r.games, winRate: r.winRate });
+    }
+    const adapted = adaptBuild({ st, champ, build: { ...base, items: merged.items }, arch: other ? KIND_ARCH[base.kind] : null, enemies, detail, matchups, enemyDetails: Object.fromEntries(enemies.map((e, i) => [e, enemyDetailList[i]])), enemyRoles, forms, lang, wiki });
     const pending = [];
     if (matchups?.pending) pending.push('matchups');
     if (duos?.pending) pending.push('duos');
@@ -190,6 +201,9 @@ const routes = new Map(Object.entries({
     if (!extras) pending.push('extras');
     return [200, {
       ...adapted,
+      archetypeName: kindName(base.kind, st.champions.find((c) => c.id === champ), lang),
+      styles: scoreStyles({ st, champ, styles: base.styles, allies, enemies, wiki, forms, lang }),
+      allies,
       metaItems: base.items,
       consensus: { changes: merged.changes, itemSources: merged.itemSources, compare: merged.compare, runeAdvice: merged.runeAdvice },
       extras,

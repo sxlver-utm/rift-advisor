@@ -425,6 +425,36 @@ html.dragging, html.dragging * { cursor: grabbing !important; }
 .rule { height: 1px; background: var(--line); margin: 26px 0; border: 0; }
 .note { color: var(--ink-3); margin: 16px 0 0; font-size: 14px; }
 
+/* ways to build: one card per style, ordered for this game */
+.styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr)); gap: 12px; }
+.styles[data-n='4'] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.style-card {
+  display: flex; flex-direction: column; gap: 12px; padding: 16px; text-align: left; cursor: pointer; min-width: 0;
+  border: 1px solid var(--line-2); border-radius: 14px; background: var(--panel);
+  transition: transform 120ms var(--ease), border-color 120ms var(--ease), background 120ms var(--ease);
+}
+.style-card[aria-checked='true'] { border-color: var(--accent); background: var(--raise); }
+.style-card:active { transform: scale(0.985); transition-duration: 90ms; }
+@media (hover: hover) and (pointer: fine) {
+  .style-card:not([aria-checked='true']):hover { transform: translateY(-2px); border-color: var(--ink-3); transition-duration: 150ms; }
+  .style-card:not([aria-checked='true']):active { transform: scale(0.985); transition-duration: 90ms; }
+}
+.st-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; }
+.st-head b { font: 600 17px/1.25 var(--sans); }
+.verdict { font: 600 13px/1.25 var(--sans); color: var(--ink-3); }
+.verdict.best { color: var(--teal); }
+.verdict.good { color: var(--ink); }
+.verdict.ok { color: var(--ink-2); }
+.style-card .stat-line { margin: 0; }
+.style-card .item { width: 40px; height: 40px; cursor: inherit; }
+.style-card .item:hover { transform: none; }
+.st-why { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.st-why:empty { display: none; }
+.why { position: relative; padding-left: 18px; }
+.why::before { position: absolute; left: 0; top: 0; font-weight: 700; }
+.why.pro::before { content: '+'; color: var(--good); }
+.why.con::before { content: '\2212'; color: var(--bad); }
+
 /* the answer: final build as a track the items sit on */
 .panel.answer {
   padding: 26px 28px 24px; border-top: 0; border-radius: 18px;

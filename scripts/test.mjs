@@ -7,6 +7,7 @@ import { loadStatic } from '../lib/ddragon.js';
 import { trimGame, summarize, isRemake } from '../lib/games.js';
 import { patterns } from '../lib/coach.js';
 import { analyseTeam, adaptBuild, itemConflicts } from '../lib/counter.js';
+import { kindOf, scoreStyles } from '../lib/styles.js';
 import { isNewer } from '../lib/selfupdate.js';
 import { champSelectFromSession } from '../lib/lcu.js';
 import { getTierList, TIERS } from '../lib/meta.js';
@@ -124,6 +125,44 @@ function unitItems(st) {
   ok(ad.boots === 3174 && !ad.bootsReason, 'upgraded Steelcaps are kept against an AD team');
 }
 
+// ---------------------------------------------------------------- ways to build a champion
+function unitStyles(st) {
+  console.log('• ways to build');
+  const is = (want, ids, sturdy) => ok(kindOf(st, ids, sturdy) === want && kindOf(st, [...ids].reverse(), sturdy) === want, `${ids.map((id) => st.items[id]?.name).join(' + ')}: expected ${want}, got ${kindOf(st, ids, sturdy)}`);
+  is('lethality', [6697, 6676, 3031]); // Hubris, Collector, Infinity Edge
+  is('crit', [6676, 3031, 3036]); // Collector, Infinity Edge, Lord Dominik's
+  is('onhit', [6672, 3124, 3302]); // Kraken, Guinsoo's, Terminus
+  is('ap', [6655, 4645, 3157]); // Luden's, Shadowflame, Zhonya's
+  is('burn', [2503, 6653, 4005]); // Blackfire, Liandry's, Mandate
+  is('bruiser', [3078, 3161, 6333]); // Trinity Force, Shojin, Death's Dance
+  is('tank', [3068, 3110, 3075]); // Sunfire, Frozen Heart, Thornmail
+  is('enchanter', [3504, 3222, 6617]); // Ardent, Mikael's, Moonstone
+  is('tank', [3190, 3222], true); // Locket, Mikael's on Leona
+  ok(kindOf(st, []) === null && kindOf(st, [3006]) === null, 'no items: no kind');
+
+  const style = (kind, core, main = false) => ({ id: kind, kind, core, main, games: 9000, share: main ? 60 : 20, winRate: 53, delta: 0, low: false, sets: [] });
+  const shaco = [style('lethality', [3142, 6676, 3814], true), style('burn', [2503, 6653, 4005])];
+  const rank = (allies, enemies, lang = 'en', styles = shaco, champ = 'Shaco') => scoreStyles({ st, champ, styles, allies, enemies, lang });
+  const AD = ['Riven', 'Zed', 'Jinx', 'Leona'];
+  const AP = ['Mordekaiser', 'Ahri', 'Karthus', 'Leona'];
+  const tanky = ['Malphite', 'Rammus', 'Ahri', 'Caitlyn', 'Braum'];
+  const soft = ['Teemo', 'Nidalee', 'Lux', 'Jinx', 'Soraka'];
+  for (const lang of ['en', 'ro']) {
+    const a = rank(AD, tanky, lang);
+    ok(a[0].id === 'burn' && a[0].verdict === 'best', `an all-physical team against tanks wants the AP build (${lang})`);
+    ok(a[0].reasons.some((r) => r.good && r.text.includes('Riven')) && a[0].reasons.some((r) => r.good && r.text.includes('Malphite')), `the reasons name both teams (${lang})`);
+    ok(a[1].reasons.some((r) => !r.good && r.text.includes('Malphite')), `lethality is told about the tanks (${lang})`);
+    ok(!/undefined|NaN|null/.test(JSON.stringify([a, rank(AP, soft, lang)].flat().map((s) => [s.name, s.reasons]))), `no broken text (${lang})`);
+  }
+  ok(rank(AP, soft)[0].id === 'lethality', 'an all-magic team against soft targets wants the physical build');
+  const none = rank([], []);
+  ok(none[0].main && none.every((s) => s.verdict === null && !s.reasons.length), 'no teams known: the main build first, no verdicts');
+  ok(rank([], ['Darius']).every((s) => s.verdict !== 'best'), 'nothing to tell them apart: no best build');
+  const malph = [style('tank', [3068, 3110, 3075], true), style('ap', [3118, 4646, 4645])];
+  ok(rank(['Kindred', 'Zoe', 'Ezreal', 'Lux'], ['Darius', 'Vi', 'Zed', 'Draven', 'Pyke'], 'en', malph, 'Malphite')[0].id === 'tank', 'a team without a front line wants the tank');
+  ok(rank(['Ornn', 'Sejuani', 'Ezreal', 'Leona'], soft, 'en', malph, 'Malphite')[0].id === 'ap', 'a team with three tanks wants damage');
+}
+
 // ---------------------------------------------------------------- champion select lanes
 async function unitChampSelectLanes(st) {
   console.log('• champion select lanes');
@@ -155,6 +194,7 @@ async function apiEdges() {
     ['/%', 400], ['/%E0%A4%A', 400], ['/..%2fserver.js', 403], ['/api/build?champ=', 400], ['/api/build?champ=Foo', 404],
     ['/api/champion?id=../../x', 404], ['/api/matchups?champ=Ahri', 400], ['/api/build?champ=Ahri&tiers=constructor&role=__proto__&fast=1', 200],
     ['/api/matchplan', 200], ['/api/matchplan?allies=top:Foo,__proto__:Ahri,mid:Ahri&enemies=mid:Zed,constructor:Vi&fast=1', 200],
+    ['/api/build?champ=Varus&role=adc&fast=1&style=nope&allies=Foo,__proto__,Garen,Garen,Varus', 200],
     ['/api/tierlist?tiers=toString', 200], ['/api/build?champ=Ahri&fast=1&enemies=' + Array(40).fill('Zed').join(','), 200],
   ];
   for (const [path, want] of cases) {
@@ -195,6 +235,23 @@ async function sweep(st) {
     ok(b.changes.every((x) => x.from !== x.to && b.items.includes(x.to)), `${c.id} swap replaces an item with itself`);
     ok(!b.changes.some((x) => b.items.filter((i) => i === x.to).length > 1), `${c.id} swap duplicates an item`);
   });
+  // every other way to build a champion is a full page of its own
+  let alts = 0;
+  await pool(champs, 4, async (c) => {
+    const q = `/api/build?champ=${c.id}&fast=1&cl=0&allies=Garen,Jinx&enemies=top:Darius,jungle:Vi,mid:Syndra,adc:Caitlyn,support:Lulu`;
+    const main = (await get(q)).body;
+    ok(main?.styles?.length >= 1 && main.styles.filter((s) => s.main).length === 1, `${c.id} has one main way to build`);
+    ok(new Set(main.styles.map((s) => s.id)).size === main.styles.length, `${c.id} style ids are unique`);
+    ok((await get(`${q}&style=nope`)).body.style === main.style, `${c.id} an unknown style falls back to the main build`);
+    for (const s of main.styles.filter((x) => !x.main)) {
+      const b = (await get(`${q}&style=${s.id}`)).body;
+      alts++;
+      ok(b.style === s.id && s.core.every((id) => b.metaItems.includes(id)), `${c.id} ${s.id}: the page shows its core`);
+      ok(b.items.length + (b.boots ? 1 : 0) >= (b.boots ? 6 : 5) && new Set(b.items).size === b.items.length, `${c.id} ${s.id}: full build, no duplicates`);
+      ok(b.runes?.perks?.length === 6, `${c.id} ${s.id}: 6 runes`);
+    }
+  });
+  console.log(`  ${alts} other ways to build`);
   console.log(`  ${n} builds in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   for (const sel of ['', 'gold', 'master,grandmaster,challenger']) {
     const r = await get(`/api/tierlist?tiers=${sel}`);
@@ -317,6 +374,7 @@ if (!st) {
 await unitInsights(st);
 await unitChampSelectLanes(st);
 unitItems(st);
+unitStyles(st);
 unitSelfUpdate();
 unitPatchKinds();
 unitKaynForm(st);

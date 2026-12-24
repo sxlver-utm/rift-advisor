@@ -17,7 +17,8 @@ const I18N = {
     winRate: 'Win rate', games: 'Games', rank: 'Rank', roleShare: 'Played in this role', compare: 'Compare on coachless.gg',
     kaynForm: "Kayn's form", kaynForms: { '': 'No form yet', red: 'Red (Rhaast)', blue: 'Blue (Shadow Assassin)' },
     finalBuild: 'Your build', adaptedNote: (n) => `Adapted to ${n} enemy ${n === 1 ? 'champion' : 'champions'}`, metaNote: 'Current meta. Add enemies to adapt it.',
-    alreadyGood: 'The meta build already covers this enemy team.', instead: (a, b) => `${a} instead of ${b}`, boots: 'Boots', core: 'Core', then: 'Then', total: 'Full build cost',
+    stTitle: (c) => `Ways to build ${c}`, stFor: (a, e) => `Ranked for this game: ${[a ? `${a} ${a === 1 ? 'teammate' : 'teammates'}` : '', e ? `${e} ${e === 1 ? 'enemy' : 'enemies'}` : ''].filter(Boolean).join(', ')}`, stAdd: 'Add both teams above to rank them for your game', stAddAllies: 'Add your teammates in the lane row above and the ranking counts your team too.', stWide: 'all ranks', stVerdict: { best: 'Best for this game', good: 'Good here', ok: 'Playable', weak: 'Weak here' }, stMain: 'Most played', stShare: (p) => `${p}% of builds`, stSmall: 'small sample', stFor1: 'For', stAgainst: 'Against', stNote: 'Win rates here count games that reached three finished items, so they run higher than the champion\'s overall rate.', stNeutral: 'Nothing in either team speaks for or against this build.', stLike: (n) => `Otherwise it does the same job as the ${n} build.`, stSkills: 'This is the most played order across all builds. The statistics do not split skills by build.',
+    alreadyGood: 'This build already covers the enemy team.', instead: (a, b) => `${a} instead of ${b}`, boots: 'Boots', core: 'Core', then: 'Then', total: 'Full build cost',
     starting: 'Start', coreBuilds: 'Most successful core builds', bootsTitle: 'Boots', noBoots: 'No boots', options: 'Fourth, fifth and sixth item', slotN: (n) => `${n}th item`,
     situational: 'Situational', also: 'Also consider',
     runes: 'Runes', runeAlts: 'Other rune pages', skills: 'Skill order', priority: 'Max order', abilities: 'Abilities', hoverPlay: 'Hover an ability to play its preview.',
@@ -71,7 +72,8 @@ const I18N = {
     winRate: 'Win rate', games: 'Meciuri', rank: 'Rang', roleShare: 'Jucat pe acest rol', compare: 'Compara pe coachless.gg',
     kaynForm: 'Forma lui Kayn', kaynForms: { '': 'Inca fara forma', red: 'Rosu (Rhaast)', blue: 'Albastru (Shadow Assassin)' },
     finalBuild: 'Build-ul tau', adaptedNote: (n) => `Adaptat la ${n} ${n === 1 ? 'inamic' : 'inamici'}`, metaNote: 'Meta curent. Adauga inamicii ca sa-l adaptezi.',
-    alreadyGood: 'Build-ul meta acopera deja aceasta echipa.', instead: (a, b) => `${a} in loc de ${b}`, boots: 'Boots', core: 'Core', then: 'Apoi', total: 'Cost total',
+    stTitle: (c) => `Build-uri pentru ${c}`, stFor: (a, e) => `Ordonate pentru acest meci: ${[a ? `${a} ${a === 1 ? 'coechipier' : 'coechipieri'}` : '', e ? `${e} ${e === 1 ? 'inamic' : 'inamici'}` : ''].filter(Boolean).join(', ')}`, stAdd: 'Adauga ambele echipe mai sus ca sa le ordonezi pentru meciul tau', stAddAllies: 'Adauga coechipierii pe linii, mai sus, iar ordinea tine cont si de echipa ta.', stWide: 'toate rangurile', stVerdict: { best: 'Cel mai bun aici', good: 'Bun aici', ok: 'Merge', weak: 'Slab aici' }, stMain: 'Cel mai jucat', stShare: (p) => `${p}% din build-uri`, stSmall: 'putine meciuri', stFor1: 'Pentru', stAgainst: 'Contra', stNote: 'Win rate-urile de aici numara meciurile ajunse la trei iteme complete, deci sunt mai mari decat cel general al campionului.', stNeutral: 'Nimic din cele doua echipe nu e pentru sau contra acestui build.', stLike: (n) => `In rest face acelasi lucru ca build-ul ${n}.`, stSkills: 'Aceasta e ordinea cea mai jucata din toate build-urile. Statisticile nu separa abilitatile pe build.',
+    alreadyGood: 'Build-ul acopera deja echipa adversa.', instead: (a, b) => `${a} in loc de ${b}`, boots: 'Boots', core: 'Core', then: 'Apoi', total: 'Cost total',
     starting: 'Start', coreBuilds: 'Cele mai bune build-uri core', bootsTitle: 'Boots', noBoots: 'Fara boots', options: 'Al patrulea, al cincilea si al saselea item', slotN: (n) => `Item ${n}`,
     situational: 'Situationale', also: 'Ia in calcul si',
     runes: 'Rune', runeAlts: 'Alte pagini de rune', skills: 'Ordinea abilitatilor', priority: 'Ordinea de max', abilities: 'Abilitati', hoverPlay: 'Tine mouse-ul pe o abilitate ca sa vezi clipul.',
@@ -159,6 +161,7 @@ const S = {
   allies: read('allies', {}), // teammates by lane; team() says who really stands where
   allyLanes: {}, // like lanes below, for teammates
   lanes: {}, // champion -> lane you chose by hand; a new import of the same game keeps it
+  style: read('style', null), // the way to build you picked: { champ, role, id }, only for that champion and lane
   kayn: read('kayn', ''), // the form an enemy Kayn took this game: '' | 'red' | 'blue'
   skins: read('skins', {}),
   chromas: read('chromas', {}),
@@ -180,7 +183,7 @@ if (typeof S.enemies !== 'object' || Array.isArray(S.enemies)) S.enemies = {};
 if (typeof S.allies !== 'object' || Array.isArray(S.allies)) S.allies = {};
 const T = () => I18N[S.lang] || I18N.en;
 const save = () => {
-  ['lang', 'tiers', 'cl', 'lite', 'me', 'role', 'enemies', 'allies', 'kayn', 'skins', 'chromas', 'buildView', 'ctChamp', 'ctRole'].forEach((k) => localStorage.setItem(k, JSON.stringify(S[k])));
+  ['lang', 'tiers', 'cl', 'lite', 'me', 'role', 'enemies', 'allies', 'style', 'kayn', 'skins', 'chromas', 'buildView', 'ctChamp', 'ctRole'].forEach((k) => localStorage.setItem(k, JSON.stringify(S[k])));
   localStorage.setItem('shell', firstPlaceholder()); // index.html paints this before app.js arrives
 };
 
@@ -477,7 +480,7 @@ function bindUI() {
   $('#myChamp').addEventListener('click', () => S.data && openPicker('me'));
   bindLaneDrag();
   $('#clearEnemies').addEventListener('click', () => { S.enemies = {}; save(); renderDraft(); loadBuild(); });
-  $('#clearAllies').addEventListener('click', () => { S.allies = {}; S.allyLanes = {}; save(); renderLanes(); });
+  $('#clearAllies').addEventListener('click', () => { S.allies = {}; S.allyLanes = {}; save(); renderLanes(); if (S.me) loadBuild(); });
   bindPlan();
   $('#pickerClose').addEventListener('click', () => $('#picker').close());
   $('#skinsClose').addEventListener('click', () => $('#skinsDlg').close());
@@ -923,6 +926,7 @@ function removeAlly(r) {
   delete S.allyLanes[c];
   save();
   renderLanes();
+  if (S.me) loadBuild();
 }
 
 const planKey = () => {
@@ -1145,7 +1149,8 @@ function pick(id) {
     save();
     renderLanes();
     $(`#lanesRow [data-ally="${S.pickTarget.slice(5)}"]`)?.focus({ preventScroll: true });
-    return; // teammates don't change your build
+    if (S.me) loadBuild(); // your team decides which way to build fits
+    return;
   }
   save();
   renderDraft(flash);
@@ -1155,7 +1160,7 @@ function pick(id) {
 // ---------------------------------------------------------------- build page
 function skeleton() {
   if (S.lite) return '<div class="sk" style="height:120px;margin-bottom:18px"></div><div class="sk" style="height:420px"></div>';
-  return `<div class="sk" style="height:300px;margin-bottom:18px"></div><div class="sk" style="height:46px;width:190px;margin-bottom:18px"></div><div class="layout"><div class="col"><div class="sk" style="height:220px"></div><div class="sk" style="height:320px"></div></div><div class="col"><div class="sk" style="height:200px"></div><div class="sk" style="height:300px"></div></div></div>`;
+  return `<div class="sk" style="height:300px;margin-bottom:18px"></div><div class="sk" style="height:46px;width:190px;margin-bottom:18px"></div><div class="layout"><div class="col"><div class="sk" style="height:250px"></div><div class="sk" style="height:290px"></div></div><div class="col"><div class="sk" style="height:200px"></div><div class="sk" style="height:300px"></div></div></div>`;
 }
 
 const QUICK_N = ROLE_KEYS.length * 3;
@@ -1202,7 +1207,9 @@ async function loadBuild() {
   if (!sameChamp) { $('#result').innerHTML = skeleton(); S.runeView = 0; closePlayer(); }
   else $('#result').style.opacity = '0.6';
   const enemies = Object.entries(S.enemies).map(([r, c]) => `${r}:${c}`).join(',');
-  const qs = `champ=${encodeURIComponent(S.me)}&role=${S.role}&tiers=${tiersKey()}&lang=${S.lang}&cl=${S.cl ? 1 : 0}&enemies=${encodeURIComponent(enemies)}${S.kayn ? `&kayn=${S.kayn}` : ''}`;
+  const allies = Object.values(team()).filter((c) => c !== S.me).join(',');
+  const style = S.style?.champ === S.me && S.style.role === S.role ? S.style.id : '';
+  const qs = `champ=${encodeURIComponent(S.me)}&role=${S.role}&tiers=${tiersKey()}&lang=${S.lang}&cl=${S.cl ? 1 : 0}&enemies=${encodeURIComponent(enemies)}&allies=${encodeURIComponent(allies)}${style ? `&style=${encodeURIComponent(style)}` : ''}${S.kayn ? `&kayn=${S.kayn}` : ''}`;
   try {
     // 1) instant answer from cache  2) complete answer (matchups, duos, coachless) when it arrives
     const fast = await api(`/api/build?${qs}&fast=1`);
@@ -1281,6 +1288,7 @@ function renderBuild(b) {
   const res = $('#result');
   const kaynFocus = document.activeElement?.matches?.('#result [data-kayn]');
   const kaynPick = Object.values(S.enemies).includes('Kayn') ? `<div class="form-pick"><span id="kaynLabel">${esc(t.kaynForm)}</span><div class="seg" role="radiogroup" aria-labelledby="kaynLabel">${Object.entries(t.kaynForms).map(([k, l]) => `<button role="radio" aria-checked="${S.kayn === k}" data-kayn="${k}">${esc(l)}</button>`).join('')}</div></div>` : '';
+  const styleFocus = document.activeElement?.closest?.('#result [data-style]')?.dataset.style;
   const fresh = res.dataset.shown !== b.champion;
   res.dataset.shown = b.champion;
   res.classList.toggle('enter', fresh);
@@ -1314,8 +1322,9 @@ function renderBuild(b) {
     <div id="bodyBuild" role="tabpanel" aria-labelledby="tabBuildView" ${S.buildView === 'build' ? '' : 'hidden'}>
     <div class="layout">
       <div class="col">
+        ${renderStyles(b, champ)}
         <section class="panel answer">
-          <h3 class="panel-title">${t.finalBuild} <small>${enemyCount ? esc(t.adaptedNote(enemyCount)) : t.metaNote}</small></h3>
+          <h3 class="panel-title">${t.finalBuild} <small>${b.styles?.length > 1 ? `${esc(b.styles.find((s) => s.id === b.style)?.name || '')} · ` : ''}${enemyCount ? esc(t.adaptedNote(enemyCount)) : t.metaNote}</small></h3>
           ${kaynPick}
           <div class="build-path">${path}</div>
           <div class="total">${t.total}: <b>${num(total)}g</b></div>
@@ -1362,10 +1371,44 @@ function renderBuild(b) {
     $$('#result [data-kayn]').forEach((x) => x.setAttribute('aria-checked', String(x === el)));
     save(); loadBuild();
   }));
+  $$('#result [data-style]').forEach((el) => el.addEventListener('click', () => {
+    if (el.getAttribute('aria-checked') === 'true') return;
+    S.style = { champ: b.champion, role: S.role, id: el.dataset.style };
+    S.runeView = 0;
+    $$('#result [data-style]').forEach((x) => x.setAttribute('aria-checked', String(x === el)));
+    save(); loadBuild();
+  }));
+  if (styleFocus) $(`#result [data-style="${styleFocus}"]`)?.focus({ preventScroll: true });
   if (kaynFocus) $(`#result [data-kayn="${S.kayn}"]`)?.focus({ preventScroll: true });
   bindRuneTabs(b);
   bindViewTabs(b);
   loadDetail(b);
+}
+
+// ---------------------------------------------------------------- ways to build
+// One card per style people play on this champion. Once a team is known they are ordered for this game, each
+// with what speaks for and against it; picking one shows its items, boots and runes on the page below.
+function renderStyles(b, champ) {
+  const t = T();
+  const list = b.styles || [];
+  if (!list.length) return '';
+  const foes = b.analysis.count, mates = b.allies?.length || 0;
+  const reason = (r) => `<span class="why ${r.good ? 'pro' : 'con'}"><span class="sr-only">${r.good ? t.stFor1 : t.stAgainst}: </span>${esc(r.text)}</span>`;
+  const card = (s, i) => {
+    const tag = s.verdict ? `<span class="verdict ${s.verdict}">${t.stVerdict[s.verdict]}</span>` : s.main && list.length > 1 ? `<span class="verdict">${t.stMain}</span>` : '';
+    const stat = s.winRate != null ? `<b class="${s.low ? '' : wrClass(s.winRate)}">${s.winRate}%</b> · ${esc(t.gamesN(num(s.games)))}${s.wide ? ` · ${t.stWide}` : ''}${s.low ? ` · ${t.stSmall}` : s.wide ? '' : s.share != null ? ` · ${esc(t.stShare(s.share))}` : ''}` : '';
+    return `<button class="style-card" role="radio" aria-checked="${s.id === b.style}" data-style="${esc(s.id)}" aria-labelledby="stName${i}" aria-describedby="stWhy${i}">
+      <span class="st-head" id="stName${i}"><b>${esc(s.name)}</b>${tag}</span>
+      <span class="row">${s.core.map((id) => `<span class="item" data-tip="${esc(itemTip(id))}"><img src="${img.item(id)}" alt="${esc(iname(id))}"></span>`).join('')}</span>
+      ${stat ? `<span class="stat-line">${stat}</span>` : ''}
+      <span class="st-why" id="stWhy${i}">${s.reasons.map(reason).join('')}${s.like ? `<span class="muted">${esc(t.stLike(s.like))}</span>` : !s.reasons.length && (foes || mates) ? `<span class="muted">${t.stNeutral}</span>` : ''}</span>
+    </button>`;
+  };
+  return `<section class="panel" id="stylesPanel">
+    <h3 class="panel-title">${esc(t.stTitle(champ.name))} <small>${esc(foes || mates ? t.stFor(mates, foes) : t.stAdd)}</small></h3>
+    <div class="styles" data-n="${list.length}" role="radiogroup" aria-label="${esc(t.stTitle(champ.name))}">${list.map(card).join('')}</div>
+    <p class="note">${foes && !mates ? `${t.stAddAllies} ` : ''}${t.stNote}</p>
+  </section>`;
 }
 
 // ---------------------------------------------------------------- counters (a view of the build page)
@@ -1515,7 +1558,13 @@ function renderItemDetails(b) {
   const cores = (b.coreAlternatives?.length ? b.coreAlternatives : [b.core]).slice(0, 4);
   const maxCore = Math.max(...cores.map((c) => c.games));
   const boots = (b.bootsOptions || []).slice(0, 4);
-  const opts = b.options.map((slot, i) => `<div class="opt-col"><div class="sub-title">${t.slotN(i + 4)}</div>${slot.slice(0, 3).map((o) => `<div class="opt">${itemEl(o.id)}<div class="meta"><b>${esc(iname(o.id))}</b><span class="${wrClass(o.winRate)}">${o.winRate}%</span> <span>· ${num(o.games)}</span></div></div>`).join('')}</div>`).join('');
+  const opt = (o) => `<div class="opt">${itemEl(o.id)}<div class="meta"><b>${esc(iname(o.id))}</b><span class="${wrClass(o.winRate)}">${o.winRate}%</span> <span>· ${num(o.games)}</span></div></div>`;
+  const slots = b.options.map((slot) => slot.slice(0, 3));
+  const idsOf = (slot) => slot.map((o) => o.id).join();
+  // a rarer way to build has no numbers per slot, only one list for all three: show it once
+  const opts = !slots.some((slot) => slot.length) ? ''
+    : slots.length > 1 && slots.every((slot) => idsOf(slot) === idsOf(slots[0])) ? `<div class="sub-title">${t.options}</div><div class="opts">${slots[0].map(opt).join('')}</div>`
+    : `<div class="opts">${slots.map((slot, i) => (slot.length ? `<div class="opt-col"><div class="sub-title">${t.slotN(i + 4)}</div>${slot.map(opt).join('')}</div>` : '')).join('')}</div>`;
   const situational = [...new Set(b.situationalPool.map((s) => s.id))].filter((id) => !b.items.includes(id)).slice(0, 8);
   return `
     <div class="blocks">
@@ -1526,8 +1575,7 @@ function renderItemDetails(b) {
     <hr class="rule">
     <div class="sub-title">${t.coreBuilds}</div>
     <div class="opt-col">${cores.map((c) => `<div class="opt" style="grid-template-columns:auto 1fr"><div class="row">${c.ids.map((id, i) => (i ? chev : '') + itemEl(id)).join('')}</div><div class="meta" style="padding-left:8px"><b class="${wrClass(c.winRate)}">${c.winRate}% <span class="muted" style="font-weight:500">· ${esc(t.gamesN(num(c.games)))}</span></b><div class="wr-bar" style="width:${Math.max(20, (c.games / maxCore) * 100)}%"><i style="width:100%;background:var(--gold)"></i></div></div></div>`).join('')}</div>
-    <hr class="rule">
-    <div class="opts">${opts}</div>
+    ${opts ? `<hr class="rule">${opts}` : ''}
     ${situational.length ? `<hr class="rule"><div class="sub-title">${t.situational}</div><div class="row">${situational.map((id) => itemEl(id)).join('')}</div>` : ''}`;
 }
 
@@ -1623,6 +1671,7 @@ function renderSkills(b, detail) {
     <div class="prio"><span class="sub-title" style="margin:0 8px 0 0">${t.priority}</span>${['R', ...maxOrder].filter((v, i, a) => a.indexOf(v) === i).map((k) => `<span class="k">${k}</span>`).join('<span class="chev">›</span>')}
       ${b.skillMax?.[0] ? `<span class="muted" style="margin-left:8px;font-size:13px"><span class="${wrClass(b.skillMax[0].winRate)}">${b.skillMax[0].winRate}%</span> · ${num(b.skillMax[0].games)}</span>` : ''}</div>
     ${alts ? `<div style="margin:-6px 0 14px">${alts}</div>` : ''}
+    ${b.styles?.some((s) => s.id === b.style && !s.main) ? `<p class="note" style="margin:0 0 14px">${t.stSkills}</p>` : ''}
     <div class="skill-scroll"><div class="skill-grid">
       <span></span>${Array.from({ length: 18 }, (_, i) => `<span class="lvl">${i + 1}</span>`).join('')}
       ${['Q', 'W', 'E', 'R'].map((k) => `${icon(k)}${Array.from({ length: 18 }, (_, i) => `<div class="cell ${order[i] === k ? 'on ' + k : ''}"${order[i] === k ? ` style="--n:${i}"` : ''}>${order[i] === k ? k : ''}</div>`).join('')}`).join('')}
@@ -2270,7 +2319,10 @@ async function importFromClient() {
         next[free.shift()] = e.champion;
       }
       // the same game imported again (more picks, or a second look): lanes you set by hand stay
-      if (!sameGame(S.enemies, next)) S.lanes = {};
+      if (!sameGame(S.enemies, next)) {
+        S.lanes = {};
+        if (Object.keys(S.enemies).length) S.style = null; // a new game: start from the main build again
+      }
       keepLanes(next, S.lanes);
       const team = (e) => Object.values(e).sort().join();
       if (team(next) !== team(S.enemies)) S.kayn = ''; // a new game: nobody has transformed yet
