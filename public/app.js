@@ -18,7 +18,7 @@ const I18N = {
     kaynForm: "Kayn's form", kaynForms: { '': 'No form yet', red: 'Red (Rhaast)', blue: 'Blue (Shadow Assassin)' },
     finalBuild: 'Your build', adaptedNote: (n) => `Adapted to ${n} enemy ${n === 1 ? 'champion' : 'champions'}`, metaNote: 'Current meta. Add enemies to adapt it.',
     stTitle: (c) => `Ways to build ${c}`, stFor: (a, e) => `Ranked for this game: ${[a ? `${a} ${a === 1 ? 'teammate' : 'teammates'}` : '', e ? `${e} ${e === 1 ? 'enemy' : 'enemies'}` : ''].filter(Boolean).join(', ')}`, stAdd: 'Add both teams above to rank them for your game', stAddAllies: 'Add your teammates in the lane row above and the ranking counts your team too.', stWide: 'all ranks', stVerdict: { best: 'Best for this game', good: 'Good here', ok: 'Playable', weak: 'Weak here' }, stMain: 'Most played', stShare: (p) => `${p}% of builds`, stSmall: 'small sample', stFor1: 'For', stAgainst: 'Against', stNote: 'Win rates here count games that reached three finished items, so they run higher than the champion\'s overall rate.', stNeutral: 'Nothing in either team speaks for or against this build.', stLike: (n) => `Otherwise it does the same job as the ${n} build.`, stSkills: 'This is the most played order across all builds. The statistics do not split skills by build.',
-    alreadyGood: 'This build already covers the enemy team.', instead: (a, b) => `${a} instead of ${b}`, boots: 'Boots', core: 'Core', then: 'Then', total: 'Full build cost',
+    alreadyGood: 'This build already covers the enemy team.', instead: (a, b) => `${a} instead of ${b}`, boots: 'Boots', core: 'Core', then: 'Then', total: 'Full build cost', goldPath: 'Gold spent when each item is done',
     starting: 'Start', coreBuilds: 'Most successful core builds', bootsTitle: 'Boots', noBoots: 'No boots', options: 'Fourth, fifth and sixth item', slotN: (n) => `${n}th item`,
     situational: 'Situational', also: 'Also consider',
     runes: 'Runes', runeAlts: 'Other rune pages', skills: 'Skill order', priority: 'Max order', abilities: 'Abilities', hoverPlay: 'Hover an ability to play its preview.',
@@ -30,9 +30,9 @@ const I18N = {
     teammates: (r) => `Best ${r} teammates`, popularDuo: 'Most common', profile: 'Champion profile',
     ratings: { damage: 'Damage', toughness: 'Toughness', control: 'Control', mobility: 'Mobility', utility: 'Utility' },
     difficulty: 'Difficulty', damageType: 'Damage', rangeType: 'Range', resource: 'Resource', released: 'Released', lastChanged: 'Last changed',
-    patchChanges: (p) => `Changed in patch ${p}`, readNotes: 'Read the patch notes', changedTag: (p) => `Changed in ${p}`,
+    patchChanges: (p) => `Changed in patch ${p}`, readNotes: 'Read the patch notes', changedTag: (p) => `Changed in ${p}`, changedNow: 'Changed this patch',
     lowSample: 'Small sample', offRole: 'Rare role', fallbackRank: (r) => `Few ${r} games, broader rank used`,
-    tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, all regions`, champion: 'Champion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'No data for this rank yet.', sortBy: (c) => `Sort by ${c}: click again to reverse, a third time to reset`,
+    tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, all regions`, champion: 'Champion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'No data for this rank yet.', tierTop: (r) => `Five strongest in ${r}`, sortBy: (c) => `Sort by ${c}: click again to reverse, a third time to reset`,
     patchTitle: (p) => `Patch ${p}`, patchSub: (n) => `${n} champions changed. Click one to open its build.`, patchKinds: { buff: 'Buffs', nerf: 'Nerfs', adjust: 'Adjustments' }, patchMissing: 'The official notes for this patch are not available yet.',
     openBuild: 'Open build', imported: (c, a, n) => `Imported ${c || 'your team'}, ${a} ${a === 1 ? 'teammate' : 'teammates'} and ${n} ${n === 1 ? 'enemy' : 'enemies'}`, itemChoices: 'Item choices', itemChoicesSub: 'what players pick at each step', lanesEstimated: 'enemy lanes worked out from this patch\'s play rates',
     threats: { heal: 'Heavy healing', tanks: 'Tanks', shield: 'Shields', ap: 'Magic damage', ad: 'Physical damage', autos: 'Auto-attackers', burst: 'Burst and assassins', cc: 'Crowd control' },
@@ -53,7 +53,7 @@ const I18N = {
     impact: 'Impact', place: (n) => `#${n} of 10`, gamesPlayed: 'Games', avgImpact: 'Average impact', kpShort: 'Kill participation', csPerMin: 'CS/min', visionPm: 'Vision/min', mvps: 'Best in game',
     impactTrend: 'Impact, last 20 games', yourChamps: 'Your champions', patterns: 'Patterns', patternsSub: 'your last 20 games', noPatterns: 'Patterns appear after 6 games.',
     vsOpp: (c) => `vs ${c}`, scoreboard: 'Scoreboard', coachTips: 'What stood out', momentGood: 'Went well', momentBad: 'Cost you', nextGame: 'Next game', quietGame: 'Nothing in this game stood out from your usual.', mapLabel: (k, d) => `Map of your ${k} kills and ${d} deaths`, evKill: (c, a) => `You killed ${c}${a ? ` with ${a}` : ''}`, evDeath: (c, a) => `${c} killed you${a ? ` with ${a}` : ''}`, evExec: 'You died without an enemy champion', evAssist: (c) => `Assist on ${c}`, legendKill: 'Kills', legendDeath: 'Deaths', legendAssist: 'Assists', cmpYou: 'You', cmpAvg: 'Your usual', cmp: { csm: 'CS per minute', kp: 'Kill participation', dmg: 'Team damage share', dpm: 'Damage per minute', obj: 'Objective damage share', vision: 'Vision per minute', kda: 'KDA' }, duration: (m) => `${m} min`,
-    win: 'Victory', loss: 'Defeat', remake: 'Remake', remakeNote: 'Not counted in your stats', wr: 'WR',
+    dayRecord: (w, l) => `${w} ${w === 1 ? 'win' : 'wins'}, ${l} ${l === 1 ? 'loss' : 'losses'}`, win: 'Victory', loss: 'Defeat', remake: 'Remake', remakeNote: 'Not counted in your stats', wr: 'WR',
     upd: { title: (v) => `Rift Advisor ${v} is available`, text: 'Your saved games and settings are kept.', now: 'Update now', later: 'Later', working: 'Updating… the app restarts by itself in a few seconds.', done: (v) => `Updated to ${v}`, fail: 'The update failed', kept: 'Your current version was kept and still works.', auto: 'Automatic updates', autoDesc: 'New versions install by themselves when the app opens.' },
     mpTitle: 'Lane matchups', mpHint: 'Add your teammates, then open a lane to see how to play it', mpClear: 'Clear teammates', mpAddAlly: (r) => `Add your ${r}`, mpChangeAlly: (c, r) => `Change teammate: ${c} (${r})`, mpOpen: (r, a, b) => `Open the ${r} plan: ${a || 'no teammate yet'} against ${b || 'no enemy yet'}`, mpPlan: 'See plan', mpNoData: 'No win rate yet', mpWr: (c, n) => `${c} win rate, ${n} games`, mpSmall: 'small sample',
     mpKinds: { as: (c) => `Playing ${c}`, vs: (c) => `Against ${c}`, edge: () => 'In this matchup', duo: (c) => `With ${c}`, gank: () => 'Where to gank first', cover: () => 'Where to expect them' },
@@ -73,7 +73,7 @@ const I18N = {
     kaynForm: 'Forma lui Kayn', kaynForms: { '': 'Inca fara forma', red: 'Rosu (Rhaast)', blue: 'Albastru (Shadow Assassin)' },
     finalBuild: 'Build-ul tau', adaptedNote: (n) => `Adaptat la ${n} ${n === 1 ? 'inamic' : 'inamici'}`, metaNote: 'Meta curent. Adauga inamicii ca sa-l adaptezi.',
     stTitle: (c) => `Build-uri pentru ${c}`, stFor: (a, e) => `Ordonate pentru acest meci: ${[a ? `${a} ${a === 1 ? 'coechipier' : 'coechipieri'}` : '', e ? `${e} ${e === 1 ? 'inamic' : 'inamici'}` : ''].filter(Boolean).join(', ')}`, stAdd: 'Adauga ambele echipe mai sus ca sa le ordonezi pentru meciul tau', stAddAllies: 'Adauga coechipierii pe linii, mai sus, iar ordinea tine cont si de echipa ta.', stWide: 'toate rangurile', stVerdict: { best: 'Cel mai bun aici', good: 'Bun aici', ok: 'Merge', weak: 'Slab aici' }, stMain: 'Cel mai jucat', stShare: (p) => `${p}% din build-uri`, stSmall: 'putine meciuri', stFor1: 'Pentru', stAgainst: 'Contra', stNote: 'Win rate-urile de aici numara meciurile ajunse la trei iteme complete, deci sunt mai mari decat cel general al campionului.', stNeutral: 'Nimic din cele doua echipe nu e pentru sau contra acestui build.', stLike: (n) => `In rest face acelasi lucru ca build-ul ${n}.`, stSkills: 'Aceasta e ordinea cea mai jucata din toate build-urile. Statisticile nu separa abilitatile pe build.',
-    alreadyGood: 'Build-ul acopera deja echipa adversa.', instead: (a, b) => `${a} in loc de ${b}`, boots: 'Boots', core: 'Core', then: 'Apoi', total: 'Cost total',
+    alreadyGood: 'Build-ul acopera deja echipa adversa.', instead: (a, b) => `${a} in loc de ${b}`, boots: 'Boots', core: 'Core', then: 'Apoi', total: 'Cost total', goldPath: 'Aurul cheltuit cand e gata fiecare item',
     starting: 'Start', coreBuilds: 'Cele mai bune build-uri core', bootsTitle: 'Boots', noBoots: 'Fara boots', options: 'Al patrulea, al cincilea si al saselea item', slotN: (n) => `Item ${n}`,
     situational: 'Situationale', also: 'Ia in calcul si',
     runes: 'Rune', runeAlts: 'Alte pagini de rune', skills: 'Ordinea abilitatilor', priority: 'Ordinea de max', abilities: 'Abilitati', hoverPlay: 'Tine mouse-ul pe o abilitate ca sa vezi clipul.',
@@ -85,9 +85,9 @@ const I18N = {
     teammates: (r) => `Cei mai buni coechipieri ${r}`, popularDuo: 'Cei mai des', profile: 'Profilul campionului',
     ratings: { damage: 'Damage', toughness: 'Rezistenta', control: 'Control', mobility: 'Mobilitate', utility: 'Utilitate' },
     difficulty: 'Dificultate', damageType: 'Damage', rangeType: 'Raza', resource: 'Resursa', released: 'Lansat', lastChanged: 'Ultima modificare',
-    patchChanges: (p) => `Modificat in patch ${p}`, readNotes: 'Citeste patch notes', changedTag: (p) => `Modificat in ${p}`,
+    patchChanges: (p) => `Modificat in patch ${p}`, readNotes: 'Citeste patch notes', changedTag: (p) => `Modificat in ${p}`, changedNow: 'Modificat in acest patch',
     lowSample: 'Esantion mic', offRole: 'Rol rar', fallbackRank: (r) => `Putine meciuri in ${r}, folosesc un rang mai larg`,
-    tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, toate regiunile`, champion: 'Campion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'Nu exista date pentru acest rang.', sortBy: (c) => `Sorteaza dupa ${c}: inca un click inverseaza, al treilea revine la ordinea initiala`,
+    tierSub: (p, r) => `Patch ${p} · ${r} · ranked solo/duo, toate regiunile`, champion: 'Campion', pickRate: 'Pick rate', banRate: 'Ban rate', tierEmpty: 'Nu exista date pentru acest rang.', tierTop: (r) => `Cei mai puternici cinci pe ${r}`, sortBy: (c) => `Sorteaza dupa ${c}: inca un click inverseaza, al treilea revine la ordinea initiala`,
     patchTitle: (p) => `Patch ${p}`, patchSub: (n) => `${n} campioni modificati. Click pe unul ca sa-i deschizi build-ul.`, patchKinds: { buff: 'Buff-uri', nerf: 'Nerf-uri', adjust: 'Ajustari' }, patchMissing: 'Notele oficiale pentru acest patch nu sunt disponibile inca.',
     openBuild: 'Deschide build-ul', imported: (c, a, n) => `Am importat ${c || 'echipa ta'}, ${a} ${a === 1 ? 'coechipier' : 'coechipieri'} si ${n} ${n === 1 ? 'inamic' : 'inamici'}`, itemChoices: 'Alegeri de iteme', itemChoicesSub: 'ce aleg jucatorii la fiecare pas', lanesEstimated: 'liniile inamicilor deduse din ratele de joc ale patch-ului',
     threats: { heal: 'Heal mare', tanks: 'Tancuri', shield: 'Scuturi', ap: 'Damage magic', ad: 'Damage fizic', autos: 'Auto-atac', burst: 'Burst si asasini', cc: 'Crowd control' },
@@ -108,7 +108,7 @@ const I18N = {
     impact: 'Impact', place: (n) => `#${n} din 10`, gamesPlayed: 'Meciuri', avgImpact: 'Impact mediu', kpShort: 'Kill participation', csPerMin: 'CS/min', visionPm: 'Vision/min', mvps: 'Cel mai bun din meci',
     impactTrend: 'Impact, ultimele 20 de meciuri', yourChamps: 'Campionii tai', patterns: 'Tipare', patternsSub: 'ultimele 20 de meciuri', noPatterns: 'Tiparele apar dupa 6 meciuri.',
     vsOpp: (c) => `vs ${c}`, scoreboard: 'Tabela', coachTips: 'Ce a iesit in evidenta', momentGood: 'A mers bine', momentBad: 'Te-a costat', nextGame: 'Meciul urmator', quietGame: 'Nimic din meciul asta nu a iesit din obisnuitul tau.', mapLabel: (k, d) => `Harta cu ${k} kill-uri si ${d} morti`, evKill: (c, a) => `Ai omorat ${c}${a ? ` cu ${a}` : ''}`, evDeath: (c, a) => `${c} te-a omorat${a ? ` cu ${a}` : ''}`, evExec: 'Ai murit fara un campion inamic', evAssist: (c) => `Assist la ${c}`, legendKill: 'Kill-uri', legendDeath: 'Morti', legendAssist: 'Assist-uri', cmpYou: 'Tu', cmpAvg: 'De obicei', cmp: { csm: 'CS pe minut', kp: 'Participare la kill-uri', dmg: 'Procent din damage-ul echipei', dpm: 'Damage pe minut', obj: 'Procent din damage-ul la obiective', vision: 'Vision pe minut', kda: 'KDA' }, duration: (m) => `${m} min`,
-    win: 'Victorie', loss: 'Infrangere', remake: 'Remake', remakeNote: 'Nu intra in statistici', wr: 'WR',
+    dayRecord: (w, l) => `${w} ${w === 1 ? 'victorie' : 'victorii'}, ${l} ${l === 1 ? 'infrangere' : 'infrangeri'}`, win: 'Victorie', loss: 'Infrangere', remake: 'Remake', remakeNote: 'Nu intra in statistici', wr: 'WR',
     upd: { title: (v) => `Rift Advisor ${v} e disponibil`, text: 'Meciurile salvate si setarile raman.', now: 'Actualizeaza acum', later: 'Mai tarziu', working: 'Actualizez… aplicatia se reporneste singura in cateva secunde.', done: (v) => `Actualizat la ${v}`, fail: 'Actualizarea a esuat', kept: 'Am pastrat versiunea curenta, care merge in continuare.', auto: 'Actualizari automate', autoDesc: 'Versiunile noi se instaleaza singure cand deschizi aplicatia.' },
     mpTitle: 'Matchup-uri pe linii', mpHint: 'Adauga coechipierii, apoi deschide o linie ca sa vezi cum se joaca', mpClear: 'Sterge coechipierii', mpAddAlly: (r) => `Adauga ${r} din echipa ta`, mpChangeAlly: (c, r) => `Schimba coechipierul: ${c} (${r})`, mpOpen: (r, a, b) => `Deschide planul pentru ${r}: ${a || 'fara coechipier'} contra ${b || 'fara inamic'}`, mpPlan: 'Vezi planul', mpNoData: 'Inca fara win rate', mpWr: (c, n) => `win rate ${c}, ${n} meciuri`, mpSmall: 'esantion mic',
     mpKinds: { as: (c) => `Cum joci ${c}`, vs: (c) => `Contra ${c}`, edge: () => 'In acest matchup', duo: (c) => `Impreuna cu ${c}`, gank: () => 'Unde faci primele gank-uri', cover: () => 'Unde sa te astepti la ei' },
@@ -221,10 +221,15 @@ function tiersShort(t = S.tiers) {
 }
 const tiersIcon = (t = S.tiers) => (t.length === TIERS.length ? RANK_ICON('unranked') : RANK_ICON(t[0]));
 const wrClass = (w) => (w >= 51.5 ? 'good' : w < 48.5 ? 'bad' : '');
-const wrBar = (w) => {
+const wrBar = (w, span = 10) => {
+  if (!S.lite) { // starts at 50% and grows towards the winning or the losing side; `span` points fill one half
+    const d = Math.max(-1, Math.min(1, (w - 50) / span));
+    return `<div class="wr-bar dv ${wrClass(w)}" aria-hidden="true"><i class="${d < 0 ? 'dn' : ''}" style="width:${(Math.abs(d) * 50).toFixed(1)}%"></i></div>`;
+  }
   const pos = Math.max(0, Math.min(100, 50 + (w - 50) * 5)); // ±10% spans the whole bar
   return `<div class="wr-bar" aria-hidden="true"><i style="width:${pos}%;background:${w >= 50 ? 'var(--good)' : 'var(--bad)'}"></i></div>`;
 };
+const listBar = (w) => (S.lite ? '' : wrBar(w, 7)); // the same bar inside the short champion lists
 // ---------------------------------------------------------------- motion helpers
 // Pointer-driven depth (cards tilt, banner art drifts) is written as CSS variables once per frame;
 // the browser only re-composites, nothing is laid out again. Loops pause while the window is hidden.
@@ -594,6 +599,8 @@ function applyLite(on) {
   $('#heroVideo')?.remove();
   renderDraft();
   if (S.build && S.me) renderBuild(S.build);
+  else if (!S.me) renderEmpty();
+  refreshActiveView();
 }
 addEventListener('pagehide', () => { if (S.lite) navigator.sendBeacon('/api/bye'); });
 
@@ -1160,15 +1167,17 @@ function pick(id) {
 // ---------------------------------------------------------------- build page
 function skeleton() {
   if (S.lite) return '<div class="sk" style="height:120px;margin-bottom:18px"></div><div class="sk" style="height:420px"></div>';
-  return `<div class="sk" style="height:300px;margin-bottom:18px"></div><div class="sk" style="height:46px;width:190px;margin-bottom:18px"></div><div class="layout"><div class="col"><div class="sk" style="height:250px"></div><div class="sk" style="height:290px"></div></div><div class="col"><div class="sk" style="height:200px"></div><div class="sk" style="height:300px"></div></div></div>`;
+  return `<div class="sk" style="height:400px;margin-bottom:22px"></div><div class="sk" style="height:46px;width:176px;margin-bottom:20px"></div><div class="layout"><div class="col"><div class="sk" style="height:350px"></div><div class="sk" style="height:450px"></div></div><div class="col"><div class="sk" style="height:360px"></div><div class="sk" style="height:820px"></div></div></div>`;
 }
 
 const QUICK_N = ROLE_KEYS.length * 3;
 const firstPlaceholder = () => (S.me ? skeleton() : emptyMarkup(quickSkeleton()));
 const emptyMarkup = (quick) => { const t = T(); return `<div class="empty-state"><div><h2>${t.emptyTitle}</h2><p>${t.emptySub}</p><div class="quick" id="quick">${quick}</div></div></div>`; };
 // pick buttons at their real height and a typical name's width, until the tier list answers
-const quickSkeleton = () => `<p class="muted lbl">${T().popular}</p>` + Array.from({ length: QUICK_N }, (_, i) => `<span class="sk" style="--w:${[104, 122, 96, 114, 130][i % 5]}px"></span>`).join('');
-const quickButtons = (picks) => `<p class="muted lbl">${T().popular}</p>` + picks.map(([c, r]) => `<button data-c="${c}" data-r="${r}"><img src="${img.champ(c)}" alt="">${esc(cname(c))}</button>`).join('');
+const quickLanes = (cell) => `<p class="muted lbl">${T().popular}</p><div class="ql">${ROLE_KEYS.map((r, i) => `<div class="ql-lane"><span class="ql-h"><img src="${ROLE_ICON(r)}" alt="">${T().roles[r]}</span>${cell(r, i)}</div>`).join('')}</div>`;
+const quickSkeleton = () => !S.lite ? quickLanes(() => '<span class="sk"></span>'.repeat(3)) : `<p class="muted lbl">${T().popular}</p>` + Array.from({ length: QUICK_N }, (_, i) => `<span class="sk" style="--w:${[104, 122, 96, 114, 130][i % 5]}px"></span>`).join('');
+const quickButton = ([c, r]) => `<button data-c="${c}" data-r="${r}"><img src="${img.champ(c)}" alt="">${esc(cname(c))}</button>`;
+const quickButtons = (picks) => !S.lite ? quickLanes((r) => picks.filter((p) => p[1] === r).map(quickButton).join('')) : `<p class="muted lbl">${T().popular}</p>` + picks.map(quickButton).join('');
 
 function renderEmpty() {
   S.build = null;
@@ -1261,6 +1270,13 @@ function renderBuild(b) {
   b.items.forEach((id, i) => steps.push({ id, when: i < coreCount ? t.core : t.then, changed: changedSlots.has(i) }));
   const total = steps.reduce((a, s) => a + (S.data.items[s.id]?.gold || 0), 0);
   const path = steps.map((s, i) => `${i ? chev : ''}<div class="step ${s.changed ? 'changed' : ''}"><div class="when">${s.when}</div>${itemEl(s.id, '', srcBadge(b, s.id))}<div class="label">${esc(iname(s.id))}</div><div class="gold">${num(S.data.items[s.id]?.gold)}g</div></div>`).join('');
+  // where your gold is when each item is finished: one segment per item, as wide as its price
+  let spent = 0;
+  const goldLine = S.lite || !total ? '' : `<div class="gold-line"><span class="gl-cap">${t.goldPath}</span><div class="gl-bar">${steps.map((s, i) => {
+    const g = S.data.items[s.id]?.gold || 0;
+    spent += g;
+    return `<span class="${s.when === t.then ? 'late' : ''}" style="flex-grow:${g}"><i></i><b>${i === steps.length - 1 ? `${num(spent)}g` : `${(spent / 1000).toFixed(1)}k`}</b></span>`;
+  }).join('')}</div></div>`;
   const consensusSwaps = (b.consensus?.changes || []).filter((c) => b.items[c.slot] === c.to).map((c) => `<div class="swap boots">${itemEl(c.from, 'old')}<span class="to" aria-hidden="true">➜</span>${itemEl(c.to)}<div><b>${esc(t.instead(iname(c.to), iname(c.from)))}</b><span>${esc(t.bestOf)} · ${esc(c.reason)}</span></div></div>`);
   const swaps = [
     ...consensusSwaps,
@@ -1326,8 +1342,8 @@ function renderBuild(b) {
         <section class="panel answer">
           <h3 class="panel-title">${t.finalBuild} <small>${b.styles?.length > 1 ? `${esc(b.styles.find((s) => s.id === b.style)?.name || '')} · ` : ''}${enemyCount ? esc(t.adaptedNote(enemyCount)) : t.metaNote}</small></h3>
           ${kaynPick}
-          <div class="build-path">${path}</div>
-          <div class="total">${t.total}: <b>${num(total)}g</b></div>
+          <div class="build-path"${S.lite ? '' : ` style="--n:${steps.length}"`}>${path}</div>
+          ${goldLine || `<div class="total">${t.total}: <b>${num(total)}g</b></div>`}
           ${swaps ? `<div class="swaps">${swaps}</div>` : enemyCount ? `<p class="note">${t.alreadyGood}</p>` : ''}
           ${extra}
         </section>
@@ -1336,7 +1352,6 @@ function renderBuild(b) {
         <section class="panel" id="skills">${renderSkills(b, null)}</section>
         <section class="panel"><h3 class="panel-title">${t.itemChoices} <small>${esc(t.itemChoicesSub)}</small></h3>${renderItemDetails(b)}</section>
         ${S.lite ? '' : renderCompare(b)}
-        ${prof && !S.lite ? renderProfile(prof) : ''}
       </div>
 
       <div class="col">
@@ -1344,6 +1359,7 @@ function renderBuild(b) {
         ${notes?.champion && !S.lite ? renderChanges(notes) : ''}
         ${S.lite ? '' : renderMatchups(b) + renderDuos(b)}
         ${renderTips(b, champ)}
+        ${prof && !S.lite ? renderProfile(prof) : ''}
       </div>
     </div>
     </div>`;
@@ -1458,7 +1474,7 @@ async function drawCounters(box, b, onPick, lookup = false) {
   box.dataset.key = view;
   let c = S.counterCache[key];
   if (!c) {
-    box.innerHTML = `<div class="layout"><div class="col"><div class="sk" style="height:420px"></div><div class="sk" style="height:520px"></div></div><div class="col"><div class="sk" style="height:420px"></div><div class="sk" style="height:300px"></div></div></div>`;
+    box.innerHTML = `<div class="layout${S.lite ? '' : ' ct-half'}"><div class="col"><div class="sk" style="height:420px"></div><div class="sk" style="height:520px"></div></div><div class="col"><div class="sk" style="height:420px"></div><div class="sk" style="height:300px"></div></div></div>`;
     try {
       c = await api(`/api/counters?champ=${encodeURIComponent(b.champion)}&role=${b.role}&tiers=${tiersKey()}`);
       if (!c.pending) S.counterCache[key] = c;
@@ -1477,7 +1493,7 @@ async function drawCounters(box, b, onPick, lookup = false) {
   if (!lane.length) { box.innerHTML = `<section class="panel"><p class="note">${t.ctEmpty}</p></section>`; return; }
   const cls = (d) => (d >= 1.5 ? 'good' : d <= -1.5 ? 'bad' : '');
   const row = (m, other) => `<button class="mu" data-counter="${m.champion}" data-role="${other ? m.role : b.role}" title="${esc(lookup ? t.lkOpen(cname(m.champion)) : t.ctPick)}">
-      <img src="${img.champ(m.champion)}" alt=""><span class="nm">${esc(cname(m.champion))}${other ? ` <img class="ln" src="${ROLE_ICON(m.role)}" alt="${esc(t.roles[m.role])}">` : ''}<small>${esc(t.gamesN(num(m.games)))}${other ? '' : ` · ${esc((lookup ? t.lkVsAvg : t.ctVsAvg)(m.d))}`}</small></span>
+      <img src="${img.champ(m.champion)}" alt=""><span class="nm">${esc(cname(m.champion))}${other ? ` <img class="ln" src="${ROLE_ICON(m.role)}" alt="${esc(t.roles[m.role])}">` : ''}<small>${esc(t.gamesN(num(m.games)))}${other ? '' : ` · ${esc((lookup ? t.lkVsAvg : t.ctVsAvg)(m.d))}`}</small></span>${listBar(other ? m.winRate : 50 + m.d)}
       <span class="v ${other ? wrClass(m.winRate) : cls(m.d)}">${m.winRate}%</span></button>`;
   const hard = [...lane].sort((x, y) => x.winRate - y.winRate).slice(0, 8);
   const easy = [...lane].sort((x, y) => y.winRate - x.winRate).slice(0, 8);
@@ -1485,7 +1501,7 @@ async function drawCounters(box, b, onPick, lookup = false) {
   const tr = (m) => `<button class="ct-row" data-counter="${m.champion}" data-role="${b.role}" title="${esc(lookup ? t.lkOpen(cname(m.champion)) : t.ctPick)}"><img src="${img.champ(m.champion)}" alt="" loading="lazy"><span class="nm">${esc(cname(m.champion))}</span><span class="wrc"><b class="${cls(m.d)}">${m.winRate}%</b>${wrBar(50 + m.d)}</span><span class="r muted">${num(m.games)}</span></button>`;
   const o = c.others || { best: [], worst: [] };
   box.innerHTML = `<p class="ct-note">${esc(t.ctNote(name, t.roles[b.role], c.avg))} <span class="muted">${esc(t.ctSource)}${c.tiers && tiersKey(c.tiers) !== tiersKey() ? ` · ${esc(tiersLabel(c.tiers))}` : ''}</span></p>
-    <div class="layout">
+    <div class="layout${S.lite ? '' : ' ct-half'}">
       <div class="col">
         <section class="panel"><h3 class="panel-title">${lookup ? esc(t.lkHard(name)) : t.ctHard}</h3><div class="mu-list">${hard.map((m) => row(m)).join('')}</div></section>
         <section class="panel">
@@ -2002,7 +2018,7 @@ function renderChanges(notes) {
 function renderMatchups(b) {
   const t = T();
   if (!b.bestMatchups.length) return '';
-  const row = (m) => `<button class="mu" data-lane="${m.champion}" title="${esc(t.setLane)}"><img src="${img.champ(m.champion)}" alt=""><span class="nm">${esc(cname(m.champion))}<small>${esc(t.gamesN(num(m.games)))}</small></span><span class="v ${wrClass(m.winRate)}">${m.winRate}%</span></button>`;
+  const row = (m) => `<button class="mu" data-lane="${m.champion}" title="${esc(t.setLane)}"><img src="${img.champ(m.champion)}" alt=""><span class="nm">${esc(cname(m.champion))}<small>${esc(t.gamesN(num(m.games)))}</small></span>${listBar(m.winRate)}<span class="v ${wrClass(m.winRate)}">${m.winRate}%</span></button>`;
   return `<section class="panel">
     <h3 class="panel-title">${t.matchups} ${b.matchupTiers && tiersKey(b.matchupTiers) !== tiersKey(b.tiers) ? `<small>${esc(tiersLabel(b.matchupTiers))}</small>` : ''}</h3>
     <div class="sub-title">${t.easiest}</div><div class="mu-list">${b.bestMatchups.map(row).join('')}</div>
@@ -2015,7 +2031,7 @@ function renderDuos(b) {
   const t = T();
   const d = b.duos;
   if (!d?.best?.length || !d.partnerRole) return '';
-  const row = (m) => `<button class="mu" data-champ="${m.champion}"><img src="${img.champ(m.champion)}" alt=""><span class="nm">${esc(cname(m.champion))}<small>${esc(t.gamesN(num(m.games)))}</small></span><span class="v ${wrClass(m.winRate)}">${m.winRate}%</span></button>`;
+  const row = (m) => `<button class="mu" data-champ="${m.champion}"><img src="${img.champ(m.champion)}" alt=""><span class="nm">${esc(cname(m.champion))}<small>${esc(t.gamesN(num(m.games)))}</small></span>${listBar(m.winRate)}<span class="v ${wrClass(m.winRate)}">${m.winRate}%</span></button>`;
   return `<section class="panel">
     <h3 class="panel-title">${esc(t.teammates(t.roles[d.partnerRole]))}</h3>
     <div class="mu-list">${d.best.map(row).join('')}</div>
@@ -2048,6 +2064,7 @@ function renderTips(b, champ) {
 
 // ---------------------------------------------------------------- tier list
 // Sortable columns. One click: best first (A-Z for names). Again: reversed. Third click: back to the tier order.
+const tierCls = (x) => (x === 'S+' ? 'Sp' : x);
 const TIER_RANK = { 'S+': 0, S: 1, A: 2, B: 3, C: 4, D: 5 };
 const TIER_COLS = [
   { key: 'tier', cls: '', get: (r) => -(TIER_RANK[r.tier] ?? 9) },
@@ -2092,12 +2109,18 @@ async function renderTier(resort = false) {
   $('#tierRoles').innerHTML = ROLE_KEYS.map((r) => `<button role="radio" aria-checked="${S.tierRole === r}" data-r="${r}"><img src="${ROLE_ICON(r)}" alt="">${t.roles[r]}</button>`).join('');
   $$('#tierRoles button').forEach((b) => b.addEventListener('click', () => { S.tierRole = b.dataset.r; renderTier(); }));
   const rank = tiersKey();
+  const top = $('#tierTop');
+  top.hidden = S.lite;
+  if (S.lite) top.innerHTML = '';
+  const topHead = `<h3 class="side-head">${esc(t.tierTop(t.roles[S.tierRole]))}</h3>`;
   if (!S.tierCache[rank]) {
+    if (!S.lite) top.innerHTML = `${topHead}<div class="tt-row">${'<span class="sk"></span>'.repeat(5)}</div>`;
     $('#tierTable').innerHTML = tierHead(t) + tierSkeleton(read('tierRows', {})[S.tierRole] || 30);
     try {
       const tl = await api(`/api/tierlist?tiers=${rank}`);
       S.tierCache[rank] = tl;
     } catch (e) {
+      top.hidden = true;
       $('#tierTable').innerHTML = `<div class="error">${esc(e.message)}<button class="btn" id="retryTier">${t.retry}</button></div>`;
       $('#retryTier').onclick = () => renderTier();
       return;
@@ -2108,10 +2131,14 @@ async function renderTier(resort = false) {
   const changed = new Set(tl.changed || []);
   $('#tierSub').textContent = t.tierSub(tl.patch, tiersLabel(tl.tiers));
   const rows = sortTierRows(tl.roles[S.tierRole] || []);
+  const best = S.lite ? [] : (tl.roles[S.tierRole] || []).slice(0, 5); // always the tier order, whatever the table is sorted by
+  top.hidden = !best.length;
+  if (best.length && !resort) top.innerHTML = `${topHead}<div class="tt-row">${best.map((r) => `<button class="tt-card" data-id="${r.champion}" aria-label="${esc(`${cname(r.champion)}, tier ${r.tier}, ${t.winRate} ${r.winRate}%`)}"><span class="tt-art" style="background-image:url(${img.loading(r.champion)})"></span><span class="tier ${tierCls(r.tier)}">${r.tier}</span><span class="nm">${esc(cname(r.champion))}</span><span class="wr ${wrClass(r.winRate)}">${r.winRate}%</span></button>`).join('')}</div>`;
+  const grouped = !S.lite && (!S.tierSort.key || S.tierSort.key === 'tier');
   localStorage.setItem('tierRows', JSON.stringify({ ...read('tierRows', {}), [S.tierRole]: rows.length }));
   $('#tierTable').innerHTML = rows.length
     ? tierHead(t) +
-      rows.map((r) => `<div class="trow" role="button" tabindex="0" data-id="${r.champion}"><span class="tier ${r.tier === 'S+' ? 'Sp' : r.tier}">${r.tier}</span><img loading="lazy" src="${img.champ(r.champion)}" alt=""><span class="cn">${esc(cname(r.champion))}${changed.has(r.champion) ? `<span class="chg">${esc(t.changedTag(''))}</span>` : ''}</span><span class="wrc"><b class="${wrClass(r.winRate)}">${r.winRate}%</b>${wrBar(r.winRate)}</span><span class="r hide-sm">${r.pickRate}%</span><span class="r hide-sm">${r.banRate}%</span><span class="r hide-sm muted">${num(r.games)}</span></div>`).join('')
+      rows.map((r, i) => `<div class="trow${grouped && i && rows[i - 1].tier !== r.tier ? ' brk' : ''}" role="button" tabindex="0" data-id="${r.champion}"><span class="tier ${tierCls(r.tier)}">${r.tier}</span><img loading="lazy" src="${img.champ(r.champion)}" alt=""><span class="cn">${esc(cname(r.champion))}${changed.has(r.champion) ? `<span class="chg">${S.lite ? esc(t.changedTag('')) : t.changedNow}</span>` : ''}</span><span class="wrc"><b class="${wrClass(r.winRate)}">${r.winRate}%</b>${wrBar(r.winRate, 5)}</span><span class="r hide-sm">${r.pickRate}%</span><span class="r hide-sm">${r.banRate}%</span><span class="r hide-sm muted">${num(r.games)}</span></div>`).join('')
     : `<p class="note">${t.tierEmpty}</p>`;
   if (!resort) {
     stagger($$('#tierTable .trow'), 24);
@@ -2124,8 +2151,9 @@ async function renderTier(resort = false) {
     renderTier(true);
     $(`#tierTable .th-sort[data-sort="${k}"]`)?.focus();
   }));
-  $$('#tierTable .trow[data-id]').forEach((el) => {
+  $$('#tierTable .trow[data-id], #tierTop [data-id]').forEach((el) => {
     const go = () => { S.me = el.dataset.id; S.role = S.tierRole; for (const [k, c] of Object.entries(S.enemies)) if (c === S.me) delete S.enemies[k]; save(); renderDraft('me'); loadBuild(); showView('build'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    if (el.tagName === 'BUTTON') { el.onclick = go; return; } // the five cards outlive a re-sort: one handler each
     el.addEventListener('click', go);
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
@@ -2153,7 +2181,7 @@ async function renderPatch() {
   ];
   $('#patchBody').innerHTML = ['buff', 'nerf', 'adjust'].map((kind) => {
     const list = cards.filter(([k]) => (k || 'adjust') === kind);
-    return list.length ? `<section class="patch-kind" aria-labelledby="patch-${kind}"><h3 class="panel-title" id="patch-${kind}">${t.patchKinds[kind]} <small>${list.length}</small></h3><div class="patch-grid">${list.map(([, html]) => html).join('')}</div></section>` : '';
+    return list.length ? `<section class="patch-kind ${kind}" aria-labelledby="patch-${kind}"><h3 class="panel-title" id="patch-${kind}">${t.patchKinds[kind]} <small>${list.length}</small></h3><div class="patch-grid">${list.map(([, html]) => html).join('')}</div></section>` : '';
   }).join('');
   keepH('patch', $('#patchBody'));
   $$('#patchBody [data-open]').forEach((b) => b.addEventListener('click', () => { S.me = b.dataset.open; S.role = ''; save(); renderDraft('me'); loadBuild(); showView('build'); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
@@ -2225,13 +2253,14 @@ async function renderGames(forceSync) {
   const gameCard = (x) => {
     const m = x.metrics;
     const date = new Date(x.created).toLocaleDateString(S.lang === 'ro' ? 'ro-RO' : 'en-US', { day: 'numeric', month: 'short' });
-    if (x.remake) return `<div class="game remake"><img src="${img.champ(x.champ)}" alt=""><div><div class="line1">${esc(cname(x.champ))} · ${t.remake}</div><div class="line2">${esc(x.queue)} · ${date} · ${t.duration(x.minutes)} · ${t.remakeNote}</div></div></div>`;
+    const when = S.lite ? date : new Date(x.created).toLocaleTimeString(S.lang === 'ro' ? 'ro-RO' : 'en-US', { hour: '2-digit', minute: '2-digit', hour12: false }); // the day is the heading above
+    if (x.remake) return `<div class="game remake"><img src="${img.champ(x.champ)}" alt=""><div><div class="line1">${esc(cname(x.champ))} · ${t.remake}</div><div class="line2">${esc(x.queue)} · ${when} · ${t.duration(x.minutes)} · ${t.remakeNote}</div></div></div>`;
     const board = x.players.slice().sort((a, b) => a.team - b.team || b.impact - a.impact).map((p) => `<tr class="t${p.team} ${p.me ? 'me' : ''}"><td><img src="${img.champ(p.champ)}" alt=""> ${esc(cname(p.champ))}</td><td class="muted">${esc((p.name || '').split('#')[0])}</td><td>${p.k}/${p.d}/${p.a}</td><td>${p.cs}</td><td>${num(p.dmg)}</td><td><div class="bar"><i style="width:${p.impact}%"></i></div></td><td><b>${p.impact}</b> <span class="muted">#${p.place}</span></td></tr>`).join('');
     return `<details class="game ${x.win ? 'win' : ''}" ${x === latest ? 'open' : ''}>
       <summary>
         <img class="c" src="${img.champ(x.champ)}" alt="">
-        <div><div class="line1">${esc(cname(x.champ))} · ${x.win ? t.win : t.loss}</div><div class="line2">${esc(x.queue)} · ${date} · ${t.duration(x.minutes)}${x.pos ? ` · ${t.roles[x.pos]}` : ''}${x.opponent ? ` · ${esc(t.vsOpp(cname(x.opponent.champ)))}` : ''}</div>${x.coach.headline ? `<div class="line3">${esc(x.coach.headline)}</div>` : ''}</div>
-        <div class="kda">${x.k}/${x.d}/${x.a}<small>${m.kda} KDA · ${m.csm} CS/min</small></div>
+        <div><div class="line1">${esc(cname(x.champ))} · ${x.win ? t.win : t.loss}</div><div class="line2">${esc(x.queue)} · ${when} · ${t.duration(x.minutes)}${x.pos ? ` · ${t.roles[x.pos]}` : ''}${x.opponent ? ` · ${esc(t.vsOpp(cname(x.opponent.champ)))}` : ''}</div>${x.coach.headline ? `<div class="line3">${esc(x.coach.headline)}</div>` : ''}</div>
+        ${S.lite ? '' : `<div class="g-items" aria-hidden="true">${x.items.filter(Boolean).map((id) => `<img loading="lazy" src="${img.item(id)}" alt="">`).join('')}</div>`}<div class="kda">${x.k}/${x.d}/${x.a}<small>${m.kda} KDA · ${m.csm} CS/min</small></div>
         <div class="impact-wrap">${ring(x.impact)}<small>${t.place(x.place)}</small></div>
       </summary>
       <div class="game-body">
@@ -2243,13 +2272,26 @@ async function renderGames(forceSync) {
       </div>
     </details>`;
   };
+  const byDay = () => {
+    const days = [];
+    for (const x of g.games) {
+      const key = new Date(x.created).toDateString();
+      if (days.at(-1)?.key !== key) days.push({ key, games: [] });
+      days.at(-1).games.push(x);
+    }
+    return days.map((d) => {
+      const played = d.games.filter((x) => !x.remake), won = played.filter((x) => x.win).length;
+      const name = new Date(d.games[0].created).toLocaleDateString(S.lang === 'ro' ? 'ro-RO' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+      return `<section class="day"><h3 class="day-h">${esc(name)} ${played.length ? `<small>${t.dayRecord(won, played.length - won)}</small>` : ''}</h3>${d.games.map(gameCard).join('')}</section>`;
+    }).join('');
+  };
   body.innerHTML = `${head}
     <div class="kpis">
       ${kpi(s.games, t.gamesPlayed)}${kpi(`${s.winRate}%`, t.winRate, s.winRate >= 52 ? 'good' : s.winRate < 48 ? 'bad' : '')}${kpi(s.impact, t.avgImpact)}${kpi(s.kda, 'KDA')}
       ${kpi(s.csm, t.csPerMin)}${kpi(s.visionPm, t.visionPm)}${kpi(`${s.kp}%`, t.kpShort)}${kpi(s.mvp, t.mvps)}
     </div>
     <div class="games-layout">
-      <div>${g.games.map(gameCard).join('')}</div>
+      <div>${S.lite ? g.games.map(gameCard).join('') : byDay()}</div>
       <div class="col">
         <section class="panel"><h3 class="panel-title">${t.impactTrend}</h3><div class="trend">${s.trend.map((x) => `<i class="${x.win ? 'w' : ''}" style="height:${Math.max(6, x.impact)}%" title="${esc(cname(x.champ))}: ${x.impact}"></i>`).join('')}</div></section>
         <section class="panel"><h3 class="panel-title">${t.patterns} <small>${t.patternsSub}</small></h3>${s.patterns.length ? `<ul class="patterns">${s.patterns.map((p) => `<li>${p.champ ? `<img src="${img.champ(p.champ)}" alt="">` : ''}<div><b>${esc(p.title)}</b><span>${esc(p.text)}</span></div></li>`).join('')}</ul>` : `<p class="note" style="margin:0">${t.noPatterns}</p>`}</section>

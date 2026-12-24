@@ -45,7 +45,7 @@
   --rail: 88px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --out: cubic-bezier(0.16, 1, 0.3, 1);
-  --spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --spring: cubic-bezier(0.2, 0.8, 0.2, 1); /* no overshoot (ui-taste): the name stays, the bounce is gone */
   --entr: cubic-bezier(0.22, 1, 0.36, 1); /* ui-taste entrance curve: no overshoot */
   /* legacy names still used inline by app.js */
   --night-2: var(--panel); --night-3: var(--raise); --night-4: var(--raise-2); --edge: var(--line); --edge-2: var(--line-2);
@@ -966,6 +966,207 @@ footer p { margin: 4px 0; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.35s; }
 html.idle *, html.idle *::before, html.idle *::after { animation-play-state: paused !important; }
 
+/* ---------------------------------------------------------------- full mode
+   Everything the normal look adds on top of the shared rules above. Light mode (Settings) never sees this
+   block: it is scoped to html:not(.lite), and :where() keeps each rule at its plain weight, so the responsive
+   rules below still win. Depth is three solid steps: page, sheet, card. */
+:where(html:not(.lite)) {
+  --sheet: #0f1623;
+  --sheet-line: rgba(222, 230, 255, 0.08);
+
+  /* ---- sheets: every section sits on its own surface, titled in the banner's voice */
+  .layout { grid-template-columns: minmax(0, 1fr) 384px; gap: 20px; }
+  .col { gap: 20px; }
+  .panel { padding: 24px 26px 26px; border-top: 0; border-radius: 18px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--sheet-line); }
+  .panel-title { align-items: baseline; gap: 4px 14px; margin: 0 0 20px; font: 800 27px/1 var(--display); letter-spacing: 0.01em; text-transform: uppercase; }
+  .panel-title small { font: 500 13.5px/1.35 var(--sans); text-transform: none; }
+  .panel.answer { padding: 28px 28px 26px; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 11%, var(--panel)), var(--panel) 190px); }
+  .panel.answer .panel-title { margin-bottom: 26px; font-size: 34px; }
+  .rule { margin: 24px 0; }
+  .faces img { border-color: var(--sheet); }
+  .agree .ring { background: radial-gradient(closest-side, var(--sheet) 78%, transparent 80% 100%), conic-gradient(var(--teal) calc(var(--p) * 1%), var(--raise-2) 0); }
+
+  /* ---- rail: the marker slides, icons stay put */
+  .tab-ink { transition: transform 240ms var(--ease); }
+  .brand:hover .mark, .rail-btn:hover svg { transform: none; }
+
+  /* ---- lineup */
+  /* Riot's loading art has a frame painted on its edge: crop it, and keep the art out from under the border */
+  .card-slot:not(.empty) { background-size: 107% auto; background-clip: padding-box; }
+  .versus { font: 800 30px/1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
+
+  /* ---- banner: one unbroken rule over the scoreline and the source note */
+  .hero { min-height: 400px; column-gap: 0; }
+  .hero .name { margin-top: 16px; }
+  .hero .scoreline { align-self: stretch; align-items: center; padding-top: 18px; }
+  .hero .meta { padding: 18px 0 0 24px; }
+  .hero .score b { font-size: 42px; }
+  .hero .score.rank b { font-size: 16px; }
+  .view-tabs { margin-bottom: 20px; }
+
+  /* ---- ways to build */
+  .style-card { border-color: var(--line); }
+  .style-card[aria-checked='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--panel)); }
+
+  /* ---- the build: the track runs from the first item to the last, core solid, the rest lighter */
+  .build-path { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); grid-template-rows: repeat(4, auto); gap: 0; }
+  .build-path::before { left: calc(50% / var(--n, 6)); right: calc(50% / var(--n, 6)); top: 64px; height: 3px; }
+  .step { width: auto; display: grid; grid-row: span 4; grid-template-rows: subgrid; } /* prices stay on one line under one- and two-line names */
+  .step .item { width: 74px; height: 74px; }
+  .step .label { margin-top: 12px; font-size: 14px; }
+  .step .gold { font-size: 13px; }
+  .changed .item, .item.changed { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--teal); }
+
+  .gold-line { margin-top: 26px; }
+  .gl-cap { display: block; margin-bottom: 9px; font-size: 13px; color: var(--ink-3); }
+  .gl-bar { display: flex; gap: 3px; }
+  .gl-bar span { flex: 1 1 0; min-width: 0; text-align: right; }
+  .gl-bar i { display: block; height: 7px; border-radius: 2px; background: var(--accent); }
+  .gl-bar .late i { background: color-mix(in srgb, var(--accent) 42%, var(--raise-2)); }
+  .gl-bar span:first-child i { border-radius: 7px 2px 2px 7px; }
+  .gl-bar span:last-child i { border-radius: 2px 7px 7px 2px; }
+  .gl-bar b { display: block; margin-top: 6px; font: 600 12.5px/1.2 var(--sans); color: var(--ink-2); white-space: nowrap; }
+  .gl-bar b { display: flex; justify-content: flex-end; } /* a label wider than its segment grows to the left, never off the edge */
+  .gl-bar span:last-child b { color: var(--ink); font-weight: 700; }
+
+  /* ---- win rate: from 50% out, right is winning, left is losing */
+  .wr-bar.dv { color: var(--ink-3); background: var(--raise); overflow: visible; }
+  .wr-bar.dv.good { color: var(--good); }
+  .wr-bar.dv.bad { color: var(--bad); }
+  .wr-bar.dv i { left: 50%; background: currentColor; border-radius: 0 4px 4px 0; }
+  .wr-bar.dv i.dn { left: auto; right: 50%; border-radius: 4px 0 0 4px; }
+  .wr-bar.dv::after { top: -3px; bottom: -3px; margin-left: -0.5px; background: var(--ink-2); opacity: 0.7; }
+
+  .mu { grid-template-columns: 38px minmax(0, 1fr) 72px 50px; gap: 12px; padding: 7px 10px; margin: 0 -10px; }
+  .mu img { width: 38px; height: 38px; border-radius: 10px; }
+  .mu .nm .ln { width: 14px; height: 14px; border-radius: 0; }
+  .mu .wr-bar { height: 5px; margin: 0; }
+  .mu .v { text-align: right; }
+  .mu:not(:has(.wr-bar)) { grid-template-columns: 38px minmax(0, 1fr) 50px; } /* your own champions: a handful of games is no trend */
+
+  /* ---- runes: each tree on its own card */
+  .rune-tabs { background: var(--bg); }
+  .rune-pages { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .rune-pages > div { padding: 18px 16px 20px; border-radius: 14px; background: var(--panel); }
+  .rune-row { gap: 16px; margin-bottom: 14px; }
+  .rune { width: 42px; height: 42px; }
+  .rune-row.key { align-items: center; min-height: 66px; }
+  .rune-row.key .rune.on { box-shadow: 0 0 0 2px var(--accent); }
+  .compare ~ .opt-col { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 20px; }
+  .hints { padding: 12px 16px 12px 34px; border-left: 0; border-radius: 12px; background: var(--teal-soft); }
+
+  /* ---- skills: the order reads as a path of filled cells */
+  .cell { height: 30px; background: rgba(222, 230, 255, 0.025); }
+  .cell:not(.on)::before { display: none; }
+  .cell.on { background: color-mix(in srgb, var(--accent) 24%, var(--raise)); box-shadow: none; }
+  .cell.on.R { background: var(--accent); }
+
+  /* ---- counters: two equal halves, hardest facing easiest */
+  .ct-half { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ct-half .mu { grid-template-columns: 38px minmax(0, 1fr) 110px 50px; }
+  .ct-half .note { margin: -8px 0 12px; }
+  .ct-table { max-height: 730px; margin: 0 -10px; }
+  .ct-row { grid-template-columns: 36px minmax(0, 1fr) 150px 70px; gap: 12px; padding: 7px 10px; border-bottom: 0; border-radius: 10px; }
+  .ct-row img { width: 36px; height: 36px; }
+  .lookup-head { gap: 10px 18px; margin-bottom: 20px; }
+  .lookup-head img { width: 72px; height: 72px; border-radius: 18px; }
+  .lookup-head h3 { font-size: 52px; line-height: 0.9; }
+
+  /* ---- tier list */
+  .page-title { font-size: clamp(48px, 5.6vw, 76px); }
+  .tier-top { margin-bottom: 28px; }
+  .tier-top[hidden] { display: none; }
+  .tier-top .side-head { margin: 0 0 6px; }
+  .tt-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .tt-row > * { aspect-ratio: 5 / 4; border-radius: 14px; }
+  .tt-card { position: relative; min-width: 0; padding: 0; border: 1px solid var(--line-2); overflow: hidden; background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; transition: transform 120ms var(--ease), border-color 120ms var(--ease); }
+  .tt-art { position: absolute; inset: 0; background: center 11% / 107% auto no-repeat; transition: transform 400ms var(--ease); }
+  .tt-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, rgba(7, 10, 17, 0.94) 100%); }
+  .tt-card .tier { position: absolute; z-index: 1; left: 10px; top: 10px; }
+  .tt-card .nm { position: absolute; z-index: 1; left: 14px; right: 76px; bottom: 13px; font: 600 16px/1.15 var(--sans); overflow-wrap: anywhere; }
+  .tt-card .wr { position: absolute; z-index: 1; right: 14px; bottom: 11px; font: 800 26px/1 var(--display); }
+  .tt-card:active { transform: scale(0.985); transition-duration: 90ms; }
+  .tier-table { padding: 8px 12px 12px; border-top: 0; border-radius: 18px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--sheet-line); }
+  .trow { padding: 8px 12px; border-bottom: 0; border-radius: 10px; }
+  .trow.head { padding-block: 10px; }
+  .trow.brk { position: relative; margin-top: 21px; }
+  .trow.brk::before { content: ''; position: absolute; left: 12px; right: 12px; top: -11px; height: 1px; background: var(--line-2); }
+  .trow:not(.head):hover { background: var(--panel); }
+  .tier.D { background: #94a0b8; }
+  .chg { color: var(--ink-2); }
+
+  /* ---- patch notes: buffs green, nerfs red, columns pack without gaps */
+  .patch-kind > .panel-title { margin-bottom: 16px; font-size: 34px; }
+  .patch-kind.buff > .panel-title { color: var(--good); }
+  .patch-kind.nerf > .panel-title { color: var(--bad); }
+  .patch-grid { display: block; columns: 3 340px; column-gap: 16px; }
+  .patch-card { break-inside: avoid; margin-bottom: 16px; padding: 20px 20px 22px; }
+  .patch-card .head b { min-width: 0; font-size: 18px; line-height: 1.2; }
+  .patch-card .head .btn { flex: none; }
+  .context { padding-left: 0; border-left: 0; font-style: normal; line-height: 1.55; color: var(--ink-2); }
+  .changes .grp { margin-top: 16px; }
+  .changes li { font-size: 13.5px; line-height: 1.5; margin: 4px 0; }
+
+  /* ---- my games: one stat sheet, then a list per day */
+  .kpis { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; padding: 20px 8px; border-radius: 18px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--sheet-line); }
+  .kpi { padding: 2px 18px; border-top: 0; border-left: 1px solid var(--line); }
+  .kpi:first-child { border-left: 0; }
+  .kpi b { font-size: 38px; }
+  .kpi span { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.25; }
+  .games-layout { grid-template-columns: minmax(0, 1fr) 372px; }
+  .day + .day { margin-top: 26px; }
+  .day-h { display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px; font: 600 15px/1.3 var(--sans); }
+  .day-h small { font: 500 13.5px var(--sans); color: var(--ink-3); }
+  .game { margin-bottom: 8px; background: var(--sheet); }
+  .game > summary { grid-template-columns: 52px minmax(0, 1fr) 194px 136px 58px; gap: 14px; }
+  .game > summary:hover { background: var(--panel); }
+  .g-items { display: flex; gap: 2px; }
+  .g-items img { width: 26px; height: 26px; border-radius: 6px; }
+  .goal { margin-top: 16px; padding: 12px 16px; border-left: 0; border-radius: 12px; background: var(--teal-soft); }
+  .patterns span, .moment span, .goal, .context, .tips li, .pl-point p { text-wrap: pretty; }
+  .patterns span, .moment span { display: block; }
+  .impact { background: radial-gradient(closest-side, var(--sheet) 76%, transparent 78% 100%), conic-gradient(var(--c, var(--accent)) calc(var(--p) * 1%), var(--raise-2) 0); }
+  .trend { height: 104px; margin-top: 0; }
+
+  /* ---- first screen: this patch's picks, a column per lane under the lane cards */
+  .empty-state { padding: 26px 0 12px; }
+  .empty-state h2, .empty-state h3 { margin-bottom: 12px; font-size: clamp(44px, 5vw, 68px); }
+  .empty-state > div { width: 100%; }
+  .empty-state p { margin-bottom: 14px; font-size: 16px; }
+  .quick { display: block; max-width: none; }
+  .quick .lbl { margin: 0 0 12px; font-size: 14px; }
+  .ql { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .ql-lane { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 12px 12px; border-radius: 14px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--sheet-line); }
+  .ql-h { display: flex; align-items: center; gap: 8px; padding: 0 4px 4px; font: 600 14px/1.2 var(--sans); color: var(--ink-2); }
+  .ql-h img { width: 18px; height: 18px; border-radius: 0; }
+  .quick button { gap: 12px; min-width: 0; padding: 5px; border-color: transparent; border-radius: 11px; background: none; color: var(--ink); text-align: left; transition: background 120ms var(--ease), transform 90ms var(--ease); }
+  .quick button img { flex: none; width: 44px; height: 44px; border-radius: 10px; }
+  .quick button:hover { transform: none; border-color: transparent; background: var(--raise); }
+  .quick button:active { transform: scale(0.985); }
+  .quick .sk { width: auto; height: 56px; border-radius: 11px; }
+
+  /* ---- champion picker: search and close on one line, filters under them */
+  #picker .picker-head { gap: 12px 10px; }
+  #search { order: 1; flex: 1 1 calc(100% - 64px); }
+  #pickerClose { order: 2; width: 46px; height: 46px; padding: 0; justify-content: center; }
+  #roleFilters { order: 3; }
+  #classFilters { order: 4; }
+  .chips button { min-height: 34px; }
+  .champ.taken { opacity: 0.3; }
+  .champ.taken img { filter: grayscale(1); }
+
+  .dlg-title { font: 800 28px/1 var(--display); letter-spacing: 0.01em; text-transform: uppercase; }
+  .pl-wr b { font-size: 46px; }
+  .plan-body { padding-top: 26px; }
+  footer { color: #7f899f; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tt-card:hover { transform: translateY(-2px); border-color: var(--ink-3); transition-duration: 150ms; }
+    .tt-card:hover .tt-art { transform: scale(1.03); transition-duration: 600ms; }
+    .tt-card:active { transform: scale(0.985); transition-duration: 90ms; }
+  }
+}
+
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 1180px) {
   .layout, .games-layout { grid-template-columns: minmax(0, 1fr); }
@@ -1050,6 +1251,90 @@ html.idle *, html.idle *::before, html.idle *::after { animation-play-state: pau
   .trow .tier { width: 32px; }
   .trow.sk-row .sk.img { width: 32px; height: 32px; }
 }
+/* full mode at narrow widths */
+:where(html:not(.lite)) {
+  /* bars that point left also grow from the middle */
+  #result.enter .wr-bar i.dn, #tierTable.enter .wr-bar i.dn { transform-origin: right center; }
+  @media (max-width: 1180px) {
+    .layout, .games-layout { grid-template-columns: minmax(0, 1fr); }
+    .ct-half { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero .scoreline { gap: 14px 24px; }
+    .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 20px; }
+    .kpi:nth-child(5) { border-left: 0; }
+  }
+  @media (min-width: 981px) and (max-width: 1180px) { /* lane cards are still in a row here, but too narrow for the arrow */
+    .lc-go { display: none; }
+    .lane-card > .lc-face { width: 54px; padding-right: 2px; }
+    .lane-card > .lc-open { gap: 8px; padding: 8px 4px; }
+    .lc-text b { font-size: 13px; }
+    .lc-text small { font-size: 12px; white-space: nowrap; }
+  }
+  @media (max-width: 1000px) {
+    .g-items { display: none; }
+    .game > summary { grid-template-columns: 52px minmax(0, 1fr) auto auto; }
+  }
+  @media (max-width: 760px) {
+    .panel, .panel.answer { padding: 20px 16px; border-radius: 16px; }
+    .panel-title { font-size: 25px; }
+    .panel.answer .panel-title, .patch-kind > .panel-title { font-size: 29px; }
+    .hero { min-height: 0; }
+    .hero .meta { padding: 0; }
+    .hero .scoreline { gap: 14px 20px; }
+    .hero .score { flex-direction: column; align-items: flex-start; gap: 3px; padding: 0; }
+    .hero .score.rank { flex-direction: row; align-items: center; gap: 8px; }
+    .hero .score b { font-size: 34px; }
+    /* three across, two rows: the track only makes sense on one line */
+    .build-path { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 6px; grid-template-rows: none; }
+    .step { padding-bottom: 18px; }
+    .ct-half { grid-template-columns: minmax(0, 1fr); }
+    .ct-half .mu { grid-template-columns: 38px minmax(0, 1fr) 72px 50px; }
+    .step .item { width: 62px; height: 62px; }
+    .step .label { font-size: 13px; }
+    .gl-bar span:not(:last-child) b { visibility: hidden; }
+    .swap { grid-template-columns: auto auto 1fr; }
+    .swap > div:last-child { grid-column: 1 / -1; }
+    .rune-pages { grid-template-columns: minmax(0, 1fr); }
+    #tierRoles, #lookupRoles:not([hidden]) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
+    #tierRoles button, #lookupRoles button { flex-direction: column; justify-content: center; gap: 3px; min-height: 48px; padding: 6px 2px; font-size: 12px; }
+    .tt-row { gap: 6px; }
+    .tt-row > * { aspect-ratio: 3 / 5; border-radius: 12px; }
+    .tt-art { background-position: center top; background-size: cover; }
+    .tt-card .tier { left: 5px; top: 5px; width: 28px; height: 22px; font-size: 12px; }
+    .tt-card .nm { left: 6px; right: 4px; bottom: 28px; font-size: 11.5px; }
+    .tt-card .wr { left: 6px; right: auto; bottom: 8px; font-size: 18px; }
+    .tier-table { padding: 6px 4px 8px; }
+    .trow { padding: 8px 6px; }
+    .kpi { padding: 2px 10px; }
+    .kpi b { font-size: 30px; }
+    .game > summary { grid-template-columns: 44px minmax(0, 1fr) auto; }
+    .patch-grid { columns: 1; }
+    .empty-state { padding-top: 28px; }
+    .empty-state h2, .empty-state h3 { font-size: min(38px, 10.2vw); } /* one line in the fallback font too, so nothing moves when the web font lands */
+    .ql { grid-template-columns: minmax(0, 1fr); }
+    .ql-lane { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ql-h { grid-column: 1 / -1; }
+    .quick button { flex-direction: column; gap: 6px; font-size: 13px; text-align: center; }
+    .quick .sk { height: 82px; }
+    .lookup-head h3 { font-size: 38px; }
+    .lookup-head img { width: 56px; height: 56px; border-radius: 14px; }
+    #picker .picker-head { padding: 12px; }
+    #search { min-width: 0; }
+    #classFilters { padding-left: 0; border-left: 0; }
+  }
+  @media (max-width: 360px) {
+    .build-path { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 400px) {
+    .mu { grid-template-columns: 38px minmax(0, 1fr) 46px 50px; gap: 10px; }
+    .trow { padding: 8px 2px; }
+    .tt-card .nm { left: 5px; right: 2px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; padding: 16px 6px; }
+    .kpi:nth-child(odd) { border-left: 0; }
+    .rune-tabs button { grid-template-columns: 22px minmax(0, 1fr) 3.4em; }
+    .rune-tabs button small:last-child { display: none; }
+  }
+}
+
 /* ---------------------------------------------------------------- light mode (Settings)
    For playing with the app open on the same graphics chip: nothing moves, nothing is blended over art, the
    web fonts are not downloaded, and the page only has what you read during a game. */

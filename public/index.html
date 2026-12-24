@@ -88,7 +88,7 @@
       </section>
       <!-- The first paint already has #result at its final size: app.js saves the placeholder for your
            stored state and language (localStorage "shell"); the very first visit uses this English one. -->
-      <div id="result" aria-live="polite"><div class="empty-state"><div><h2>Who are you playing?</h2><p>Pick your champion to get the strongest build in the current meta. Add the enemy team and it adapts to your game.</p><div class="quick" id="quick"><p class="muted lbl">Popular right now</p><span class="sk" style="--w:104px"></span><span class="sk" style="--w:122px"></span><span class="sk" style="--w:96px"></span><span class="sk" style="--w:114px"></span><span class="sk" style="--w:130px"></span><span class="sk" style="--w:104px"></span><span class="sk" style="--w:122px"></span><span class="sk" style="--w:96px"></span><span class="sk" style="--w:114px"></span><span class="sk" style="--w:130px"></span><span class="sk" style="--w:104px"></span><span class="sk" style="--w:122px"></span><span class="sk" style="--w:96px"></span><span class="sk" style="--w:114px"></span><span class="sk" style="--w:130px"></span></div></div></div></div>
+      <div id="result" aria-live="polite"><div class="empty-state"><div><h2>Who are you playing?</h2><p>Pick your champion to get the strongest build in the current meta. Add the enemy team and it adapts to your game.</p><div class="quick" id="quick"><p class="muted lbl">Popular right now</p><div class="ql"><div class="ql-lane"><span class="ql-h"><img src="https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-top.png" alt="">Top</span><span class="sk"></span><span class="sk"></span><span class="sk"></span></div><div class="ql-lane"><span class="ql-h"><img src="https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-jungle.png" alt="">Jungle</span><span class="sk"></span><span class="sk"></span><span class="sk"></span></div><div class="ql-lane"><span class="ql-h"><img src="https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-middle.png" alt="">Mid</span><span class="sk"></span><span class="sk"></span><span class="sk"></span></div><div class="ql-lane"><span class="ql-h"><img src="https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-bottom.png" alt="">ADC</span><span class="sk"></span><span class="sk"></span><span class="sk"></span></div><div class="ql-lane"><span class="ql-h"><img src="https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-utility.png" alt="">Support</span><span class="sk"></span><span class="sk"></span><span class="sk"></span></div></div></div></div></div></div>
       <script>{ const s = localStorage.getItem('shell'); if (s) document.getElementById('result').innerHTML = s; }</script>
     </section>
 
@@ -100,6 +100,7 @@
         </div>
         <div class="seg" id="tierRoles" role="radiogroup"></div>
       </div>
+      <div id="tierTop" class="tier-top" hidden></div>
       <div id="tierTable" class="tier-table"></div>
     </section>
 
